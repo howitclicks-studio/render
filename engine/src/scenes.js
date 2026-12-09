@@ -13,7 +13,7 @@ export const CAST = {
   seller: { shirt: 0xe5d9a8, pants: 0x6b5a45, scale: 1.02 },
   kid1: { shirt: 0xf2b21c, pants: 0x2b3a55, scale: 0.62 },
   kid2: { shirt: 0x2a9bd6, pants: 0x4a3f3a, scale: 0.6 },
-  woman1: { shirt: 0xd9527a, pants: 0xd9527a, dress: true, scarf: 0xf7e1ea, scale: 0.95 },
+  woman1: { shirt: 0x3f6b66, pants: 0x3f6b66, dress: true, scarf: 0xcfc6b4, scale: 0.95 },
   boy: { shirt: 0xe07a1f, pants: 0x2f3d55, scale: 0.68 },
   friend: { shirt: 0x3b6fd1, pants: 0x3d3d3d, scale: 1.0 },
 };

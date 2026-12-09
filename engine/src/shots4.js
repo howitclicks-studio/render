@@ -29,7 +29,7 @@ function car(tint = 0xffffff) { const c = inst('car_beige-sedan-car', { w: 1.9 }
 function sh0({ makeStage }) {
   const scene = makeStage(STG); street(scene);
   const hero = person('hero'); hero.root.position.set(-0.4, 0.15, 5.3); hero.root.rotation.y = Math.PI * 0.12; scene.add(hero.root);
-  const ph = W.phone(); scene.add(ph); const c = cam(34);
+  const ph = W.phone(); scene.add(ph); const c = cam(44);
   const ex = [['seller', 3.2, 5.4, -0.6]].map(([n, x, z, ry]) => { const p = person(n); p.root.position.set(x, 0.15, z); p.root.rotation.y = ry; scene.add(p.root); return p; });
   const cr = car(0x7aa6e8); cr.position.set(6, 0, 1.3); cr.rotation.y = Math.PI / 2; scene.add(cr);
   const cr2 = new THREE.Group();
@@ -37,10 +37,10 @@ function sh0({ makeStage }) {
     standP(hero, t, { neck: [0.1, 0.1, 0], head: [-0.05, 0.1, 0] });
     ex.forEach((p, i) => standP(p, t + i * 2));
     scene.updateMatrixWorld(true);
-    ikArm(hero, 'l', V(0.12, 1.32, 5.3 + 0.38), V(0.4, 1.2, 5.2), V(0, 0, 1));
-    ph.position.set(-0.12, 1.34, 5.72); ph.rotation.set(-0.5, Math.PI * 0.12, 0);
+    ikArm(hero, 'l', V(-0.22, 1.2, 5.62), V(0.1, 0.9, 5.3), V(0, 0, 1));
+    ph.position.set(-0.22, 1.28, 5.66); ph.rotation.set(-0.5, Math.PI * 0.12, 0);
     cr.position.x = 6 - t * 0.35; cr2.position.x = -9 + t * 0.4;
-    camPath(c, t, 4.2, [-1.9, 1.5, 7.6], [-1.1, 1.45, 7.0], [0, 1.25, 5.3], [-0.1, 1.3, 5.3]);
+    camPath(c, t, 4.2, [-1.6, 1.5, 7.6], [-0.9, 1.45, 7.4], [-0.3, 1.2, 5.3], [-0.3, 1.25, 5.3]);
     return D(4.0);
   } };
 }
@@ -68,14 +68,14 @@ function sh2({ makeStage }) {
   const cr = car(); cr.position.set(1.5, 0, 1.0); cr.rotation.y = 0.15; scene.add(cr);
   const cr2 = new THREE.Group();
   const names = ['hero', 'seller', 'woman1', 'kid1'];
-  const P = names.map((n, i) => { const p = person(n); const b = [-3.5 + i * 1.5, 0.15, 4.2 + (i % 3) * 0.7, (i * 1.3) % 6]; p.root.position.set(b[0], b[1], b[2]); scene.add(p.root); return { p, b, i }; });
+  const P = names.map((n, i) => { const p = person(n); const b = [i === 3 ? 3.4 : -3.5 + i * 1.5, 0.15, 4.2 + (i % 3) * 0.7, (i * 1.3) % 6]; p.root.position.set(b[0], b[1], b[2]); scene.add(p.root); return { p, b, i }; });
   const items = [];
   for (let i = 0; i < 6; i++) { const o = i % 2 ? W.orange(0.06) : W.football(0.1); o.position.set(-4 + i * 1.8, 0.1, 3.2); scene.add(o); items.push(o); }
   const birds = []; for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), new THREE.MeshStandardMaterial({ color: 0x6d6a66 })); b.scale.set(1.6, 0.8, 0.8); b.position.set(-6 + i * 2.3, 3.5 + (i % 3) * 0.7, 2); scene.add(b); birds.push(b); }
   const c = cam(48);
   return { scene, camera: c, update(t) {
-    const kc = easeIn(range(t, 1.0, 6.5));
-    cr.position.y = kc * 3.4; cr.rotation.z = 0.15 * kc * Math.sin(t * 0.6); cr.rotation.x = -0.12 * kc;
+    const kc = easeIn(range(t, 0.8, 5.5));
+    cr.position.y = kc * 5.2; cr.rotation.z = 0.15 * kc * Math.sin(t * 0.6); cr.rotation.x = -0.12 * kc;
     cr2.position.y = easeIn(range(t, 2.2, 7)) * 2.2; cr2.rotation.z = 0.2 * easeIn(range(t, 2.2, 7));
     P.forEach(({ p, b, i }) => { const s = drift(p, b, t, 1.4 + i * 0.35, { up: 2.4 + i * 0.3, seed: i + 1 }); if (s > 0.05) panicFig(p, t, i * 2.7, smooth(s * 2)); else standP(p, t + i); p.setMouth && p.setMouth(Math.min(1, s * 3) * 0.9); });
     items.forEach((o, i) => { const s = easeIn(range(t, 2 + i * 0.3, 5.5 + i * 0.3)); o.position.y = 0.1 + s * 3.3; o.rotation.set(t * 0.7 * s, t * 0.5 * s, 0); });
@@ -88,14 +88,14 @@ function sh2({ makeStage }) {
 function sh3({ makeStage }) {
   const scene = makeStage(STG); street(scene);
   const hero = person('hero'); scene.add(hero.root);
-  const c = cam(36);
+  const c = cam(44);
   return { scene, camera: c, update(t) {
     const y = 0.15 + easeOut(range(t, 0, 0.8)) * 0.55 + Math.sin(t * 2.2) * 0.04;
     hero.root.position.set(-0.4 + t * 0.25, y, 5.0); hero.root.rotation.set(-0.2, Math.PI * 0.12, 0); 
     const r = t * 7.5;
     hero.setPose({ chest: [0.28, 0.15 * Math.sin(r), 0], neck: [-0.2, 0, 0], head: [-0.05, 0, 0], lSh: [0.9 * Math.sin(r), 0, 0.25], rSh: [-0.9 * Math.sin(r), 0, -0.25], lEl: [-1.3, 0, 0], rEl: [-1.3, 0, 0],
       lHip: [-0.95 * Math.sin(r) - 0.2, 0, 0.05], rHip: [0.95 * Math.sin(r) - 0.2, 0, -0.05], lKn: [0.95 + 0.7 * Math.max(0, Math.sin(r + 1.6)), 0, 0], rKn: [0.95 + 0.7 * Math.max(0, -Math.sin(r + 1.6)), 0, 0] });
-    camPath(c, t, 3.2, [1.4, 0.35, 7.5], [-0.2, 0.2, 7.0], [0.2, 0.8, 5.0], [0.0, 0.7, 5.0]);
+    camPath(c, t, 3.2, [1.4, 1.3, 7.5], [-0.2, 1.2, 7.2], [0.2, 1.9, 5.0], [0.0, 1.9, 5.0]);
     return D(3);
   } };
 }

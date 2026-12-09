@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>gravity</title>
+<style>
+  @font-face { font-family: 'Kufi'; src: url('fonts/NotoKufiArabic-Black.ttf') format('truetype'); font-weight: 900; }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; }
+  canvas { display: block; }
+  #cap {
+    position: absolute; left: 0; right: 0; bottom: calc(var(--H) * 0.085); text-align: center; direction: rtl;
+    font: 900 calc(var(--H) * 0.125)/1.1 'Kufi', sans-serif; color: #ffd400;
+    -webkit-text-stroke: calc(var(--H) * 0.012) #000; paint-order: stroke fill;
+    text-shadow: 0 calc(var(--H) * 0.008) calc(var(--H) * 0.02) rgba(0,0,0,.55);
+  }
+  #big { position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%); direction: rtl; text-align: center; white-space: nowrap;
+    font: 900 calc(var(--H) * 0.3)/1 'Kufi', sans-serif; color: #fff; -webkit-text-stroke: calc(var(--H) * 0.012) rgba(0,0,0,.6); paint-order: stroke fill;
+    text-shadow: 0 calc(var(--H) * 0.01) calc(var(--H) * 0.04) rgba(0,0,0,.5); }
+  #big small { display: block; font-size: 0.32em; color: #ffd400; }
+  #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 5; }
+  #hud { position: fixed; left: 10px; top: 4px; color: #aaa; font: 12px monospace; z-index: 9; display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./node_modules/three/build/three.module.js",
+  "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"><div id="big"></div><div id="cap"></div><div id="fade"></div></div>
+<div id="hud"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

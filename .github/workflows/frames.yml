@@ -1,0 +1,53 @@
+name: frames
+on:
+  workflow_dispatch:
+    inputs:
+      first: {description: first frame, default: "0"}
+      last: {description: last frame (exclusive), required: true}
+      shard: {description: frames per job, default: "100"}
+      fps: {default: "30"}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json
+          a=int("${{ inputs.first }}"); b=int("${{ inputs.last }}"); s=int("${{ inputs.shard }}")
+          print("matrix="+json.dumps({"start":list(range(a,b,s))}))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm install --no-audit --no-fund
+        working-directory: engine
+      - run: npx playwright install --with-deps chromium
+        working-directory: engine
+      - name: render frames
+        working-directory: engine
+        env:
+          GL: swiftshader
+          ANIM_BROWSER: bundled
+          RW: "1920"
+          RH: "1080"
+        run: |
+          FPS=${{ inputs.fps }}
+          S=${{ matrix.start }}
+          E=$(( S + ${{ inputs.shard }} )); [ $E -gt ${{ inputs.last }} ] && E=${{ inputs.last }}
+          node render.mjs video ../part.mp4 $FPS $(python3 -c "print($S/$FPS)") $(python3 -c "print($E/$FPS)")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.start }}
+          path: part.mp4
+          retention-days: 1

@@ -1,0 +1,2 @@
+Source: grab3d.com model pages /models/characters/<name>/ , license CC0 1.0 (public domain, commercial use, no attribution). Page notes High Detail models start from AI-generated (Meshy) base meshes reworked in Blender. Downloaded 2026-12-09.
+Models used (all CC0 1.0 from grab3d.com, downloaded 2026-12-09): hoodie-teen, man-in-t-shirt, teen-girl, woman-in-sweater, teacher, hiker, female-athlete (rigged GLB versions).

@@ -1,0 +1,96 @@
+import * as THREE from 'three';
+import { makeHuman } from './human.js';
+import { CH, spawn } from './realchar.js';
+const Q = THREE.Quaternion, V3 = THREE.Vector3;
+const MAP = { Hips: 'pelvis', Spine02: 'spine', Spine01: 'chest', neck: 'neck', Head: 'head',
+  LeftArm: 'lSh', LeftForeArm: 'lEl', LeftHand: 'lWr', LeftUpLeg: 'lHip', LeftLeg: 'lKn', LeftFoot: 'lAn',
+  RightArm: 'rSh', RightForeArm: 'rEl', RightHand: 'rWr', RightUpLeg: 'rHip', RightLeg: 'rKn', RightFoot: 'rAn' };
+const DOWNISH = { LeftArm: [0.10, -1, 0], LeftForeArm: [0.06, -1, 0.0], RightArm: [-0.10, -1, 0], RightForeArm: [-0.06, -1, 0.0], LeftUpLeg: [0.03, -1, 0], LeftLeg: [0.0, -1, 0], RightUpLeg: [-0.03, -1, 0], RightLeg: [0.0, -1, 0] };
+const CHILD = { LeftArm: 'LeftForeArm', LeftForeArm: 'LeftHand', RightArm: 'RightForeArm', RightForeArm: 'RightHand', LeftUpLeg: 'LeftLeg', LeftLeg: 'LeftFoot', RightUpLeg: 'RightLeg', RightLeg: 'RightFoot' };
+
+// proxy puppet (existing pose/IK code) drives a realistic GLB character
+export function realPerson(glbName, opts = {}) {
+  const h = makeHuman('casual', {});
+  h.root.traverse(c => { if (c.isMesh) c.visible = false; });
+  h.setPose({}); h.root.updateMatrixWorld(true);
+  const model = spawn(CH[glbName], opts); h.root.add(model);
+  const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; });
+  model.updateMatrixWorld(true);
+  const hipsY = bones.Hips.getWorldPosition(new V3()).y;
+  const ms = 0.95 / hipsY; model.scale.setScalar(ms); model.updateMatrixWorld(true);
+  const rootQInv = () => h.root.getWorldQuaternion(new Q()).invert();
+  const rel = o => rootQInv().multiply(o.getWorldQuaternion(new Q()));
+  const pj = h.j, restP = {};
+  for (const k of Object.values(MAP)) restP[k] = rel(pj[k]);
+  // swap sides if the model's left is on the other side
+  const lx = bones.LeftArm.getWorldPosition(new V3()).x, plx = pj.lSh.getWorldPosition(new V3()).x;
+  const swap = Math.sign(lx) !== Math.sign(plx);
+  const map = {}; for (const [b, k] of Object.entries(MAP)) map[b] = swap ? k.replace(/^l/, 'R').replace(/^r/, 'l').replace(/^R/, 'r') : k;
+  const order = []; (function walk(o) { if (o.isBone) order.push(o); o.children.forEach(walk); })(bones.Hips);
+  const rest = {};
+  for (const b of order) {
+    const wq = rel(b), corr = new Q();
+    const t = DOWNISH[b.name];
+    if (t && CHILD[b.name] && bones[CHILD[b.name]]) {
+      const a = b.getWorldPosition(new V3()), c = bones[CHILD[b.name]].getWorldPosition(new V3());
+      const dir = c.sub(a).normalize(); corr.setFromUnitVectors(dir, new V3(...t).normalize());
+    }
+    rest[b.name] = { rel: wq, corr, local: b.quaternion.clone() };
+  }
+  // hand follows forearm correction
+  rest.LeftHand.corr.copy(rest.LeftForeArm.corr); rest.RightHand.corr.copy(rest.RightForeArm.corr);
+  const baseUp = h.root.updateMatrixWorld.bind(h.root);
+  let busy = false;
+  function retarget() {
+    if (busy) return; busy = true;
+    const rq = rootQInv(); const cur = {};
+    for (const b of order) {
+      const key = map[b.name]; let R;
+      const par = b.parent && b.parent.isBone ? cur[b.parent.name] : rel(b.parent);
+      if (key) {
+        const dq = rq.clone().multiply(pj[key].getWorldQuaternion(new Q())).multiply(restP[key].clone().invert());
+        R = dq.multiply(rest[b.name].corr).multiply(rest[b.name].rel);
+      } else R = par.clone().multiply(rest[b.name].local);
+      b.quaternion.copy(par.clone().invert().multiply(R)); cur[b.name] = R;
+    }
+    // hips position follows the proxy pelvis
+    const p = pj.pelvis.getWorldPosition(new V3()); const hp = bones.Hips.parent;
+    hp.updateMatrixWorld(); bones.Hips.position.copy(hp.worldToLocal(p));
+    busy = false;
+  }
+  if (opts.scarf != null) {
+    const hb = bones.Head, he = bones.head_end;
+    const hp = hb.getWorldPosition(new V3()), ep = he.getWorldPosition(new V3());
+    const hs = (ep.y - hp.y) / 0.236, w = new THREE.Object3D();
+    w.quaternion.copy(rest.Head.rel).invert(); w.scale.setScalar(1 / hb.getWorldScale(new V3()).x); hb.add(w);
+    const cm = new THREE.MeshStandardMaterial({ color: opts.scarf, roughness: 0.85, side: THREE.DoubleSide });
+    const cx = (hp.x + ep.x) / 2 - hp.x, cy = (ep.y - hp.y) * 0.46, cz = (hp.z + ep.z) / 2 - hp.z - 0.02;
+    const dome = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; dome.push([0.275 - 0.13 * (1 - Math.cos(a)), 0.142 * Math.sin(a)]); }
+    const prof = [...dome, [0.12, 0.138], [0.07, 0.136], [0.0, 0.13], [-0.07, 0.124], [-0.12, 0.134], [-0.16, 0.16], [-0.2, 0.19], [-0.235, 0.205], [-0.26, 0.17]].map(([y, r]) => new THREE.Vector2(r * hs, (y - 0.1) * hs));
+    const sm = cm.clone();
+    sm.customProgramCacheKey = () => 'hj'; sm.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        { float fx = vP.x / ${(0.056 * hs).toFixed(4)}; float fy = (vP.y - ${(-0.045 * hs).toFixed(4)}) / ${(0.066 * hs).toFixed(4)}; if (vP.z > 0.0 && fx * fx + fy * fy < 1.0) discard; }`);
+    };
+    const lg = new THREE.LatheGeometry(prof, 96); { const P = lg.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const an = Math.atan2(x, z); const f = 1 + 0.035 * Math.sin(an * 7 + y * 9 / hs) * (y < -0.1 * hs ? 1 : 0.4) + 0.02 * Math.sin(an * 13 - y * 5 / hs); P.setXYZ(i, x * f, y, z * f); } lg.computeVertexNormals(); }
+    const m = new THREE.Mesh(lg, sm); m.position.set(cx, cy, cz); m.castShadow = true; w.add(m);
+  }
+  h.root.updateMatrixWorld = function (f) { baseUp(f); retarget(); model.updateMatrixWorld(true); };
+  h.model = model; h.bones = bones;
+  return h;
+}
+
+export const CAST2 = {
+  hero: ['hero', { hue: { from: [0.17, 0.5], to: 0.0, s: 0.85, v: 1.5 }, skin: [0.88, 0.70, 0.55] }, 1.03],
+  mom: ['woman', { scarf: 0x8a5aa8, skin: [0.90, 0.74, 0.60] }, 0.96],
+  momHome: ['woman', { skin: [0.90, 0.74, 0.60] }, 0.96],
+  bro: ['girl', { skin: [0.88, 0.70, 0.55] }, 0.72],
+  seller: ['man', { skin: [0.90, 0.74, 0.60] }, 1.02],
+  kid1: ['hero', { hue: { from: [0.17, 0.5], to: 0.12, s: 0.85, v: 1.8 }, skin: [0.86, 0.66, 0.50] }, 0.62],
+  kid2: ['girl', { hue: { from: [0.17, 0.5], to: 0.55, s: 0.7, v: 1.5 }, skin: [0.86, 0.66, 0.50] }, 0.6],
+  woman1: ['woman', { scarf: 0xd9527a, tint: [0.35, 0.85, 1.5], skin: [0.84, 0.66, 0.52] }, 0.97],
+  boy: ['hero', { hue: { from: [0.17, 0.5], to: 0.07, s: 0.85, v: 1.6 }, skin: [0.90, 0.72, 0.56] }, 0.68],
+  friend: ['hiker', { hue: { from: [0.95, 1.01], to: 0.6 }, skin: [0.86, 0.66, 0.52] }, 1.0],
+};
+export function person2(name) { const [g, o, sc] = CAST2[name]; const h = realPerson(g, o); h.root.scale.setScalar(sc); h.root.userData.name = name; return h; }

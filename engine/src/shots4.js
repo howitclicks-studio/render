@@ -58,7 +58,7 @@ function sh1({ makeStage }) {
     const reach = Math.min(1, range(t, 1.2, 2.2)) * (1 - range(t, 2.2, 3.2));
     ikArm(hero, 'l', hand.clone().lerp(pp, reach), V(0.4, 1.2, 5.2), V(0, 0, 1));
     ph.position.copy(pp); ph.rotation.set(-0.5 + rise * 2.2, 0, rise * 1.1 + Math.sin(t) * 0.1 * rise);
-    camPath(c, t, 6.0, [0.9, 1.5, 7.4], [0.5, 2.0, 7.0], [0, 1.45, 5.4], [0, 2.4, 5.4]);
+    camPath(c, t, 6.0, [0.9, 1.5, 7.4], [0.5, 2.0, 7.0], [0, 1.45, 5.4], [0, 1.95, 5.4]);
     return D(2.5);
   } };
 }

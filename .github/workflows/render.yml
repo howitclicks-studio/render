@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       html: {description: scene html, required: true}
+      name: {description: short name, required: true}
       fps: {default: "30"}
       total: {description: total seconds, required: true}
       chunk: {default: "4"}
@@ -34,7 +35,12 @@ jobs:
           END=$(( ${{ matrix.start }} + ${{ inputs.chunk }} ))
           [ $END -gt ${{ inputs.total }} ] && END=${{ inputs.total }}
           node render_scene.js ${{ inputs.html }} out ${{ inputs.fps }} ${{ matrix.start }} $END
+      - name: encode
+        run: |
+          S=$(( ${{ matrix.start }} * ${{ inputs.fps }} ))
+          sudo apt-get install -y ffmpeg >/dev/null 2>&1 || true
+          ffmpeg -y -framerate ${{ inputs.fps }} -start_number $S -i out/f_%06d.jpg -c:v libx264 -crf 12 -preset fast -pix_fmt yuv420p chunk.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: frames-${{ matrix.start }}
-          path: out
+          name: ${{ inputs.name }}-${{ matrix.start }}
+          path: chunk.mp4

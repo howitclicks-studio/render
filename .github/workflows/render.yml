@@ -1,0 +1,40 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      html: {description: scene html, required: true}
+      fps: {default: "30"}
+      total: {description: total seconds, required: true}
+      chunk: {default: "4"}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json,os
+          t=int("${{ inputs.total }}");c=int("${{ inputs.chunk }}")
+          print("matrix="+json.dumps({"start":list(range(0,t,c))}))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm install
+      - run: |
+          END=$(( ${{ matrix.start }} + ${{ inputs.chunk }} ))
+          [ $END -gt ${{ inputs.total }} ] && END=${{ inputs.total }}
+          node render_scene.js ${{ inputs.html }} out ${{ inputs.fps }} ${{ matrix.start }} $END
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.start }}
+          path: out

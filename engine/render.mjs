@@ -41,7 +41,10 @@ await page.evaluate(() => window.ready);
 const shot = () => page.screenshot({ clip: { x: 0, y: 0, width: RW, height: RH }, type: 'png' });
 
 const [mode, a, b, c, d, e] = process.argv.slice(2);
-if (mode === 'stills') {
+if (mode === 'dbg') {
+  await page.evaluate(t => window.renderAt(t), Number(a));
+  console.log(JSON.stringify(await page.evaluate(i => window.__ray(i), Number(b))));
+} else if (mode === 'stills') {
   fs.mkdirSync(b, { recursive: true });
   for (const t of a.split(',').map(Number)) {
     const t0 = Date.now();
@@ -49,11 +52,21 @@ if (mode === 'stills') {
     fs.writeFileSync(path.join(b, `t_${t.toFixed(2)}.png`), await shot());
     console.log('still', t, Date.now() - t0, 'ms');
   }
+} else if (mode === 'overlay') {
+  fs.mkdirSync(a, { recursive: true });
+  await page.addStyleTag({ content: 'html,body{background:transparent!important} canvas,#fade,#cap{display:none!important}' });
+  const fps = 30, dur = await page.evaluate(() => window.DURATION); const have = [];
+  for (let n = Number(b || 0); n < Math.round(dur * fps); n++) {
+    const on = await page.evaluate(t => window.overlayAt(t), n / fps);
+    if (on) { fs.writeFileSync(path.join(a, `o_${String(n).padStart(6, '0')}.png`), await page.screenshot({ clip: { x: 0, y: 0, width: RW, height: RH }, type: 'png', omitBackground: true })); have.push(n); }
+    if (n % 600 === 0) console.log('overlay frame', n, have.length);
+  }
+  fs.writeFileSync(path.join(a, 'have.json'), JSON.stringify(have));
 } else {
   const fps = Number(b || 30), dur = await page.evaluate(() => window.DURATION);
   const from = Number(c || 0), to = Math.min(Number(d || dur), dur);
-  const n0 = Math.round(from * fps), n1 = Math.round(to * fps);
-  const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-pix_fmt', 'yuv420p', a], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const n0 = Math.round(from * fps), n1 = Math.floor(to * fps);
+  const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', a], { stdio: ['pipe', 'inherit', 'inherit'] });
   const T0 = Date.now();
   for (let n = n0; n < n1; n++) {
     await page.evaluate(t => window.renderAt(t), n / fps);

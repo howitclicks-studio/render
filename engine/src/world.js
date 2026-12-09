@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
 export const mat = std;
 function sh(m, cast = true, recv = true) { m.castShadow = cast; m.receiveShadow = recv; return m; }
 export function box(w, h, d, color, pos = [0, 0, 0], o = {}) {
-  const m = sh(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), o.material || std(color, o)));
+  const m = sh(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(0.018, Math.min(w, h, d) * 0.45)), o.material || std(color, o)));
   m.position.set(pos[0], pos[1] + h / 2, pos[2]); return m;
 }
 export function cyl(r, h, color, pos = [0, 0, 0], o = {}) {

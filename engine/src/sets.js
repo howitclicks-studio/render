@@ -134,7 +134,7 @@ export function rooftop(scene, { fence = true } = {}) {
   if (fence) { // front parapet rail: pipe fence the hero grabs
     g.add(W.box(12.4, 1.0, 0.25, 0xd8d2c2, [0, 0, 5.1]));
     for (let i = -5; i <= 5; i++) g.add(W.cyl(0.03, 1.5, 0x3d4650, [i * 1.1, 1.0, 5.1]));
-    g.add(W.cyl(0.04, 12, 0x3d4650, [0, 2.45, 5.1])).rotation.z = Math.PI / 2;
+    { const rail = W.cyl(0.04, 12, 0x3d4650, [0, 0, 0]); rail.rotation.z = Math.PI / 2; rail.position.set(0, 2.45, 5.1); g.add(rail); }
   }
   const tank = W.cyl(0.9, 1.6, 0x8a9199, [-4, 0, -3]); g.add(tank);
   const st = W.box(1.4, 2.2, 1.4, 0xe0d6c2, [4.2, 0, -3.4]); g.add(st);

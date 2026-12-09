@@ -91,6 +91,6 @@ export const CAST2 = {
   kid2: ['girl', { hue: { from: [0.17, 0.5], to: 0.55, s: 0.7, v: 1.5 }, skin: [0.86, 0.66, 0.50] }, 0.6],
   woman1: ['woman', { scarf: 0xd9527a, tint: [0.35, 0.85, 1.5], skin: [0.84, 0.66, 0.52] }, 0.97],
   boy: ['hero', { hue: { from: [0.17, 0.5], to: 0.07, s: 0.85, v: 1.6 }, skin: [0.90, 0.72, 0.56] }, 0.68],
-  friend: ['hiker', { hue: { from: [0.95, 1.01], to: 0.6 }, skin: [0.86, 0.66, 0.52] }, 1.0],
+  friend: ['hiker', { hue: { from: [0.95, 1.01], to: 0.6 }, skin: [0.78, 0.66, 0.56] }, 1.0],
 };
 export function person2(name) { const [g, o, sc] = CAST2[name]; const h = realPerson(g, o); h.root.scale.setScalar(sc); h.root.userData.name = name; return h; }

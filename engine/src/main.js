@@ -153,6 +153,20 @@ window.renderAt = (t) => {
   return idx;
 };
 
+window.overlayAt = (t) => {
+  let idx = SHOTS.findIndex(s => t >= s.start && t < s.end); if (idx < 0) idx = SHOTS.length - 1;
+  const def = SHOTS[idx]; const shot = getShot(idx); const r = shot.update(t - def.start, t) || {};
+  bigEl.innerHTML = r.big || ''; bigEl.style.opacity = r.bigOpacity ?? 1; bigEl.style.transform = `translate(-50%,-50%) scale(${r.bigScale ?? 1})`; if (r.bigPos) { bigEl.style.left = r.bigPos[0] + '%'; bigEl.style.top = r.bigPos[1] + '%'; }
+  return r.big ? 1 : 0;
+};
+window.__ray = (i) => { const sh = getShot(i); const cam = sh.camera; cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); sh.scene.updateMatrixWorld(true); const rc = new THREE.Raycaster(); const res = [];
+  for (const [x, y] of [[-0.8, 0], [-0.3, 0], [0.3, 0], [0.7, 0.5], [0.7, -0.5], [0, 0.6], [0, -0.6]]) { rc.setFromCamera(new THREE.Vector2(x, y), cam); const h = rc.intersectObjects(sh.scene.children, true).filter(q => q.object.visible)[0]; res.push({ x, y, hit: h ? { d: +h.distance.toFixed(2), g: h.object.geometry.type, p: h.point.toArray().map(v => +v.toFixed(1)), col: h.object.material.color ? h.object.material.color.getHexString() : '', par: h.object.parent && h.object.parent.type } : null }); }
+  return res; };
+window.__dbg = (i) => { const sh = getShot(i); const cam = sh.camera; const out = { cam: cam.position.toArray(), fov: cam.fov, near: cam.near, far: cam.far, hits: [] };
+  const THREE_ = cam.position.constructor; const box = new (sh.scene.constructor.prototype.constructor === undefined ? Object : Object)();
+  sh.scene.updateMatrixWorld(true);
+  sh.scene.traverse(o => { if (!o.isMesh || !o.visible) return; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); const p = cam.position; const dx = Math.max(b.min.x - p.x, 0, p.x - b.max.x), dy = Math.max(b.min.y - p.y, 0, p.y - b.max.y), dz = Math.max(b.min.z - p.z, 0, p.z - b.max.z); const d = Math.hypot(dx, dy, dz); if (d < 1.5) out.hits.push({ n: o.name || o.geometry.type, d: +d.toFixed(2), min: b.min.toArray().map(v => +v.toFixed(2)), max: b.max.toArray().map(v => +v.toFixed(2)), col: o.material.color ? o.material.color.getHexString() : '' }); });
+  return out; };
 // interactive preview: ?t=12.3 for a still, otherwise realtime playback
 const qs = new URLSearchParams(location.search);
 window.ready = document.fonts.ready.then(() => true);

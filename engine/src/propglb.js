@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const L = new GLTFLoader();
-const NAMES = ['jacaranda_tree', 'Sofa_01', 'SchoolDesk_01', 'SchoolChair_01', 'street_lamp_01', 'dining_table', 'dining_chair_02', 'electric_stove', 'vintage_electric_kettle', 'modular_chainlink_fence', 'CoffeeTable_01', 'Shelf_01', 'shrub_03', 'wooden_crate_01'];
+const NAMES = ['car_beige-sedan-car', 'jacaranda_tree', 'Sofa_01', 'SchoolDesk_01', 'SchoolChair_01', 'street_lamp_01', 'dining_table', 'dining_chair_02', 'electric_stove', 'vintage_electric_kettle', 'modular_chainlink_fence', 'CoffeeTable_01', 'Shelf_01', 'shrub_03', 'wooden_crate_01'];
 const C = {};
 for (const n of NAMES) { try { C[n] = (await L.loadAsync('./assets/props/' + n + '.glb')).scene; } catch (e) { console.warn('prop missing', n); } }
 const box = new THREE.Box3();

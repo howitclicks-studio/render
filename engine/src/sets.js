@@ -89,10 +89,13 @@ export function street(scene, { len = 60 } = {}) {
   const wk2 = W.box(len, 0.15, 3, 0xcfc8b8, [0, 0, 5.5]); wk2.castShadow = false; g.add(wk2);
   for (let i = -8; i < 9; i++) { const d = W.box(1.4, 0.02, 0.25, 0xf3f0e0, [i * 3, 0, 0]); d.castShadow = false; g.add(d); }
   const cols = [0xd9a066, 0xe3c08a, 0xc98a5a, 0xe9d2a2, 0xcf9a6a, 0xb98a6a, 0xe2b8a2];
+  { const fs = [-27, 0, 27].map((x, k) => [W.facade(9, x, -10, 0, k % 2 == 1), W.facade(9, x, 10, Math.PI, k % 2 == 0)]);
+    if (false) fs.forEach(p => { g.add(p[0]); g.add(p[1]); }); else {
   for (let i = -8; i <= 8; i++) {
     g.add(W.building(4, 6 + ((i * 5) % 4 + 4) % 4, 4, cols[(i + 8) % cols.length], [i * 4.1, 0, -10]));
     g.add(W.building(4, 6 + ((i * 3) % 3 + 3) % 3, 4, cols[(i + 3 + 8) % cols.length], [i * 4.1, 0, 10]));
   }
+  } }
   for (let i = -4; i <= 4; i++) { const t = W.tree(2.6); t.position.set(i * 6 + 1, 0, -4.8); g.add(t); const l = W.lampPost(4.2); l.position.set(i * 6 + 4, 0, 5.0); g.add(l); }
   return g;
 }

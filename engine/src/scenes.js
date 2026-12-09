@@ -48,8 +48,11 @@ export function buildSouq(scene, seed = 3) {
   g.add(W.texFloor('sand', 120, 0, 24));
   // back wall of buildings
   const cols = [0xd9a066, 0xe3c08a, 0xc98a5a, 0xe9d2a2, 0xcf9a6a, 0xdcb27a];
+  { const fa = W.facade(9, -12, -9, 0), fb = W.facade(9, 12, -9, 0, true), fl = W.facade(9, -9, -2, Math.PI / 2), fr = W.facade(9, 9, -2, -Math.PI / 2, true);
+    if (false) { g.add(fa); g.add(fb); g.add(fl); g.add(fr); } else {
   for (let i = -5; i <= 5; i++) g.add(W.building(3.2, 5 + ((i * 7) % 4 + 4) % 4, 3, cols[(i + 5) % cols.length], [i * 3.3, 0, -9]));
   for (let i = 0; i < 4; i++) { g.add(W.building(3, 5 + i % 3, 3.2, cols[(i + 2) % 6], [-9, 0, -7 + i * 3.4])); g.add(W.building(3, 6 - i % 2, 3.2, cols[(i + 4) % 6], [9, 0, -7 + i * 3.4])); }
+  } }
   // stalls
   const s1 = W.stall({ w: 2.4, awn: 'stripe', goods: 'melon', seed: 2 }); s1.position.set(-3.2, 0, -3.5); g.add(s1);
   const s2 = W.stall({ w: 2.2, awn: 'stripe2', goods: 'orange', seed: 5 }); s2.position.set(3.4, 0, -3.8); g.add(s2);

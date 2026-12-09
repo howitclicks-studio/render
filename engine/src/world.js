@@ -99,19 +99,49 @@ export function balloon(color = 0xe94b5b) { const g = new THREE.Group(); const b
 export function pole(h = 3, color = 0x4d5560) { const g = new THREE.Group(); g.add(cyl(0.05, h, color)); g.add(cyl(0.12, 0.08, color)); return g; }
 
 // ---------- buildings ----------
+const _tl = new THREE.TextureLoader();
+const _wt = {};
+async function wallSet(n) { const L = f => _tl.loadAsync('./tex/' + n + '_' + f + '_1k.jpg'); const [d, nr, r] = await Promise.all([L('diff'), L('nor_gl'), L('rough')]);
+  for (const t of [d, nr, r]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; } d.colorSpace = THREE.SRGBColorSpace; return { d, nr, r }; }
+_wt.a = await wallSet('beige_wall_001'); _wt.b = await wallSet('beige_wall_002');
+const _glass = new THREE.MeshStandardMaterial({ color: 0x24394f, roughness: 0.12, metalness: 0.35 });
+const _frame = std(0xf0e8d8), _dark = std(0x3d4650), _slab = std(0xd8d0c0), _door = std(0x4a3626), _tank = std(0x8a9199);
+const _shut = [std(0x4f7a5a), std(0x7a4f36), std(0x3f6a8a)];
+const _rn = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 export function building(w, h, d, color, pos, { windows = true, flat = true } = {}) {
-  const g = new THREE.Group();
-  const b = box(w, h, d, color); g.add(b);
-  const cap = box(w + 0.1, 0.12, d + 0.1, 0xe8dcc8, [0, h, 0]); g.add(cap);
+  const g = new THREE.Group(); const rnd = _rn(Math.floor(Math.abs(pos[0] * 131 + pos[2] * 71 + h * 13)) + 7);
+  const ws = rnd() < 0.5 ? _wt.a : _wt.b;
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.42), map: ws.d.clone(), normalMap: ws.nr.clone(), roughnessMap: ws.r.clone(), roughness: 1 });
+  for (const k of ['map', 'normalMap', 'roughnessMap']) { m[k].needsUpdate = true; m[k].repeat.set(Math.max(1, w / 2.4), Math.max(1, h / 2.4)); }
+  g.add(box(w, h, d, color, [0, 0, 0], { material: m }));
+  g.add(box(w + 0.16, 0.14, d + 0.16, 0xe8dcc8, [0, h, 0]));
+  g.add(box(w + 0.1, 0.5, 0.1, 0xe2d6c0, [0, h + 0.14, d / 2 - 0.05])); g.add(box(w + 0.1, 0.5, 0.1, 0xe2d6c0, [0, h + 0.14, -d / 2 + 0.05]));
+  if (w > 3 && rnd() < 0.7) { g.add(cyl(0.45, 0.8, 0x8a9199, [rnd() * w * 0.4 - w * 0.2, h + 0.14, 0])); }
   if (windows) {
-    const cols = Math.max(1, Math.floor(w / 1.1)), rows = Math.max(1, Math.floor(h / 1.3));
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const wx = -w / 2 + (c + 0.5) * w / cols, wy = 0.8 + r * (h - 0.8) / rows;
-      const win = box(0.5, 0.7, 0.04, 0x2a4766, [wx, wy, d / 2], { roughness: 0.2, metalness: 0.2 }); win.castShadow = false; g.add(win);
-      const fr = box(0.6, 0.06, 0.07, 0xf0e6d2, [wx, wy - 0.06, d / 2 + 0.02]); g.add(fr);
+    const cols = Math.max(1, Math.floor(w / 1.2)), rows = Math.max(1, Math.floor((h - 1.2) / 1.5));
+    for (let r = 0; r < rows; r++) {
+      const wy = 1.35 + r * (h - 1.5) / rows;
+      g.add(box(w + 0.06, 0.07, 0.06, 0xe6dcc6, [0, wy - 0.14, d / 2 + 0.02]));
+      for (let c = 0; c < cols; c++) {
+        const wx = -w / 2 + (c + 0.5) * w / cols, shut = rnd() < 0.55, bal = r > 0 && rnd() < 0.4;
+        const gl = box(0.5, 0.78, 0.05, 0, [wx, wy, d / 2 - 0.01], { material: _glass }); gl.castShadow = false; g.add(gl);
+        g.add(box(0.62, 0.06, 0.1, 0, [wx, wy - 0.06, d / 2 + 0.02], { material: _frame })); g.add(box(0.62, 0.05, 0.08, 0, [wx, wy + 0.78, d / 2 + 0.01], { material: _frame }));
+        g.add(box(0.05, 0.84, 0.08, 0, [wx, wy - 0.03, d / 2 + 0.01], { material: _frame }));
+        if (shut) { const sm = _shut[Math.floor(rnd() * 3)]; g.add(box(0.26, 0.84, 0.04, 0, [wx - 0.4, wy - 0.03, d / 2 + 0.02], { material: sm })); g.add(box(0.26, 0.84, 0.04, 0, [wx + 0.4, wy - 0.03, d / 2 + 0.02], { material: sm })); }
+        if (bal) { g.add(box(0.95, 0.07, 0.42, 0, [wx, wy - 0.12, d / 2 + 0.2], { material: _slab })); g.add(box(0.95, 0.04, 0.03, 0, [wx, wy + 0.4, d / 2 + 0.4], { material: _dark })); }
+        else if (rnd() < 0.12) g.add(box(0.5, 0.35, 0.3, 0xe9e9e4, [wx, wy + 0.95, d / 2 + 0.12]));
+      }
     }
+    const dc = Math.floor(rnd() * cols); g.add(box(0.8, 1.7, 0.08, 0, [-w / 2 + (dc + 0.5) * w / cols, 0, d / 2 + 0.01], { material: _door }));
   }
   g.position.set(...pos); return g;
+}
+// real apartment facade wall: front face at (pos along wall) facing direction rot (0 = faces +z). h = wall height in metres
+const _fb = new THREE.Box3();
+export function facade(h, x, z, rot = 0, flip = false) {
+  const f = inst('modular_urban_apartments_facade', { h }); if (!f) return null;
+  _fb.setFromObject(f); const d = _fb.max.z - _fb.min.z;
+  const w = new THREE.Group(); f.position.z = -d / 2; if (flip) f.scale.x = -1; w.add(f); w.rotation.y = rot; w.position.set(x, 0, z); return w;
 }
 export function awning(w = 2.2, color = 'stripe') {
   const t = tex()[color].clone(); t.needsUpdate = true;

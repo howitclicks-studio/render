@@ -72,7 +72,7 @@ function sh2({ makeStage }) {
   const items = [];
   for (let i = 0; i < 6; i++) { const o = i % 2 ? W.orange(0.06) : W.football(0.1); o.position.set(-4 + i * 1.8, 0.1, 3.2); scene.add(o); items.push(o); }
   const birds = []; for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), new THREE.MeshStandardMaterial({ color: 0x6d6a66 })); b.scale.set(1.6, 0.8, 0.8); b.position.set(-6 + i * 2.3, 3.5 + (i % 3) * 0.7, 2); scene.add(b); birds.push(b); }
-  const c = cam(48);
+  const c = cam(58);
   return { scene, camera: c, update(t) {
     const kc = easeIn(range(t, 0.8, 5.5));
     cr.position.y = kc * 5.2; cr.rotation.z = 0.15 * kc * Math.sin(t * 0.6); cr.rotation.x = -0.12 * kc;
@@ -80,7 +80,7 @@ function sh2({ makeStage }) {
     P.forEach(({ p, b, i }) => { const s = drift(p, b, t, 1.4 + i * 0.35, { up: 2.4 + i * 0.3, seed: i + 1 }); if (s > 0.05) panicFig(p, t, i * 2.7, smooth(s * 2)); else standP(p, t + i); p.setMouth && p.setMouth(Math.min(1, s * 3) * 0.9); });
     items.forEach((o, i) => { const s = easeIn(range(t, 2 + i * 0.3, 5.5 + i * 0.3)); o.position.y = 0.1 + s * 3.3; o.rotation.set(t * 0.7 * s, t * 0.5 * s, 0); });
     birds.forEach((b, i) => { b.position.y = 3.5 + (i % 3) * 0.7 + Math.sin(t * 2 + i) * 0.15; b.position.x += 0.004; b.rotation.z = Math.sin(t * 9 + i) * 0.4; });
-    camPath(c, t, 7.4, [-3.0, 1.3, 7.4], [2.8, 3.0, 7.0], [0, 1.8, 3], [0.6, 3.0, 3]);
+    camPath(c, t, 7.4, [-1.5, 1.4, 7.4], [1.0, 2.2, 7.4], [0, 1.6, 3], [0, 3.6, 3]);
     return D(8);
   } };
 }

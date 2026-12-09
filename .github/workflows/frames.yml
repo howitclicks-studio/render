@@ -32,6 +32,7 @@ jobs:
         with: {node-version: 20}
       - run: npm install --no-audit --no-fund
         working-directory: engine
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: npx playwright install --with-deps chromium
         working-directory: engine
       - name: render frames

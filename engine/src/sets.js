@@ -1,3 +1,4 @@
+import { inst } from './propglb.js';
 import * as THREE from 'three';
 import * as W from './world.js';
 import { person } from './scenes.js';
@@ -42,6 +43,7 @@ export function bed(color = 0x4a78b8) {
   return g;
 }
 export function sofa(color = 0x3f7f7a, w = 2.2) {
+  { const t = inst('Sofa_01', { w }); if (t) return t; }
   const g = new THREE.Group();
   g.add(W.box(w, 0.4, 0.9, color)); g.add(W.box(w, 0.55, 0.22, color, [0, 0.4, -0.34]));
   for (const s of [-1, 1]) g.add(W.box(0.2, 0.3, 0.9, color, [s * (w / 2 - 0.1), 0.4, 0]));
@@ -50,12 +52,13 @@ export function sofa(color = 0x3f7f7a, w = 2.2) {
   return g;
 }
 export function table(w = 1.4, d = 0.8, h = 0.75, color = 0xa8764a) {
+  if (w < 1.0) { const t = inst('SchoolDesk_01', { w: w * 0.72 }); if (t) return t; }
   const g = new THREE.Group();
   g.add(W.box(w, 0.05, d, color, [0, h - 0.05, 0]));
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(W.box(0.06, h - 0.05, 0.06, 0x5b3d26, [sx * (w / 2 - 0.06), 0, sz * (d / 2 - 0.06)]));
   return g;
 }
-export function chair(color = 0x8a5a36) { const g = new THREE.Group(); g.add(W.box(0.42, 0.05, 0.42, color, [0, 0.43, 0])); g.add(W.box(0.42, 0.45, 0.04, color, [0, 0.48, -0.19])); for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(W.box(0.04, 0.43, 0.04, 0x5b3d26, [sx * 0.18, 0, sz * 0.18])); return g; }
+export function chair(color = 0x8a5a36) { { const t = inst('SchoolChair_01', { h: 0.78 }); if (t) return t; } const g = new THREE.Group(); g.add(W.box(0.42, 0.05, 0.42, color, [0, 0.43, 0])); g.add(W.box(0.42, 0.45, 0.04, color, [0, 0.48, -0.19])); for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(W.box(0.04, 0.43, 0.04, 0x5b3d26, [sx * 0.18, 0, sz * 0.18])); return g; }
 export function counter(w = 3.2) {
   const g = new THREE.Group();
   g.add(W.box(w, 0.9, 0.65, 0xf3efe6)); g.add(W.box(w + 0.04, 0.05, 0.7, 0x4b4f57, [0, 0.9, 0]));
@@ -133,7 +136,7 @@ export function rooftop(scene, { fence = true } = {}) {
   g.add(W.box(12.4, 1.0, 0.25, 0xd8d2c2, [0, 0, -5.1])); g.add(W.box(0.25, 1.0, 10.4, 0xd8d2c2, [-6.1, 0, 0])); g.add(W.box(0.25, 1.0, 10.4, 0xd8d2c2, [6.1, 0, 0]));
   if (fence) { // front parapet rail: pipe fence the hero grabs
     g.add(W.box(12.4, 1.0, 0.25, 0xd8d2c2, [0, 0, 5.1]));
-    for (let i = -5; i <= 5; i++) g.add(W.cyl(0.03, 1.5, 0x3d4650, [i * 1.1, 1.0, 5.1]));
+    for (let i = -5; i <= 5; i++) g.add(W.cyl(0.03, 1.5, 0x3d4650, [i * 1.1 + 0.55, 1.0, 5.1]));
     { const rail = W.cyl(0.04, 12, 0x3d4650, [0, 0, 0]); rail.rotation.z = Math.PI / 2; rail.position.set(0, 2.45, 5.1); g.add(rail); }
   }
   const tank = W.cyl(0.9, 1.6, 0x8a9199, [-4, 0, -3]); g.add(tank);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { inst } from './propglb.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
@@ -134,12 +135,13 @@ export function stall({ w = 2.2, awn = 'stripe', goods = 'melon', seed = 1 } = {
   return g;
 }
 export function tree(h = 2.4) {
+  { const t = inst('jacaranda_tree', { h: h * 2.1, rot: (h * 97) % 6.28 }); if (t) return t; }
   const g = new THREE.Group();
   g.add(cyl(0.12, h * 0.5, 0x6b4a2e));
   for (const [r, y, x, z] of [[0.9, h * 0.62, 0, 0], [0.7, h * 0.8, 0.35, 0.1], [0.65, h * 0.78, -0.4, -0.1], [0.55, h * 0.95, 0.05, 0.1]]) g.add(ball(r, 0x3f9a4a, [x, y, z]));
   return g;
 }
-export function lampPost(h = 4) { const g = new THREE.Group(); g.add(cyl(0.06, h, 0x3d4650)); g.add(ball(0.18, 0xfff2c0, [0, h + 0.1, 0], { emissive: 0xffe9a0, emissiveIntensity: 0.6 })); return g; }
+export function lampPost(h = 4) { { const t = inst('street_lamp_01', { h }); if (t) return t; } const g = new THREE.Group(); g.add(cyl(0.06, h, 0x3d4650)); g.add(ball(0.18, 0xfff2c0, [0, h + 0.1, 0], { emissive: 0xffe9a0, emissiveIntensity: 0.6 })); return g; }
 // soft floating dust motes for "air" feel
 export function bench() { const g = new THREE.Group(); g.add(box(1.6, 0.06, 0.45, 0xa8764a, [0, 0.45, 0])); g.add(box(1.6, 0.4, 0.05, 0xa8764a, [0, 0.52, -0.22])); for (const s of [-1, 1]) g.add(box(0.06, 0.45, 0.4, 0x3d4650, [s * 0.7, 0, 0])); return g; }
 

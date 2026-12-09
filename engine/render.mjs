@@ -38,7 +38,7 @@ page.on('pageerror', e => console.log('[pageerror]', e.message));
 await page.goto(`http://127.0.0.1:${port}/index.html?render=1&w=${RW}&h=${RH}`);
 await page.waitForFunction(() => window.renderAt && window.ready);
 await page.evaluate(() => window.ready);
-const shot = () => page.screenshot({ clip: { x: 0, y: 0, width: RW, height: RH }, type: 'png' });
+const shot = () => page.screenshot({ clip: { x: 0, y: 0, width: RW, height: RH }, type: 'png', timeout: 110000 });
 
 const [mode, a, b, c, d, e] = process.argv.slice(2);
 if (mode === 'dbg') {

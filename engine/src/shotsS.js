@@ -36,9 +36,9 @@ function shA({ makeStage }) {
     hero.setFace(0, 0, 0);
     standP(man, t); man.setFace(0, 0, 0);
     scene.updateMatrixWorld(true);
-    const S0 = wp(hero, 'lSh'); const hand = V(S0.x + 0.04, S0.y - 0.60, S0.z - 0.04); const pole = V(S0.x + 0.12, S0.y - 0.30, S0.z - 0.35);
+    const S0 = wp(hero, 'lSh'); const hand = V(S0.x + 0.04, S0.y - 0.60, S0.z + 0.12); const pole = V(S0.x + 0.12, S0.y - 0.30, S0.z - 0.35);
     ikArm(hero, 'l', hand, pole, V(0, 0, 1));
-    ph.position.set(hand.x, hand.y + 0.02, hand.z + 0.02); ph.rotation.set(-0.15, -PI * 0.5, -0.12);
+    ph.position.set(hand.x, hand.y + 0.02, hand.z + 0.02); ph.rotation.set(-0.12, 0.30, -0.10);
     cr.position.x = 7 - t * 3.0;
     place(c, [2.6, 1.55, 2.2], [4.0, 1.15, -5.6]);
     return D(6.0);
@@ -54,7 +54,7 @@ function shB({ makeStage }) {
     standP(hero, t, { neck: [-0.30 * look, 0.05 * look, 0], head: [-0.25 * look, 0, 0], chest: [-0.06 * look, 0, 0] });
     hero.setFace(react, 0.95 * react, react);
     scene.updateMatrixWorld(true);
-    const S0 = wp(hero, 'lSh'); const hand = V(S0.x + 0.04, S0.y - 0.60, S0.z - 0.04);
+    const S0 = wp(hero, 'lSh'); const hand = V(S0.x + 0.04, S0.y - 0.60, S0.z + 0.12);
     const hp0 = wp(hero, 'head');
     const pp = hand.clone().lerp(V(hp0.x - 0.30, hp0.y + 0.62, hp0.z + 0.38), Math.min(1, rise * 1.12));
     pp.x += Math.sin(t * 1.4) * 0.04 * rise;
@@ -102,10 +102,10 @@ function shA0({ makeStage }) {
       lAn: [-0.12 * s, 0, 0], rAn: [-0.12 * s2, 0, 0], rSh: [0.34 * s, 0, -0.10], rEl: [-0.25 - 0.15 * Math.max(0, s), 0, 0], lSh: [0.04, 0, 0.12], lEl: [-0.25, 0, 0] });
     hero.setFace(0, 0, 0);
     scene.updateMatrixWorld(true);
-    const S0 = wp(hero, 'lSh'); const hand = V(S0.x + 0.04, S0.y - 0.60, S0.z - 0.04); const pole = V(S0.x + 0.12, S0.y - 0.30, S0.z - 0.35);
+    const S0 = wp(hero, 'lSh'); const hand = V(S0.x + 0.04, S0.y - 0.60, S0.z + 0.12); const pole = V(S0.x + 0.12, S0.y - 0.30, S0.z - 0.35);
     ikArm(hero, 'l', hand, pole, V(0, 0, 1));
-    ph.position.set(hand.x, hand.y + 0.02, hand.z + 0.02); ph.rotation.set(-0.15, -PI * 0.5, -0.12);
-    place(c, [hand.x + 0.42, hand.y + 0.30, hand.z + 1.25], [hand.x + 0.02, hand.y + 0.06, hand.z]);
+    ph.position.set(hand.x, hand.y + 0.02, hand.z + 0.02); ph.rotation.set(-0.12, 0.30, -0.10);
+    place(c, [hand.x + 0.45, hand.y + 0.42, hand.z + 1.45], [hand.x + 0.02, hand.y + 0.14, hand.z]);
     return D(1.35);
   } };
 }

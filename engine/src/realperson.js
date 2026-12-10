@@ -61,7 +61,7 @@ export function realPerson(glbName, opts = {}) {
   if (opts.scarf != null) {
     const hb = bones.Head, he = bones.head_end;
     const hp = hb.getWorldPosition(new V3()), ep = he.getWorldPosition(new V3());
-    const hs = (ep.y - hp.y) / 0.236, w = new THREE.Object3D();
+    const hs = (ep.y - hp.y) / 0.236 * 0.76, w = new THREE.Object3D();
     w.quaternion.copy(rest.Head.rel).invert(); w.scale.setScalar(1 / hb.getWorldScale(new V3()).x); hb.add(w);
     const cm = new THREE.MeshStandardMaterial({ color: opts.scarf, roughness: 0.85, side: THREE.DoubleSide });
     const cx = (hp.x + ep.x) / 2 - hp.x, cy = (ep.y - hp.y) * 0.46, cz = (hp.z + ep.z) / 2 - hp.z - 0.02;
@@ -71,13 +71,13 @@ export function realPerson(glbName, opts = {}) {
     sm.customProgramCacheKey = () => 'hj'; sm.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        { float fx = vP.x / ${(0.056 * hs).toFixed(4)}; float fy = (vP.y - ${(-0.045 * hs).toFixed(4)}) / ${(0.066 * hs).toFixed(4)}; if (vP.z > 0.0 && fx * fx + fy * fy < 1.0) discard; }`);
+        { float fx = vP.x / ${(0.092 * hs).toFixed(4)}; float fy = (vP.y - ${(-0.03 * hs).toFixed(4)}) / ${(0.105 * hs).toFixed(4)}; if (vP.z > 0.0 && fx * fx + fy * fy < 1.0) discard; }`);
     };
     const lg = new THREE.LatheGeometry(prof, 96); { const P = lg.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const an = Math.atan2(x, z); const f = 1 + 0.035 * Math.sin(an * 7 + y * 9 / hs) * (y < -0.1 * hs ? 1 : 0.4) + 0.02 * Math.sin(an * 13 - y * 5 / hs); P.setXYZ(i, x * f, y, z * f); } lg.computeVertexNormals(); }
     const m = new THREE.Mesh(lg, sm); m.position.set(cx, cy, cz); m.castShadow = true; w.add(m);
   }
   h.root.updateMatrixWorld = function (f) { baseUp(f); retarget(); model.updateMatrixWorld(true); };
-  h.model = model; h.bones = bones;
+  h.model = model; h.bones = bones; h.face = model.userData.face; h.setFace = (b = 0, m = 0, e = 0) => h.face.uF.value.set(b, m, e, 0);
   return h;
 }
 
@@ -89,7 +89,7 @@ export const CAST2 = {
   seller: ['man', { skin: [0.90, 0.74, 0.60] }, 1.02],
   kid1: ['hero', { hue: { from: [0.17, 0.5], to: 0.12, s: 0.85, v: 1.8 }, skin: [0.86, 0.66, 0.50] }, 0.62],
   kid2: ['girl', { hue: { from: [0.17, 0.5], to: 0.55, s: 0.7, v: 1.5 }, skin: [0.86, 0.66, 0.50] }, 0.6],
-  woman1: ['woman', { scarf: 0xd8cdb8, tint: [0.35, 0.85, 1.5], skin: [0.84, 0.66, 0.52] }, 0.97],
+  woman1: ['woman', { scarf: 0xd8cdb8, skin: [1.0, 0.96, 0.92] }, 0.97],
   boy: ['hero', { hue: { from: [0.17, 0.5], to: 0.07, s: 0.85, v: 1.6 }, skin: [0.90, 0.72, 0.56] }, 0.68],
   friend: ['hiker', { hue: { from: [0.95, 1.01], to: 0.6 }, skin: [0.78, 0.66, 0.56] }, 1.0],
 };

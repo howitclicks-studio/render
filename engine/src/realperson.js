@@ -63,10 +63,11 @@ export function realPerson(glbName, opts = {}) {
     const hp = hb.getWorldPosition(new V3()), ep = he.getWorldPosition(new V3());
     const hs = (ep.y - hp.y) / 0.236 * 0.76, w = new THREE.Object3D();
     w.quaternion.copy(rest.Head.rel).invert(); w.scale.setScalar(1 / hb.getWorldScale(new V3()).x); hb.add(w);
-    const cm = new THREE.MeshStandardMaterial({ color: opts.scarf, roughness: 0.85, side: THREE.DoubleSide });
+    const cm = new THREE.MeshStandardMaterial({ color: opts.scarf, roughness: 0.92, side: THREE.DoubleSide });
     const cx = (hp.x + ep.x) / 2 - hp.x, cy = (ep.y - hp.y) * 0.46, cz = (hp.z + ep.z) / 2 - hp.z - 0.02;
-    const dome = [[0.330, 0.006], [0.322, 0.030], [0.310, 0.055], [0.290, 0.076], [0.262, 0.094], [0.228, 0.108], [0.192, 0.118], [0.155, 0.126], [0.120, 0.132], [0.080, 0.137], [0.030, 0.142]];
-    const prof = [...dome, [-0.020, 0.150], [-0.075, 0.163], [-0.140, 0.180], [-0.200, 0.196], [-0.250, 0.208]].map(([y, r]) => new THREE.Vector2(r * hs, (y - 0.1) * hs));
+    // rounded cap that follows the skull with clearance for the hair volume, then falls into the drape
+    const dome = [[0.297, 0.005], [0.271, 0.072], [0.232, 0.103], [0.179, 0.121], [0.100, 0.132], [0.034, 0.138]];
+    const prof = [...dome, [-0.032, 0.147], [-0.111, 0.161], [-0.189, 0.182]].map(([y, r]) => new THREE.Vector2(r * hs, (y - 0.1) * hs));
     const sm = cm.clone();
     sm.customProgramCacheKey = () => 'hj'; sm.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
@@ -96,7 +97,7 @@ export const CAST2 = {
   seller: ['man', { skin: [0.90, 0.74, 0.60] }, 1.02],
   kid1: ['hero', { hue: { from: [0.17, 0.5], to: 0.12, s: 0.85, v: 1.8 }, skin: [0.86, 0.66, 0.50] }, 0.62],
   kid2: ['girl', { hue: { from: [0.17, 0.5], to: 0.55, s: 0.7, v: 1.5 }, skin: [0.86, 0.66, 0.50] }, 0.6],
-  woman1: ['woman', { scarf: 0xc2b49c, skin: [0.96, 0.86, 0.76] }, 0.97],
+  woman1: ['woman', { scarf: 0xb0a086, skin: [0.96, 0.86, 0.76] }, 0.97],
   boy: ['hero', { hue: { from: [0.17, 0.5], to: 0.07, s: 0.85, v: 1.6 }, skin: [0.90, 0.72, 0.56] }, 0.68],
   friend: ['hiker', { hue: { from: [0.95, 1.01], to: 0.6 }, skin: [0.78, 0.66, 0.56] }, 1.0],
 };

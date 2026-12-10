@@ -54,6 +54,20 @@ export function tex() {
     grass: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#6aa84f'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = Math.random() > .5 ? '#5b9a42' : '#7bb85f'; g.fillRect(Math.random() * w, Math.random() * h, 2, 5); } }, [14, 14]),
     asphalt: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#5a5e66'; g.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { g.fillStyle = Math.random() > .5 ? '#4f535b' : '#696d75'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, [12, 12]),
     sand: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#e2c38f'; g.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { g.fillStyle = Math.random() > .5 ? '#d6b57c' : '#edd0a0'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, [14, 14]),
+    lock: canvasTex(180, 390, (g, w, h) => {
+      const sky = g.createLinearGradient(0, 0, w * 0.6, h);
+      sky.addColorStop(0, '#1b3b6b'); sky.addColorStop(0.45, '#2f6fa8'); sky.addColorStop(1, '#7fc3e0');
+      g.fillStyle = sky; g.fillRect(0, 0, w, h);
+      g.fillStyle = 'rgba(255,255,255,0.10)';
+      g.beginPath(); g.moveTo(0, h * 0.62); g.bezierCurveTo(w * 0.4, h * 0.5, w * 0.7, h * 0.72, w, h * 0.58); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.92)'; g.textAlign = 'center';
+      g.font = 'bold 62px sans-serif'; g.fillText('7:00', w / 2, h * 0.30);
+      g.font = '17px sans-serif'; g.fillText('Tuesday, 9 June', w / 2, h * 0.38);
+      g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = '13px sans-serif'; g.fillText('\u25b2  1 new message', w / 2, h * 0.46);
+      g.fillStyle = 'rgba(255,255,255,0.55)';
+      for (let i = 0; i < 4; i++) { const x = w * (0.18 + i * 0.215); g.beginPath(); g.arc(x, h * 0.80, 12, 0, 7); g.fill(); }
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(w * 0.36, h * 0.955, w * 0.28, 4);
+    }),
   };
   return TX;
 }
@@ -70,9 +84,18 @@ export function melon(r = 0.16) {
 }
 export function phone() {
   const g = new THREE.Group();
-  const b = sh(new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.155, 0.009), std(0x15161a, { roughness: 0.3, metalness: 0.5 }))); g.add(b);
-  const s = new THREE.Mesh(new THREE.PlaneGeometry(0.068, 0.146), new THREE.MeshStandardMaterial({ color: 0x0b1e33, emissive: 0x3aa0ff, emissiveIntensity: 0.9, roughness: 0.2 }));
-  s.position.z = 0.0047; g.add(s); return g;
+  const b = sh(new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.156, 0.0086), std(0x1a1c21, { roughness: 0.32, metalness: 0.55 }))); g.add(b);
+  // front glass: dark bezel plate, then the lit screen inset inside it
+  const bez = new THREE.Mesh(new THREE.BoxGeometry(0.0745, 0.1545, 0.0012), std(0x08090c, { roughness: 0.22, metalness: 0.35 }));
+  bez.position.z = 0.0044; g.add(bez);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.0665, 0.1435), new THREE.MeshStandardMaterial({ map: tex().lock, emissiveMap: tex().lock, emissive: 0xffffff, emissiveIntensity: 0.62, roughness: 0.14, metalness: 0.0 }));
+  scr.position.z = 0.0052; g.add(scr);
+  const notch = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.0042, 0.0014), std(0x040508, { roughness: 0.4 }));
+  notch.position.set(0, 0.0625, 0.0053); g.add(notch);
+  for (const [y, hh] of [[0.028, 0.020], [0.004, 0.014]]) { const k = new THREE.Mesh(new THREE.BoxGeometry(0.0016, hh, 0.004), std(0x8e959e, { metalness: 0.9, roughness: 0.35 })); k.position.set(0.0388, y, 0); g.add(k); }
+  const cam = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.0016, 16), std(0x05060a, { roughness: 0.15, metalness: 0.4 }));
+  cam.rotation.x = Math.PI / 2; cam.position.set(0, 0.0665, -0.0048); g.add(cam);
+  return g;
 }
 export function glass() {
   const g = new THREE.Group();
@@ -88,8 +111,20 @@ export function cup() {
   return g;
 }
 export function football(r = 0.11) {
-  const t = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#f5f5f5'; g.fillRect(0, 0, w, h); g.fillStyle = '#222'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(i * w / 6 + 20, h * (i % 2 ? .3 : .7), 16, 0, 7); g.fill(); } });
-  return sh(new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 })));
+  const t = canvasTex(512, 256, (g, w, h) => {
+    g.fillStyle = '#e9e6dc'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1400; i++) { g.fillStyle = Math.random() > .5 ? 'rgba(203,198,186,0.5)' : 'rgba(255,255,255,0.45)'; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, Math.random() * 4 + 1, 0, 7); g.fill(); }
+    g.fillStyle = '#24262b';
+    for (let row = 0; row < 5; row++) for (let col = 0; col < 7; col++) {
+      const cx0 = (col + (row % 2 ? 0.5 : 0)) * w / 7, cy0 = h * (row + 0.5) / 5, s = 9 + ((row * 5 + col * 3) % 5);
+      g.beginPath();
+      for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5 + row * 0.4; const px = cx0 + Math.cos(a) * s, py = cy0 + Math.sin(a) * s; k ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.closePath(); g.fill();
+    }
+    g.strokeStyle = 'rgba(120,118,110,0.55)'; g.lineWidth = 1.6;
+    for (let row = 0; row < 5; row++) { g.beginPath(); g.moveTo(0, h * (row + 1) / 5.6); g.bezierCurveTo(w * 0.35, h * (row + 0.75) / 5.6, w * 0.65, h * (row + 1.25) / 5.6, w, h * (row + 1) / 5.6); g.stroke(); }
+  });
+  return sh(new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), new THREE.MeshStandardMaterial({ map: t, roughness: 0.58 })));
 }
 export function book(color = 0x3a6ea5) { const g = new THREE.Group(); g.add(sh(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.03, 0.21), std(color)))); const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.024, 0.2), std(0xf3efe2)); p.position.x = 0.006; g.add(p); return g; }
 export function plate() { return sh(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.02, 32), std(0xf2f2ee, { roughness: 0.3 }))); }

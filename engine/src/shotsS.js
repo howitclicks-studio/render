@@ -71,7 +71,7 @@ function shC({ makeStage }) {
   const scene = makeStage(STG); S.street(scene, { trees: false });
   const defs = [['hero', 3.3, -5.4, 0.15], ['woman1', 4.4, -5.0, -0.1], ['seller', 5.5, -5.7, -0.25]];
   const P = defs.map(([n, x, z, ry], i) => { const p = person(n); p.root.position.set(x, 0.15, z); scene.add(p.root); return { p, b: [x, 0.15, z, ry], i }; });
-  const items = []; for (let i = 0; i < 5; i++) { const o = i % 2 ? W.orange(0.06) : W.football(0.1); o.position.set(2.6 + i * 0.85, 0.1, -4.3); scene.add(o); items.push(o); }
+  const items = []; [[2.35, -4.15, 'o'], [3.55, -4.45, 'f'], [5.55, -4.25, 'o']].forEach(([ix, iz, kd]) => { const o = kd === 'f' ? W.football(0.075) : W.orange(0.055); o.position.set(ix, 0.1, iz); scene.add(o); items.push(o); });
   const c = cam(50);
   return { scene, camera: c, update(t) {
     const kc = smooth(range(t, 0.2, 2.3));

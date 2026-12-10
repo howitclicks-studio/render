@@ -82,20 +82,49 @@ export function stairs(steps = 12, rise = 0.18, run = 0.3, w = 1.3, color = 0xd8
   return g;
 }
 // ----- street: road along x, buildings both sides
-export function street(scene, { len = 60, trees = true } = {}) {
+export function street(scene, { len = 60, trees = true, shops = true } = {}) {
   const g = new THREE.Group(); scene.add(g);
   g.add(W.texFloor('asphalt', 140, 0, 30));
   const wk = W.box(len, 0.15, 3, 0xcfc8b8, [0, 0, -5.5]); wk.castShadow = false; g.add(wk);
   const wk2 = W.box(len, 0.15, 3, 0xcfc8b8, [0, 0, 5.5]); wk2.castShadow = false; g.add(wk2);
   for (let i = -8; i < 9; i++) { const d = W.box(1.4, 0.02, 0.25, 0xf3f0e0, [i * 3, 0, 0]); d.castShadow = false; g.add(d); }
   const cols = [0xd9a066, 0xe3c08a, 0xc98a5a, 0xe9d2a2, 0xcf9a6a, 0xb98a6a, 0xe2b8a2];
-  { const fs = [-27, 0, 27].map((x, k) => [W.facade(9, x, -10, 0, k % 2 == 1), W.facade(9, x, 10, Math.PI, k % 2 == 0)]);
-    if (false) fs.forEach(p => { g.add(p[0]); g.add(p[1]); }); else {
+  const awn = ['stripe', 'stripe2'];
+  const rndAt = (n) => { let s = (n * 16807 + 12345) % 2147483647; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
   for (let i = -8; i <= 8; i++) {
-    g.add(W.building(4, 6 + ((i * 5) % 4 + 4) % 4, 4, cols[(i + 8) % cols.length], [i * 4.1, 0, -10]));
-    g.add(W.building(4, 6 + ((i * 3) % 3 + 3) % 3, 4, cols[(i + 3 + 8) % cols.length], [i * 4.1, 0, 10]));
+    const x = i * 4.1, rd = rndAt(i + 40);
+    // ---- north terrace: each front face is set back a little differently, so the line has depth
+    const zn = -8 - ((i * 7) % 5) * 0.30;
+    const hN = 6 + (((i * 5) % 4) + 4) % 4;
+    g.add(W.building(4, hN, 4, cols[(i + 8) % cols.length], [x, 0, zn - 2]));
+    if (shops) {
+      // ground-floor shopfront: glazing, stall riser, pilasters, fascia and a projecting awning
+      g.add(W.box(3.52, 2.30, 0.10, 0x1e2b36, [x, 1.15, zn + 0.03]));
+      g.add(W.box(3.62, 0.34, 0.18, 0x303a44, [x, 0.17, zn + 0.05]));
+      g.add(W.box(3.62, 0.24, 0.22, 0xe4d8c2, [x, 2.44, zn + 0.07]));
+      for (const mx of [-1.76, 1.76]) g.add(W.box(0.16, 2.70, 0.24, 0xd6cdb8, [x + mx, 1.35, zn + 0.08]));
+      for (const mx of [-0.88, 0.88]) g.add(W.box(0.07, 2.20, 0.12, 0xcfc6b0, [x + mx, 1.15, zn + 0.09]));
+      const a = W.awning(3.5, awn[(i + 8) % 2]); a.position.set(x, 2.74, zn + 0.70); g.add(a);
+      // balcony above the shop: slab, side cheeks, railing bars
+      if (i % 2 === 0) for (const by of [3.55, 5.05]) {
+        if (by > hN - 0.6) continue;
+        g.add(W.box(3.9, 0.14, 0.95, 0xe6dcc6, [x, by, zn + 0.47]));
+        g.add(W.box(0.10, 0.55, 0.95, 0xe6dcc6, [x - 1.9, by + 0.34, zn + 0.47]));
+        g.add(W.box(0.10, 0.55, 0.95, 0xe6dcc6, [x + 1.9, by + 0.34, zn + 0.47]));
+        g.add(W.box(3.9, 0.07, 0.07, 0x3d4650, [x, by + 0.62, zn + 0.92]));
+        for (let k = -4; k <= 4; k++) g.add(W.box(0.035, 0.58, 0.035, 0x3d4650, [x + k * 0.45, by + 0.33, zn + 0.92]));
+        if (rd() < 0.5) g.add(W.box(0.75, 0.62, 0.30, 0xd9d5cc, [x + (rd() - 0.5) * 2.4, by + 0.45, zn + 0.55])); // a/c
+        if (rd() < 0.4) { const dsh = W.cyl(0.30, 0.05, 0xd8d8d4, [x + (rd() - 0.5) * 2.6, by + 0.95, zn + 0.30]); dsh.rotation.x = 1.2; g.add(dsh); }
+      }
+      // pavement clutter between the shops
+      if (rd() < 0.55) g.add(W.box(0.55, 0.42, 0.42, 0x8a6a44, [x + 1.1, 0.36, zn + 1.15]));
+      if (rd() < 0.45) { const pl = W.box(0.7, 0.55, 0.5, 0xa9a094, [x - 1.2, 0.42, zn + 1.20]); g.add(pl); }
+    }
+    // ---- south terrace (behind most cameras, kept simple but not blank)
+    const zs = 8 + ((i * 3) % 3) * 0.25;
+    g.add(W.building(4, 6 + (((i * 3) % 3) + 3) % 3, 4, cols[(i + 3 + 8) % cols.length], [x, 0, zs + 2]));
+    if (shops && i % 2 === 0) { g.add(W.box(3.52, 2.30, 0.10, 0x24303a, [x, 1.15, zs - 0.03])); const a2 = W.awning(3.5, awn[(i + 9) % 2]); a2.position.set(x, 2.74, zs - 0.70); a2.rotation.y = Math.PI; g.add(a2); }
   }
-  } }
   for (let i = -4; i <= 4; i++) { if (trees) { const t = W.tree(2.6); t.position.set(i * 6 + 1, 0, -4.8); g.add(t); } const l = W.lampPost(4.2); l.position.set(i * 6 + 4, 0, 5.0); g.add(l); }
   return g;
 }

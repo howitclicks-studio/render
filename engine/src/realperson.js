@@ -70,12 +70,13 @@ export function realPerson(glbName, opts = {}) {
     const sm = cm.clone();
     sm.customProgramCacheKey = () => 'hj'; sm.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        { float yy = (vP.y - ${(-0.04 * hs).toFixed(4)}) / ${(0.140 * hs).toFixed(4)};
-          float rx = ${(0.100 * hs).toFixed(4)} - ${(0.020 * hs).toFixed(4)} * clamp((yy + 1.0) * 0.5, 0.0, 1.0);
-          float fx = vP.x / rx; if (vP.z > 0.0 && abs(fx) < 1.0 && abs(yy) < 1.0) discard; }`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;\nfloat hjRim = 1.0;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        { float yy = (vP.y - ${(-0.060 * hs).toFixed(4)}) / ${(0.120 * hs).toFixed(4)};
+          float rx = ${(0.104 * hs).toFixed(4)} - ${(0.024 * hs).toFixed(4)} * clamp((yy + 1.0) * 0.5, 0.0, 1.0);
+          float fx = vP.x / rx;
+          if (vP.z > 0.0) { float dd = max(abs(fx), abs(yy)); hjRim = mix(0.58, 1.0, clamp((dd - 1.0) / 0.40, 0.0, 1.0)); if (abs(fx) < 1.0 && abs(yy) < 1.0) discard; } }`).replace('#include <color_fragment>', '#include <color_fragment>\n        diffuseColor.rgb *= hjRim;');
     };
-    const lg = new THREE.LatheGeometry(prof, 96); { const P = lg.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const an = Math.atan2(x, z); const f = 1 + 0.035 * Math.sin(an * 7 + y * 9 / hs) * (y < -0.1 * hs ? 1 : 0.4) + 0.02 * Math.sin(an * 13 - y * 5 / hs); P.setXYZ(i, x * f, y, z * f); } lg.computeVertexNormals(); }
+    const lg = new THREE.LatheGeometry(prof, 96); { const P = lg.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const an = Math.atan2(x, z); const f = 1 + 0.050 * Math.sin(an * 7 + y * 9 / hs) * (y < -0.1 * hs ? 1 : 0.4) + 0.030 * Math.sin(an * 13 - y * 5 / hs); P.setXYZ(i, x * f, y, z * f); } lg.computeVertexNormals(); }
     const m = new THREE.Mesh(lg, sm); m.position.set(cx, cy, cz); m.castShadow = true; w.add(m);
   }
   h.root.updateMatrixWorld = function (f) { baseUp(f); retarget(); model.updateMatrixWorld(true); };
@@ -91,7 +92,7 @@ export const CAST2 = {
   seller: ['man', { skin: [0.90, 0.74, 0.60] }, 1.02],
   kid1: ['hero', { hue: { from: [0.17, 0.5], to: 0.12, s: 0.85, v: 1.8 }, skin: [0.86, 0.66, 0.50] }, 0.62],
   kid2: ['girl', { hue: { from: [0.17, 0.5], to: 0.55, s: 0.7, v: 1.5 }, skin: [0.86, 0.66, 0.50] }, 0.6],
-  woman1: ['woman', { scarf: 0xd2c6ae, skin: [0.90, 0.76, 0.64] }, 0.97],
+  woman1: ['woman', { scarf: 0xc2b49c, skin: [0.96, 0.86, 0.76] }, 0.97],
   boy: ['hero', { hue: { from: [0.17, 0.5], to: 0.07, s: 0.85, v: 1.6 }, skin: [0.90, 0.72, 0.56] }, 0.68],
   friend: ['hiker', { hue: { from: [0.95, 1.01], to: 0.6 }, skin: [0.78, 0.66, 0.56] }, 1.0],
 };

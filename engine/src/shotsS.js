@@ -56,13 +56,13 @@ function shB({ makeStage }) {
     scene.updateMatrixWorld(true);
     const S0 = wp(hero, 'lSh'); const hand = V(S0.x + 0.04, S0.y - 0.60, S0.z + 0.12);
     const hp0 = wp(hero, 'head');
-    const pp = hand.clone().lerp(V(hp0.x - 0.30, hp0.y + 0.62, hp0.z + 0.38), Math.min(1, rise * 1.12));
+    const pp = hand.clone().lerp(V(hp0.x - 0.26, hp0.y + 0.40, hp0.z + 0.50), Math.min(1, rise * 1.12));
     pp.x += Math.sin(t * 1.4) * 0.04 * rise;
     const reach = Math.min(1, range(t, 0.7, 1.4)) * (1 - range(t, 1.4, 2.2));
     ikArm(hero, 'l', hand.clone().lerp(pp.clone().setY(Math.min(pp.y, S0.y + 0.2)), reach), V(S0.x + 0.15, S0.y - 0.3, S0.z - 0.3), V(0, 0, 1));
     ph.position.copy(pp); ph.rotation.set(-0.3 + rise * 2.0, -PI * 0.5 * (1 - rise), rise * 1.2 + Math.sin(t) * 0.1 * rise);
     const hp = wp(hero, 'head');
-    place(c, [3.55, hp.y + 0.02, -1.3], [4.0, hp.y + 0.20 + 0.10 * rise, -4.6]);
+    place(c, [3.55, hp.y + 0.02, -1.3], [4.0, hp.y + 0.26 + 0.06 * rise, -4.6]);
     return D(2.7);
   } };
 }
@@ -91,7 +91,7 @@ function shA0({ makeStage }) {
   const scene = makeStage(STG); S.street(scene);
   const hero = person('hero'); scene.add(hero.root);
   const ph = W.phone(); scene.add(ph);
-  const c = cam(34);
+  const c = cam(30);
   return { scene, camera: c, update(t) {
     const w = t * 6.0;
     hero.root.position.set(4.0, 0.15 + Math.abs(Math.sin(w)) * 0.012, -5.4);
@@ -105,7 +105,7 @@ function shA0({ makeStage }) {
     const S0 = wp(hero, 'lSh'); const hand = V(S0.x + 0.04, S0.y - 0.60, S0.z + 0.12); const pole = V(S0.x + 0.12, S0.y - 0.30, S0.z - 0.35);
     ikArm(hero, 'l', hand, pole, V(0, 0, 1));
     ph.position.set(hand.x, hand.y + 0.02, hand.z + 0.02); ph.rotation.set(-0.12, 0.30, -0.10);
-    place(c, [hand.x + 0.45, hand.y + 0.42, hand.z + 1.45], [hand.x + 0.02, hand.y + 0.14, hand.z]);
+    place(c, [hand.x + 0.50, hand.y + 0.55, hand.z + 1.60], [hand.x + 0.03, hand.y + 0.30, hand.z]);
     return D(1.35);
   } };
 }

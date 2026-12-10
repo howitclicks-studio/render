@@ -91,7 +91,7 @@ function shA0({ makeStage }) {
   const scene = makeStage(STG); S.street(scene);
   const hero = person('hero'); scene.add(hero.root);
   const ph = W.phone(); scene.add(ph);
-  const c = cam(30);
+  const c = cam(32);
   return { scene, camera: c, update(t) {
     const w = t * 6.0;
     hero.root.position.set(4.0, 0.15 + Math.abs(Math.sin(w)) * 0.012, -5.4);
@@ -105,7 +105,7 @@ function shA0({ makeStage }) {
     const S0 = wp(hero, 'lSh'); const hand = V(S0.x + 0.04, S0.y - 0.60, S0.z + 0.12); const pole = V(S0.x + 0.12, S0.y - 0.30, S0.z - 0.35);
     ikArm(hero, 'l', hand, pole, V(0, 0, 1));
     ph.position.set(hand.x, hand.y + 0.02, hand.z + 0.02); ph.rotation.set(-0.12, 0.30, -0.10);
-    place(c, [hand.x + 0.50, hand.y + 0.55, hand.z + 1.60], [hand.x + 0.03, hand.y + 0.42, hand.z]);
+    place(c, [hand.x + 0.50, hand.y + 0.55, hand.z + 2.00], [hand.x + 0.03, hand.y + 0.38, hand.z]);
     return D(1.35);
   } };
 }

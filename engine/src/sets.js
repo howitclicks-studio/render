@@ -82,7 +82,7 @@ export function stairs(steps = 12, rise = 0.18, run = 0.3, w = 1.3, color = 0xd8
   return g;
 }
 // ----- street: road along x, buildings both sides
-export function street(scene, { len = 60 } = {}) {
+export function street(scene, { len = 60, trees = true } = {}) {
   const g = new THREE.Group(); scene.add(g);
   g.add(W.texFloor('asphalt', 140, 0, 30));
   const wk = W.box(len, 0.15, 3, 0xcfc8b8, [0, 0, -5.5]); wk.castShadow = false; g.add(wk);
@@ -96,7 +96,7 @@ export function street(scene, { len = 60 } = {}) {
     g.add(W.building(4, 6 + ((i * 3) % 3 + 3) % 3, 4, cols[(i + 3 + 8) % cols.length], [i * 4.1, 0, 10]));
   }
   } }
-  for (let i = -4; i <= 4; i++) { const t = W.tree(2.6); t.position.set(i * 6 + 1, 0, -4.8); g.add(t); const l = W.lampPost(4.2); l.position.set(i * 6 + 4, 0, 5.0); g.add(l); }
+  for (let i = -4; i <= 4; i++) { if (trees) { const t = W.tree(2.6); t.position.set(i * 6 + 1, 0, -4.8); g.add(t); } const l = W.lampPost(4.2); l.position.set(i * 6 + 4, 0, 5.0); g.add(l); }
   return g;
 }
 export function school(scene) {

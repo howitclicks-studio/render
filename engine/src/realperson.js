@@ -66,12 +66,14 @@ export function realPerson(glbName, opts = {}) {
     const cm = new THREE.MeshStandardMaterial({ color: opts.scarf, roughness: 0.85, side: THREE.DoubleSide });
     const cx = (hp.x + ep.x) / 2 - hp.x, cy = (ep.y - hp.y) * 0.46, cz = (hp.z + ep.z) / 2 - hp.z - 0.02;
     const dome = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; dome.push([0.275 - 0.13 * (1 - Math.cos(a)), 0.142 * Math.sin(a)]); }
-    const prof = [...dome, [0.12, 0.138], [0.07, 0.136], [0.0, 0.13], [-0.07, 0.124], [-0.12, 0.134], [-0.16, 0.16], [-0.2, 0.19], [-0.235, 0.205], [-0.26, 0.17]].map(([y, r]) => new THREE.Vector2(r * hs, (y - 0.1) * hs));
+    const prof = [...dome, [0.10, 0.148], [0.03, 0.152], [-0.04, 0.158], [-0.10, 0.168], [-0.15, 0.185], [-0.20, 0.208], [-0.25, 0.226]].map(([y, r]) => new THREE.Vector2(r * hs, (y - 0.1) * hs));
     const sm = cm.clone();
     sm.customProgramCacheKey = () => 'hj'; sm.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        { float fx = vP.x / ${(0.092 * hs).toFixed(4)}; float fy = (vP.y - ${(-0.03 * hs).toFixed(4)}) / ${(0.105 * hs).toFixed(4)}; if (vP.z > 0.0 && fx * fx + fy * fy < 1.0) discard; }`);
+        { float yy = (vP.y - ${(-0.04 * hs).toFixed(4)}) / ${(0.140 * hs).toFixed(4)};
+          float rx = ${(0.100 * hs).toFixed(4)} - ${(0.020 * hs).toFixed(4)} * clamp((yy + 1.0) * 0.5, 0.0, 1.0);
+          float fx = vP.x / rx; if (vP.z > 0.0 && abs(fx) < 1.0 && abs(yy) < 1.0) discard; }`);
     };
     const lg = new THREE.LatheGeometry(prof, 96); { const P = lg.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const an = Math.atan2(x, z); const f = 1 + 0.035 * Math.sin(an * 7 + y * 9 / hs) * (y < -0.1 * hs ? 1 : 0.4) + 0.02 * Math.sin(an * 13 - y * 5 / hs); P.setXYZ(i, x * f, y, z * f); } lg.computeVertexNormals(); }
     const m = new THREE.Mesh(lg, sm); m.position.set(cx, cy, cz); m.castShadow = true; w.add(m);
@@ -89,7 +91,7 @@ export const CAST2 = {
   seller: ['man', { skin: [0.90, 0.74, 0.60] }, 1.02],
   kid1: ['hero', { hue: { from: [0.17, 0.5], to: 0.12, s: 0.85, v: 1.8 }, skin: [0.86, 0.66, 0.50] }, 0.62],
   kid2: ['girl', { hue: { from: [0.17, 0.5], to: 0.55, s: 0.7, v: 1.5 }, skin: [0.86, 0.66, 0.50] }, 0.6],
-  woman1: ['woman', { scarf: 0xd8cdb8, skin: [1.0, 0.96, 0.92] }, 0.97],
+  woman1: ['woman', { scarf: 0xd2c6ae, skin: [0.90, 0.76, 0.64] }, 0.97],
   boy: ['hero', { hue: { from: [0.17, 0.5], to: 0.07, s: 0.85, v: 1.6 }, skin: [0.90, 0.72, 0.56] }, 0.68],
   friend: ['hiker', { hue: { from: [0.95, 1.01], to: 0.6 }, skin: [0.78, 0.66, 0.56] }, 1.0],
 };

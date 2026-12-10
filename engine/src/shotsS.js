@@ -46,7 +46,7 @@ function shA({ makeStage }) {
 }
 // B: the phone slips and floats up, he looks up, astonished
 function shB({ makeStage }) {
-  const scene = makeStage(STG); S.street(scene);
+  const scene = makeStage(STG); S.street(scene, { trees: false });
   const hero = person('hero'); hero.root.position.set(4.0, 0.15, -4.6); hero.root.rotation.y = 0; scene.add(hero.root);
   const ph = W.phone(); scene.add(ph); const c = cam(32);
   return { scene, camera: c, update(t) {
@@ -56,7 +56,7 @@ function shB({ makeStage }) {
     scene.updateMatrixWorld(true);
     const S0 = wp(hero, 'lSh'); const hand = V(S0.x + 0.04, S0.y - 0.60, S0.z - 0.04);
     const hp0 = wp(hero, 'head');
-    const pp = hand.clone().lerp(V(hp0.x - 0.34, hp0.y + 0.72, hp0.z + 0.14), Math.min(1, rise * 1.12));
+    const pp = hand.clone().lerp(V(hp0.x - 0.30, hp0.y + 0.62, hp0.z + 0.38), Math.min(1, rise * 1.12));
     pp.x += Math.sin(t * 1.4) * 0.04 * rise;
     const reach = Math.min(1, range(t, 0.7, 1.4)) * (1 - range(t, 1.4, 2.2));
     ikArm(hero, 'l', hand.clone().lerp(pp.clone().setY(Math.min(pp.y, S0.y + 0.2)), reach), V(S0.x + 0.15, S0.y - 0.3, S0.z - 0.3), V(0, 0, 1));
@@ -68,7 +68,7 @@ function shB({ makeStage }) {
 }
 // C: the whole pavement lifts, people flail frightened, the car rises; everyone clear of the lamp posts (x = -2, 4)
 function shC({ makeStage }) {
-  const scene = makeStage(STG); S.street(scene);
+  const scene = makeStage(STG); S.street(scene, { trees: false });
   const defs = [['hero', 3.3, -5.4, 0.15], ['woman1', 4.4, -5.0, -0.1], ['seller', 5.5, -5.7, -0.25]];
   const P = defs.map(([n, x, z, ry], i) => { const p = person(n); p.root.position.set(x, 0.15, z); scene.add(p.root); return { p, b: [x, 0.15, z, ry], i }; });
   const items = []; for (let i = 0; i < 5; i++) { const o = i % 2 ? W.orange(0.06) : W.football(0.1); o.position.set(2.6 + i * 0.85, 0.1, -4.3); scene.add(o); items.push(o); }
@@ -111,7 +111,7 @@ function shA0({ makeStage }) {
 }
 // D: mid shot - the woman lifts, hijab and face readable
 function shD({ makeStage }) {
-  const scene = makeStage(STG); S.street(scene);
+  const scene = makeStage(STG); S.street(scene, { trees: false });
   const p = person('woman1'); p.root.position.set(4.4, 0.15, -5.2); scene.add(p.root);
   const c = cam(34);
   return { scene, camera: c, update(t) {

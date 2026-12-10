@@ -72,10 +72,18 @@ export function realPerson(glbName, opts = {}) {
     sm.customProgramCacheKey = () => 'hj'; sm.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;\nfloat hjRim = 1.0;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        { float yy = (vP.y - ${(-0.075 * hs).toFixed(4)}) / ${(0.112 * hs).toFixed(4)};
-          float rx = ${(0.112 * hs).toFixed(4)} - ${(0.020 * hs).toFixed(4)} * clamp((yy + 1.0) * 0.5, 0.0, 1.0);
+        { float yy = (vP.y - ${(-0.082 * hs).toFixed(4)}) / ${(0.104 * hs).toFixed(4)};
+          float rx = ${(0.110 * hs).toFixed(4)} - ${(0.018 * hs).toFixed(4)} * clamp((yy + 1.0) * 0.5, 0.0, 1.0);
           float fx = vP.x / rx;
-          if (vP.z > 0.0) { float dd = max(abs(fx), abs(yy)); hjRim = mix(0.80, 1.0, clamp((dd - 1.0) / 0.30, 0.0, 1.0)); if (pow(abs(fx), 2.0) + pow(abs(yy), 2.6) < 1.0) discard; } }`).replace('#include <color_fragment>', '#include <color_fragment>\n        diffuseColor.rgb *= hjRim;');
+          if (vP.z > 0.0) { float dd = max(abs(fx), abs(yy)); hjRim = mix(0.80, 1.0, clamp((dd - 1.0) / 0.30, 0.0, 1.0));
+            float ey = yy > 0.0 ? 1.5 : 2.6;
+            if (pow(abs(fx), 2.0) + pow(abs(yy), ey) < 1.0) discard; } }`).replace('#include <color_fragment>', `#include <color_fragment>
+        diffuseColor.rgb *= hjRim;
+        { float hjA = atan(vP.x, vP.z);
+          float hjF = 0.5 + 0.5 * sin(hjA * 7.0 + vP.y * 24.0 / ${(hs).toFixed(4)});
+          diffuseColor.rgb *= mix(0.84, 1.10, hjF);
+          float hjY = clamp((vP.y + 0.22) / 0.40, 0.0, 1.0);
+          diffuseColor.rgb *= mix(0.80, 1.02, hjY); }`);
     };
     const lg = new THREE.LatheGeometry(prof, 96); { const P = lg.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const an = Math.atan2(x, z); const fs = 1 - 0.65 * Math.max(0, Math.min(1, (-y / hs - 0.12) / 0.10)); const f = 1 + (0.045 * Math.sin(an * 7 + y * 9 / hs) * (y < -0.1 * hs ? 1 : 0.4) + 0.028 * Math.sin(an * 13 - y * 5 / hs)) * fs;
       // the drape is lifted and drawn in at the front so it wraps the neck under the chin, while the sides and back fall to the shoulders

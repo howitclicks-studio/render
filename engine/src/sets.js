@@ -84,48 +84,59 @@ export function stairs(steps = 12, rise = 0.18, run = 0.3, w = 1.3, color = 0xd8
 // ----- street: road along x, buildings both sides
 export function street(scene, { len = 60, trees = true, shops = true } = {}) {
   const g = new THREE.Group(); scene.add(g);
-  g.add(W.texFloor('asphalt', 140, 0, 30));
-  const wk = W.box(len, 0.15, 3, 0xcfc8b8, [0, 0, -5.5]); wk.castShadow = false; g.add(wk);
-  const wk2 = W.box(len, 0.15, 3, 0xcfc8b8, [0, 0, 5.5]); wk2.castShadow = false; g.add(wk2);
-  for (let i = -8; i < 9; i++) { const d = W.box(1.4, 0.02, 0.25, 0xf3f0e0, [i * 3, 0, 0]); d.castShadow = false; g.add(d); }
+  g.add(W.texFloor('asphalt', 160, 0, 30));
+  // road runs x = -4..+4; pavements 7.5 m deep on both sides, so the building line sits far enough back to read as a street
+  const wk = W.box(len, 0.15, 7.5, 0xcfc8b8, [0, 0, -7.75]); wk.castShadow = false; g.add(wk);
+  const wk2 = W.box(len, 0.15, 7.5, 0xcfc8b8, [0, 0, 7.75]); wk2.castShadow = false; g.add(wk2);
+  g.add(W.box(len, 0.19, 0.24, 0x9b938a, [0, 0.02, -4.02]));
+  g.add(W.box(len, 0.19, 0.24, 0x9b938a, [0, 0.02, 4.02]));
+  for (let i = -8; i < 9; i++) { const d = W.box(1.4, 0.02, 0.25, 0xf3f0e0, [i * 3, 0.008, 0]); d.castShadow = false; g.add(d); }
   const cols = [0xd9a066, 0xe3c08a, 0xc98a5a, 0xe9d2a2, 0xcf9a6a, 0xb98a6a, 0xe2b8a2];
   const awn = ['stripe', 'stripe2'];
   const rndAt = (n) => { let s = (n * 16807 + 12345) % 2147483647; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
-  for (let i = -8; i <= 8; i++) {
-    const x = i * 4.1, rd = rndAt(i + 40);
-    // ---- north terrace: each front face is set back a little differently, so the line has depth
-    const zn = -8 - ((i * 7) % 5) * 0.30;
+  for (let i = -9; i <= 9; i++) {
+    const x = i * 3.6, rd = rndAt(i + 40);
+    // ---- north terrace: narrow tall buildings, each front face set back a little differently
+    const zn = -11.6 - ((i * 7) % 5) * 0.22;
     const hN = 6 + (((i * 5) % 4) + 4) % 4;
-    g.add(W.building(4, hN, 4, cols[(i + 8) % cols.length], [x, 0, zn - 2]));
+    g.add(W.building(3.4, hN, 3.4, cols[(i + 9) % cols.length], [x, 0, zn - 1.7]));
     if (shops) {
-      // ground-floor shopfront: glazing, stall riser, pilasters, fascia and a projecting awning
-      g.add(W.box(3.52, 2.30, 0.10, 0x1e2b36, [x, 1.15, zn + 0.03]));
-      g.add(W.box(3.62, 0.34, 0.18, 0x303a44, [x, 0.17, zn + 0.05]));
-      g.add(W.box(3.62, 0.24, 0.22, 0xe4d8c2, [x, 2.44, zn + 0.07]));
-      for (const mx of [-1.76, 1.76]) g.add(W.box(0.16, 2.70, 0.24, 0xd6cdb8, [x + mx, 1.35, zn + 0.08]));
-      for (const mx of [-0.88, 0.88]) g.add(W.box(0.07, 2.20, 0.12, 0xcfc6b0, [x + mx, 1.15, zn + 0.09]));
-      const a = W.awning(3.5, awn[(i + 8) % 2]); a.position.set(x, 2.74, zn + 0.70); g.add(a);
-      // balcony above the shop: slab, side cheeks, railing bars
-      if (i % 2 === 0) for (const by of [3.55, 5.05]) {
-        if (by > hN - 0.6) continue;
-        g.add(W.box(3.9, 0.14, 0.95, 0xe6dcc6, [x, by, zn + 0.47]));
-        g.add(W.box(0.10, 0.55, 0.95, 0xe6dcc6, [x - 1.9, by + 0.34, zn + 0.47]));
-        g.add(W.box(0.10, 0.55, 0.95, 0xe6dcc6, [x + 1.9, by + 0.34, zn + 0.47]));
-        g.add(W.box(3.9, 0.07, 0.07, 0x3d4650, [x, by + 0.62, zn + 0.92]));
-        for (let k = -4; k <= 4; k++) g.add(W.box(0.035, 0.58, 0.035, 0x3d4650, [x + k * 0.45, by + 0.33, zn + 0.92]));
-        if (rd() < 0.5) g.add(W.box(0.75, 0.62, 0.30, 0xd9d5cc, [x + (rd() - 0.5) * 2.4, by + 0.45, zn + 0.55])); // a/c
-        if (rd() < 0.4) { const dsh = W.cyl(0.30, 0.05, 0xd8d8d4, [x + (rd() - 0.5) * 2.6, by + 0.95, zn + 0.30]); dsh.rotation.x = 1.2; g.add(dsh); }
+      // ground floor: roller shutter or a warm lit window, with a fascia band above
+      if (rd() < 0.45) {
+        const lit = new THREE.MeshStandardMaterial({ color: 0x4a4335, emissive: 0x7a6134, emissiveIntensity: 0.35, roughness: 0.6 });
+        g.add(W.box(2.9, 2.15, 0.05, 0, [x, 1.16, zn + 0.03], { material: lit }));
+        for (const mx of [-1.0, 0, 1.0]) g.add(W.box(0.09, 2.15, 0.10, 0xd6cdb8, [x + mx, 1.16, zn + 0.05]));
+      } else {
+        g.add(W.box(2.9, 2.15, 0.05, 0xa8adb0, [x, 1.16, zn + 0.03]));
+        for (let k = 0; k < 7; k++) g.add(W.box(2.9, 0.035, 0.07, 0x8d9295, [x, 0.22 + k * 0.30, zn + 0.05]));
       }
-      // pavement clutter between the shops
-      if (rd() < 0.55) g.add(W.box(0.55, 0.42, 0.42, 0x8a6a44, [x + 1.1, 0.36, zn + 1.15]));
-      if (rd() < 0.45) { const pl = W.box(0.7, 0.55, 0.5, 0xa9a094, [x - 1.2, 0.42, zn + 1.20]); g.add(pl); }
+      g.add(W.box(3.1, 0.34, 0.12, 0xe4d8c2, [x, 2.42, zn + 0.06]));
+      for (const mx of [-1.5, 1.5]) g.add(W.box(0.14, 2.5, 0.14, 0xd6cdb8, [x + mx, 1.25, zn + 0.05]));
+      if (rd() < 0.6) { const a = W.awning(3.0, awn[(i + 9) % 2]); a.position.set(x, 2.98, zn + 0.60); g.add(a); }
+      // a stall or crates on the pavement in front of some shops
+      if (rd() < 0.30) { const st = W.stall({ w: 1.9, awn: awn[(i + 10) % 2], goods: i % 2 ? 'orange' : 'melon', seed: i + 3 }); st.position.set(x + 0.5, 0.075, zn + 2.1); st.rotation.y = 0.10 * (i % 3); g.add(st); }
+      else if (rd() < 0.45) for (let k = 0; k < 3; k++) g.add(W.box(0.5, 0.36, 0.42, 0xa8764a, [x - 0.9 + k * 0.55, 0.075 + 0.18, zn + 1.5 + (k % 2) * 0.35]));
+      // balconies on the upper floors, with railings and a/c units
+      for (const by of [3.9, 5.4, 6.9]) {
+        if (by > hN - 1.2) continue;
+        g.add(W.box(3.3, 0.13, 0.80, 0xe6dcc6, [x, by, zn + 0.40]));
+        g.add(W.box(3.3, 0.06, 0.06, 0x3d4650, [x, by + 0.56, zn + 0.78]));
+        for (let k = -3; k <= 3; k++) g.add(W.box(0.032, 0.52, 0.032, 0x3d4650, [x + k * 0.45, by + 0.29, zn + 0.78]));
+        if (rd() < 0.35) g.add(W.box(0.62, 0.50, 0.26, 0xd9d5cc, [x + (rd() - 0.5) * 1.6, by + 0.32, zn + 0.60]));
+      }
+      // cornice band at each floor line so the wall is not one flat field
+      for (let k = 1; k <= 2; k++) { const by = 2.9 + k * 1.5; if (by < hN - 0.4) g.add(W.box(3.44, 0.10, 0.10, 0xe8dcc8, [x, by, zn + 0.03])); }
     }
     // ---- south terrace (behind most cameras, kept simple but not blank)
-    const zs = 8 + ((i * 3) % 3) * 0.25;
-    g.add(W.building(4, 6 + (((i * 3) % 3) + 3) % 3, 4, cols[(i + 3 + 8) % cols.length], [x, 0, zs + 2]));
-    if (shops && i % 2 === 0) { g.add(W.box(3.52, 2.30, 0.10, 0x24303a, [x, 1.15, zs - 0.03])); const a2 = W.awning(3.5, awn[(i + 9) % 2]); a2.position.set(x, 2.74, zs - 0.70); a2.rotation.y = Math.PI; g.add(a2); }
+    const zs = 11.6 + ((i * 3) % 3) * 0.20;
+    g.add(W.building(3.4, 6 + (((i * 3) % 3) + 3) % 3, 3.4, cols[(i + 12) % cols.length], [x, 0, zs + 1.7]));
+    if (shops && i % 2 === 0) {
+      g.add(W.box(2.9, 2.15, 0.05, 0xa8adb0, [x, 1.16, zs - 0.03]));
+      g.add(W.box(3.1, 0.34, 0.12, 0xe4d8c2, [x, 2.42, zs - 0.06]));
+      const a2 = W.awning(3.0, awn[(i + 10) % 2]); a2.position.set(x, 2.98, zs - 0.60); a2.rotation.y = Math.PI; g.add(a2);
+    }
   }
-  for (let i = -4; i <= 4; i++) { if (trees) { const t = W.tree(2.6); t.position.set(i * 6 + 1, 0, -4.8); g.add(t); } const l = W.lampPost(4.2); l.position.set(i * 6 + 4, 0, 5.0); g.add(l); }
+  for (let i = -4; i <= 4; i++) { if (trees) { const t = W.tree(2.6); t.position.set(i * 6 + 1, 0.075, -5.2); g.add(t); } const l = W.lampPost(4.2); l.position.set(i * 6 + 4, 0.075, 5.2); g.add(l); }
   return g;
 }
 export function school(scene) {

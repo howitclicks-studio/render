@@ -66,7 +66,7 @@ export function realPerson(glbName, opts = {}) {
     const cm = new THREE.MeshStandardMaterial({ color: opts.scarf, roughness: 0.85, side: THREE.DoubleSide });
     const cx = (hp.x + ep.x) / 2 - hp.x, cy = (ep.y - hp.y) * 0.46, cz = (hp.z + ep.z) / 2 - hp.z - 0.02;
     const dome = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; dome.push([0.275 - 0.13 * (1 - Math.cos(a)), 0.142 * Math.sin(a)]); }
-    const prof = [...dome, [0.10, 0.148], [0.03, 0.152], [-0.04, 0.158], [-0.10, 0.168], [-0.15, 0.185], [-0.20, 0.208], [-0.25, 0.226]].map(([y, r]) => new THREE.Vector2(r * hs, (y - 0.1) * hs));
+    const prof = [...dome, [0.10, 0.150], [0.03, 0.150], [-0.03, 0.152], [-0.08, 0.158], [-0.13, 0.180], [-0.18, 0.215], [-0.23, 0.245]].map(([y, r]) => new THREE.Vector2(r * hs, (y - 0.1) * hs));
     const sm = cm.clone();
     sm.customProgramCacheKey = () => 'hj'; sm.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
@@ -74,7 +74,7 @@ export function realPerson(glbName, opts = {}) {
         { float yy = (vP.y - ${(-0.060 * hs).toFixed(4)}) / ${(0.120 * hs).toFixed(4)};
           float rx = ${(0.104 * hs).toFixed(4)} - ${(0.024 * hs).toFixed(4)} * clamp((yy + 1.0) * 0.5, 0.0, 1.0);
           float fx = vP.x / rx;
-          if (vP.z > 0.0) { float dd = max(abs(fx), abs(yy)); hjRim = mix(0.58, 1.0, clamp((dd - 1.0) / 0.40, 0.0, 1.0)); if (abs(fx) < 1.0 && abs(yy) < 1.0) discard; } }`).replace('#include <color_fragment>', '#include <color_fragment>\n        diffuseColor.rgb *= hjRim;');
+          if (vP.z > 0.0) { float dd = max(abs(fx), abs(yy)); hjRim = mix(0.58, 1.0, clamp((dd - 1.0) / 0.40, 0.0, 1.0)); if (pow(abs(fx), 2.0) + pow(abs(yy), 2.6) < 1.0) discard; } }`).replace('#include <color_fragment>', '#include <color_fragment>\n        diffuseColor.rgb *= hjRim;');
     };
     const lg = new THREE.LatheGeometry(prof, 96); { const P = lg.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const an = Math.atan2(x, z); const f = 1 + 0.050 * Math.sin(an * 7 + y * 9 / hs) * (y < -0.1 * hs ? 1 : 0.4) + 0.030 * Math.sin(an * 13 - y * 5 / hs); P.setXYZ(i, x * f, y, z * f); } lg.computeVertexNormals(); }
     const m = new THREE.Mesh(lg, sm); m.position.set(cx, cy, cz); m.castShadow = true; w.add(m);

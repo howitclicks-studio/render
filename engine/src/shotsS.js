@@ -75,10 +75,10 @@ function shC({ makeStage }) {
   const c = cam(50);
   return { scene, camera: c, update(t) {
     const kc = smooth(range(t, 0.2, 2.3));
-    P.forEach(({ p, b, i }) => { const t0 = 0.18 + i * 0.16; const s = clamp((t - t0) / 1.75), e = s * s * (3 - 2 * s) * (0.5 + 0.5 * s);
+    P.forEach(({ p, b, i }) => { const t0 = 0.10 + i * 0.09; const s = clamp((t - t0) / 1.75), e = s * s * (3 - 2 * s) * (0.5 + 0.5 * s);
       p.root.position.set(b[0] + Math.sin(t * 0.7 + i) * 0.05 * s + (i - 1) * 0.10 * e, b[1] + e * (2.2 + i * 0.3), b[2] + e * 0.25);
       p.root.rotation.set(Math.sin(t * 0.9 + i) * 0.30 * s, b[3] + Math.sin(t * 0.5 + i * 2) * 0.25 * s, Math.sin(t * 0.7 + i * 1.7) * 0.35 * s);
-      if (s > 0.02) panic(p, t, i * 2.7 + 1, smooth(s * 2.5)); else standP(p, t + i);
+      if (s > 0.02) panic(p, t, i * 2.7 + 1, Math.min(1, smooth(s * 4.5))); else standP(p, t + i);
       const r = smooth(range(t, t0 - 0.08, t0 + 0.30)); p.setFace(r, 0.9 * r * (0.7 + 0.3 * Math.sin(t * 6 + i)), r);
     });
     items.forEach((o, i) => { const s = easeIn(range(t, 0.35 + i * 0.12, 1.7 + i * 0.12)); o.position.y = 0.1 + s * 2.6; o.rotation.set(t * 0.7 * s, t * 0.5 * s, 0); });
@@ -118,7 +118,7 @@ function shD({ makeStage }) {
     const e = easeIn(range(t, 0.15, 1.35)) * 1.15;
     p.root.position.set(4.4 + Math.sin(t * 0.8) * 0.04, 0.15 + e, -5.2);
     p.root.rotation.set(Math.sin(t * 0.9) * 0.12, Math.sin(t * 0.6) * 0.10, Math.sin(t * 0.7) * 0.10);
-    if (t > 0.1) panic(p, t, 4.1, smooth(range(t, 0.1, 0.7))); else standP(p, t);
+    if (t > 0.05) panic(p, t, 4.1, Math.min(1, smooth(range(t, 0.05, 0.35) * 1.6))); else standP(p, t);
     const r = smooth(range(t, 0.05, 0.5)); p.setFace(r, 0.85 * r * (0.75 + 0.25 * Math.sin(t * 6)), r);
     place(c, [4.72, 1.52 + 0.85 * e, -2.4], [4.4, 1.40 + 0.85 * e, -5.2]);
     return D(2.35);

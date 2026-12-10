@@ -86,8 +86,10 @@ export function street(scene, { len = 60, trees = true, shops = true } = {}) {
   const g = new THREE.Group(); scene.add(g);
   g.add(W.texFloor('asphalt', 160, 0, 30));
   // road runs x = -4..+4; pavements 7.5 m deep on both sides, so the building line sits far enough back to read as a street
-  const wk = W.box(len, 0.15, 7.5, 0xcfc8b8, [0, 0, -7.75]); wk.castShadow = false; g.add(wk);
-  const wk2 = W.box(len, 0.15, 7.5, 0xcfc8b8, [0, 0, 7.75]); wk2.castShadow = false; g.add(wk2);
+  const pv = W.tex().paving.clone(); pv.needsUpdate = true; pv.repeat.set(len / 2.6, 7.5 / 2.6);
+  const pmat = new THREE.MeshStandardMaterial({ map: pv, color: 0xa9a49a, roughness: 0.95 });
+  const wk = W.box(len, 0.15, 7.5, 0, [0, 0, -7.75], { material: pmat }); wk.castShadow = false; g.add(wk);
+  const wk2 = W.box(len, 0.15, 7.5, 0, [0, 0, 7.75], { material: pmat }); wk2.castShadow = false; g.add(wk2);
   g.add(W.box(len, 0.19, 0.24, 0x9b938a, [0, 0.02, -4.02]));
   g.add(W.box(len, 0.19, 0.24, 0x9b938a, [0, 0.02, 4.02]));
   for (let i = -8; i < 9; i++) { const d = W.box(1.4, 0.02, 0.25, 0xf3f0e0, [i * 3, 0.008, 0]); d.castShadow = false; g.add(d); }
@@ -114,18 +116,18 @@ export function street(scene, { len = 60, trees = true, shops = true } = {}) {
       for (const mx of [-1.5, 1.5]) g.add(W.box(0.14, 2.5, 0.14, 0xd6cdb8, [x + mx, 1.25, zn + 0.05]));
       if (rd() < 0.6) { const a = W.awning(3.0, awn[(i + 9) % 2]); a.position.set(x, 2.98, zn + 0.60); g.add(a); }
       // a stall or crates on the pavement in front of some shops
-      if (rd() < 0.30) { const st = W.stall({ w: 1.9, awn: awn[(i + 10) % 2], goods: i % 2 ? 'orange' : 'melon', seed: i + 3 }); st.position.set(x + 0.5, 0.075, zn + 2.1); st.rotation.y = 0.10 * (i % 3); g.add(st); }
+      if (rd() < 0.30) { const st = W.stall({ w: 1.9, awn: awn[(i + 10) % 2], goods: 'orange', seed: i + 3 }); st.position.set(x + 0.5, 0.075, zn + 2.1); st.rotation.y = 0.10 * (i % 3); g.add(st); }
       else if (rd() < 0.45) for (let k = 0; k < 3; k++) g.add(W.box(0.5, 0.36, 0.42, 0xa8764a, [x - 0.9 + k * 0.55, 0.075 + 0.18, zn + 1.5 + (k % 2) * 0.35]));
       // balconies on the upper floors, with railings and a/c units
       for (const by of [3.9, 5.4, 6.9]) {
         if (by > hN - 1.2) continue;
-        g.add(W.box(3.3, 0.13, 0.80, 0xe6dcc6, [x, by, zn + 0.40]));
+        g.add(W.box(3.3, 0.13, 0.80, 0xc4bcac, [x, by, zn + 0.40]));
         g.add(W.box(3.3, 0.06, 0.06, 0x3d4650, [x, by + 0.56, zn + 0.78]));
         for (let k = -3; k <= 3; k++) g.add(W.box(0.032, 0.52, 0.032, 0x3d4650, [x + k * 0.45, by + 0.29, zn + 0.78]));
         if (rd() < 0.35) g.add(W.box(0.62, 0.50, 0.26, 0xd9d5cc, [x + (rd() - 0.5) * 1.6, by + 0.32, zn + 0.60]));
       }
       // cornice band at each floor line so the wall is not one flat field
-      for (let k = 1; k <= 2; k++) { const by = 2.9 + k * 1.5; if (by < hN - 0.4) g.add(W.box(3.44, 0.10, 0.10, 0xe8dcc8, [x, by, zn + 0.03])); }
+      for (let k = 1; k <= 2; k++) { const by = 2.9 + k * 1.5; if (by < hN - 0.4) g.add(W.box(3.44, 0.11, 0.13, 0xd8cfba, [x, by, zn + 0.05])); }
     }
     // ---- south terrace (behind most cameras, kept simple but not blank)
     const zs = 11.6 + ((i * 3) % 3) * 0.20;

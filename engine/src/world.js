@@ -54,6 +54,17 @@ export function tex() {
     grass: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#6aa84f'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = Math.random() > .5 ? '#5b9a42' : '#7bb85f'; g.fillRect(Math.random() * w, Math.random() * h, 2, 5); } }, [14, 14]),
     asphalt: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#5a5e66'; g.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { g.fillStyle = Math.random() > .5 ? '#4f535b' : '#696d75'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, [12, 12]),
     sand: canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#e2c38f'; g.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { g.fillStyle = Math.random() > .5 ? '#d6b57c' : '#edd0a0'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, [14, 14]),
+    stucco: canvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() > .5 ? 'rgba(206,197,182,0.45)' : 'rgba(255,255,255,0.40)'; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, Math.random() * 11 + 2, 0, 7); g.fill(); }
+      for (let i = 0; i < 110; i++) { const x = Math.random() * w, ww = Math.random() * 8 + 2, hh = Math.random() * h * 0.55 + 40; const gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, 'rgba(148,138,120,0.20)'); gr.addColorStop(1, 'rgba(148,138,120,0)'); g.fillStyle = gr; g.fillRect(x, 0, ww, hh); }
+      const gb = g.createLinearGradient(0, h * 0.68, 0, h); gb.addColorStop(0, 'rgba(116,108,94,0)'); gb.addColorStop(1, 'rgba(116,108,94,0.38)'); g.fillStyle = gb; g.fillRect(0, h * 0.68, w, h * 0.32);
+    }, [1, 1]),
+    paving: canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#6f6b62'; g.fillRect(0, 0, w, h);
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) { const t = 0.84 + ((r * 2 + c) % 3) * 0.07; g.fillStyle = 'rgb(' + Math.round(146 * t) + ',' + Math.round(140 * t) + ',' + Math.round(129 * t) + ')'; g.fillRect(c * w / 2 + 2, r * h / 2 + 2, w / 2 - 4, h / 2 - 4); }
+      for (let i = 0; i < 1200; i++) { g.fillStyle = Math.random() > .5 ? 'rgba(104,100,92,0.40)' : 'rgba(186,182,172,0.30)'; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
+    }, [1, 1]),
     lock: canvasTex(180, 390, (g, w, h) => {
       const sky = g.createLinearGradient(0, 0, w * 0.6, h);
       sky.addColorStop(0, '#1b3b6b'); sky.addColorStop(0.45, '#2f6fa8'); sky.addColorStop(1, '#7fc3e0');
@@ -146,8 +157,8 @@ const _rn = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 export function building(w, h, d, color, pos, { windows = true, flat = true } = {}) {
   const g = new THREE.Group(); const rnd = _rn(Math.floor(Math.abs(pos[0] * 131 + pos[2] * 71 + h * 13)) + 7);
   const ws = rnd() < 0.5 ? _wt.a : _wt.b;
-  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.42), map: ws.d.clone(), normalMap: ws.nr.clone(), roughnessMap: ws.r.clone(), roughness: 1 });
-  for (const k of ['map', 'normalMap', 'roughnessMap']) { m[k].needsUpdate = true; m[k].repeat.set(Math.max(1, w / 2.4), Math.max(1, h / 2.4)); }
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.22), map: tex().stucco.clone(), normalMap: ws.nr.clone(), roughnessMap: ws.r.clone(), roughness: 1, normalScale: new THREE.Vector2(1.7, 1.7) });
+  for (const k of ['map', 'normalMap', 'roughnessMap']) { m[k].needsUpdate = true; m[k].repeat.set(k === 'map' ? Math.max(1, w / 3.4) : Math.max(1, w / 2.4), k === 'map' ? Math.max(1, h / 3.4) : Math.max(1, h / 2.4)); }
   g.add(box(w, h, d, color, [0, 0, 0], { material: m }));
   g.add(box(w + 0.16, 0.14, d + 0.16, 0xe8dcc8, [0, h, 0]));
   g.add(box(w + 0.1, 0.5, 0.1, 0xe2d6c0, [0, h + 0.14, d / 2 - 0.05])); g.add(box(w + 0.1, 0.5, 0.1, 0xe2d6c0, [0, h + 0.14, -d / 2 + 0.05]));
@@ -159,11 +170,14 @@ export function building(w, h, d, color, pos, { windows = true, flat = true } = 
       g.add(box(w + 0.06, 0.07, 0.06, 0xe6dcc6, [0, wy - 0.14, d / 2 + 0.02]));
       for (let c = 0; c < cols; c++) {
         const wx = -w / 2 + (c + 0.5) * w / cols, shut = rnd() < 0.55, bal = r > 0 && rnd() < 0.4;
-        const gl = box(0.5, 0.78, 0.05, 0, [wx, wy, d / 2 - 0.01], { material: _glass }); gl.castShadow = false; g.add(gl);
-        g.add(box(0.62, 0.06, 0.1, 0, [wx, wy - 0.06, d / 2 + 0.02], { material: _frame })); g.add(box(0.62, 0.05, 0.08, 0, [wx, wy + 0.78, d / 2 + 0.01], { material: _frame }));
-        g.add(box(0.05, 0.84, 0.08, 0, [wx, wy - 0.03, d / 2 + 0.01], { material: _frame }));
+        const gl = box(0.5, 0.78, 0.05, 0, [wx, wy, d / 2 - 0.035], { material: _glass }); gl.castShadow = false; g.add(gl);
+        g.add(box(0.80, 0.09, 0.22, 0, [wx, wy - 0.09, d / 2 + 0.07], { material: _frame }));
+        g.add(box(0.74, 0.09, 0.15, 0, [wx, wy + 0.82, d / 2 + 0.04], { material: _frame }));
+        g.add(box(0.09, 0.94, 0.15, 0, [wx - 0.36, wy - 0.03, d / 2 + 0.04], { material: _frame }));
+        g.add(box(0.09, 0.94, 0.15, 0, [wx + 0.36, wy - 0.03, d / 2 + 0.04], { material: _frame }));
+        g.add(box(0.05, 0.84, 0.09, 0, [wx, wy - 0.03, d / 2 + 0.01], { material: _frame }));
         if (shut) { const sm = _shut[Math.floor(rnd() * 3)]; g.add(box(0.26, 0.84, 0.04, 0, [wx - 0.4, wy - 0.03, d / 2 + 0.02], { material: sm })); g.add(box(0.26, 0.84, 0.04, 0, [wx + 0.4, wy - 0.03, d / 2 + 0.02], { material: sm })); }
-        if (bal) { g.add(box(0.95, 0.07, 0.42, 0, [wx, wy - 0.12, d / 2 + 0.2], { material: _slab })); g.add(box(0.95, 0.04, 0.03, 0, [wx, wy + 0.4, d / 2 + 0.4], { material: _dark })); }
+        if (bal) { g.add(box(0.98, 0.09, 0.46, 0, [wx, wy - 0.13, d / 2 + 0.22], { material: _slab })); g.add(box(0.98, 0.05, 0.04, 0, [wx, wy + 0.4, d / 2 + 0.42], { material: _dark })); for (let kk = -2; kk <= 2; kk++) g.add(box(0.03, 0.5, 0.03, 0, [wx + kk * 0.22, wy + 0.14, d / 2 + 0.42], { material: _dark })); }
         else if (rnd() < 0.12) g.add(box(0.5, 0.35, 0.3, 0xe9e9e4, [wx, wy + 0.95, d / 2 + 0.12]));
       }
     }

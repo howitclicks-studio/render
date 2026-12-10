@@ -67,7 +67,7 @@ export function realPerson(glbName, opts = {}) {
     const cx = (hp.x + ep.x) / 2 - hp.x, cy = (ep.y - hp.y) * 0.46, cz = (hp.z + ep.z) / 2 - hp.z - 0.02;
     // rounded cap that follows the skull with clearance for the hair volume, then falls into the drape
     const dome = [[0.297, 0.008], [0.271, 0.088], [0.232, 0.122], [0.179, 0.142], [0.100, 0.154], [0.034, 0.160]];
-    const prof = [...dome, [-0.032, 0.168], [-0.111, 0.182], [-0.189, 0.200]].map(([y, r]) => new THREE.Vector2(r * hs, (y - 0.1) * hs));
+    const prof = [...dome, [-0.032, 0.168], [-0.111, 0.184], [-0.190, 0.198], [-0.262, 0.206]].map(([y, r]) => new THREE.Vector2(r * hs, (y - 0.1) * hs));
     const sm = cm.clone();
     sm.customProgramCacheKey = () => 'hj'; sm.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
@@ -81,7 +81,7 @@ export function realPerson(glbName, opts = {}) {
       // the drape is lifted and drawn in at the front so it wraps the neck under the chin, while the sides and back fall to the shoulders
       const t = Math.max(0, Math.min(1, (-y / hs - 0.05) / 0.22)), fr = Math.max(0, Math.min(1, z / (0.09 * hs))), k = t * fr;
       const drop = Math.max(0, Math.min(1, (-y / hs - 0.12) / 0.18)) * Math.max(0, Math.sin(an)) * 0.030 * hs;
-      P.setXYZ(i, x * f * (1 - 0.20 * k), y + 0.075 * hs * k - drop, z * f * (1 - 0.20 * k)); } lg.computeVertexNormals(); }
+      P.setXYZ(i, x * f * (1 - 0.20 * k), y + 0.022 * hs * k - drop, z * f * (1 - 0.20 * k)); } lg.computeVertexNormals(); }
     const m = new THREE.Mesh(lg, sm); m.position.set(cx, cy, cz); m.castShadow = true; w.add(m);
   }
   h.root.updateMatrixWorld = function (f) { baseUp(f); retarget(); model.updateMatrixWorld(true); };

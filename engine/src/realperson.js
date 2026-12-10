@@ -66,22 +66,22 @@ export function realPerson(glbName, opts = {}) {
     const cm = new THREE.MeshStandardMaterial({ color: opts.scarf, roughness: 0.92, side: THREE.DoubleSide });
     const cx = (hp.x + ep.x) / 2 - hp.x, cy = (ep.y - hp.y) * 0.46, cz = (hp.z + ep.z) / 2 - hp.z - 0.02;
     // rounded cap that follows the skull with clearance for the hair volume, then falls into the drape
-    const dome = [[0.297, 0.005], [0.271, 0.072], [0.232, 0.103], [0.179, 0.121], [0.100, 0.132], [0.034, 0.138]];
-    const prof = [...dome, [-0.032, 0.147], [-0.111, 0.161], [-0.189, 0.182]].map(([y, r]) => new THREE.Vector2(r * hs, (y - 0.1) * hs));
+    const dome = [[0.297, 0.008], [0.271, 0.088], [0.232, 0.122], [0.179, 0.142], [0.100, 0.154], [0.034, 0.160]];
+    const prof = [...dome, [-0.032, 0.168], [-0.111, 0.182], [-0.189, 0.200]].map(([y, r]) => new THREE.Vector2(r * hs, (y - 0.1) * hs));
     const sm = cm.clone();
     sm.customProgramCacheKey = () => 'hj'; sm.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;\nfloat hjRim = 1.0;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        { float yy = (vP.y - ${(-0.080 * hs).toFixed(4)}) / ${(0.103 * hs).toFixed(4)};
-          float rx = ${(0.100 * hs).toFixed(4)} - ${(0.018 * hs).toFixed(4)} * clamp((yy + 1.0) * 0.5, 0.0, 1.0);
+        { float yy = (vP.y - ${(-0.075 * hs).toFixed(4)}) / ${(0.112 * hs).toFixed(4)};
+          float rx = ${(0.112 * hs).toFixed(4)} - ${(0.020 * hs).toFixed(4)} * clamp((yy + 1.0) * 0.5, 0.0, 1.0);
           float fx = vP.x / rx;
           if (vP.z > 0.0) { float dd = max(abs(fx), abs(yy)); hjRim = mix(0.80, 1.0, clamp((dd - 1.0) / 0.30, 0.0, 1.0)); if (pow(abs(fx), 2.0) + pow(abs(yy), 2.6) < 1.0) discard; } }`).replace('#include <color_fragment>', '#include <color_fragment>\n        diffuseColor.rgb *= hjRim;');
     };
-    const lg = new THREE.LatheGeometry(prof, 96); { const P = lg.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const an = Math.atan2(x, z); const f = 1 + 0.045 * Math.sin(an * 7 + y * 9 / hs) * (y < -0.1 * hs ? 1 : 0.4) + 0.028 * Math.sin(an * 13 - y * 5 / hs);
+    const lg = new THREE.LatheGeometry(prof, 96); { const P = lg.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const an = Math.atan2(x, z); const fs = 1 - 0.65 * Math.max(0, Math.min(1, (-y / hs - 0.12) / 0.10)); const f = 1 + (0.045 * Math.sin(an * 7 + y * 9 / hs) * (y < -0.1 * hs ? 1 : 0.4) + 0.028 * Math.sin(an * 13 - y * 5 / hs)) * fs;
       // the drape is lifted and drawn in at the front so it wraps the neck under the chin, while the sides and back fall to the shoulders
       const t = Math.max(0, Math.min(1, (-y / hs - 0.05) / 0.22)), fr = Math.max(0, Math.min(1, z / (0.09 * hs))), k = t * fr;
       const drop = Math.max(0, Math.min(1, (-y / hs - 0.12) / 0.18)) * Math.max(0, Math.sin(an)) * 0.030 * hs;
-      P.setXYZ(i, x * f * (1 - 0.20 * k), y + 0.115 * hs * k - drop, z * f * (1 - 0.20 * k)); } lg.computeVertexNormals(); }
+      P.setXYZ(i, x * f * (1 - 0.20 * k), y + 0.075 * hs * k - drop, z * f * (1 - 0.20 * k)); } lg.computeVertexNormals(); }
     const m = new THREE.Mesh(lg, sm); m.position.set(cx, cy, cz); m.castShadow = true; w.add(m);
   }
   h.root.updateMatrixWorld = function (f) { baseUp(f); retarget(); model.updateMatrixWorld(true); };

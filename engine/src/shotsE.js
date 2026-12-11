@@ -249,16 +249,7 @@ function shE1({ makeStage }) {
   const psh = new THREE.Mesh(new THREE.CircleGeometry(0.070, 40), new THREE.MeshBasicMaterial({ color: 0x2a2118, transparent: true, opacity: 0.30, depthWrite: false }));
   psh.rotation.x = -Math.PI / 2; psh.scale.set(0.24, 1.7, 1); psh.rotation.z = 0.55; psh.position.set(0.31, 0.7805, -1.36); scene.add(psh);
   scene.add(W.box(6.0, 0.11, 0.03, 0xf2ece0, [0, 0.055, -1.665]));
-  // grain on the desk and a darker edge, so the table is wood and not an orange field
-  const woodTex = W.tex().wood.clone(); woodTex.needsUpdate = true; woodTex.repeat.set(3.2, 1.6);
-  const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.05, 0.84),
-    new THREE.MeshStandardMaterial({ map: woodTex, color: 0x9a6a3f, roughness: 0.62 }));
-  deskTop.position.set(-0.35, 0.755, -1.55); scene.add(deskTop);
-  scene.add(W.box(1.80, 0.014, 0.86, 0x5a3a22, [-0.35, 0.728, -1.55]));
-  // the wall falls off toward the left corner instead of sitting as one flat wash
-  const wash = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 3.0),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false }));
-  wash.position.set(-2.0, 1.5, -2.955); scene.add(wash);
+
   const c = cam(44);
   const LVL = new THREE.Vector3(0, 0.0392, 0);
   return { scene, camera: c, update(t) {

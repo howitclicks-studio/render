@@ -220,6 +220,18 @@ function shE1({ makeStage }) {
   w.body.material.clippingPlanes = [clip];
   w.top.material.clippingPlanes = [clip];
   w.top.visible = true;
+  // the water has to be seen: a tint with depth, a filled glossy surface, a caustic, and a real base
+  const wm = gl.userData.water.body.material;
+  wm.attenuationColor = new THREE.Color(0x8fc9e6);
+  wm.attenuationDistance = 0.05;
+  wm.opacity = 0.90; wm.transmission = 0.88;
+  const topm = gl.userData.water.top.material;
+  topm.color = new THREE.Color(0xe8f6ff); topm.opacity = 0.62; topm.transmission = 0.55; topm.roughness = 0.06;
+  const caust = new THREE.Mesh(new THREE.CircleGeometry(0.075, 40), new THREE.MeshBasicMaterial({ color: 0xbfe0f2, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+  caust.rotation.x = -Math.PI / 2; caust.position.set(0.10, 0.7808, -1.50); scene.add(caust);
+  const baseRing = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.0035, 10, 48),
+    new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transmission: 1.0, ior: 1.5, thickness: 0.006 }));
+  baseRing.rotation.x = Math.PI / 2; baseRing.position.set(0.10, 0.7835, -1.50); scene.add(baseRing);
   // the pen lies flat on the table beside the glass, in contact, with its own contact shadow
   const pen = W.box(0.014, 0.014, 0.26, 0x22262c, [0.31, 0.787, -1.36]); pen.rotation.y = 0.55; scene.add(pen);
   const psh = new THREE.Mesh(new THREE.CircleGeometry(0.070, 40), new THREE.MeshBasicMaterial({ color: 0x2a2118, transparent: true, opacity: 0.30, depthWrite: false }));

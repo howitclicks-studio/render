@@ -37,7 +37,7 @@ export function room(scene, { w = 7, d = 6, h = 3.2, wall = 0xf0e2c8, floorKey =
     const glass = new THREE.Mesh(new THREE.PlaneGeometry(ww + 0.18, wh + 0.18), new THREE.MeshBasicMaterial({ color: 0xdcecfb, transparent: true, opacity: 0.14 }));
     glass.position.set(wx, wy, -d / 2 + 0.030); g.add(glass);
     // four jambs with real depth, and a shadow band under the head so the reveal reads from the front
-    const jm = M(0xf2ece0, { roughness: 0.9 });
+    const jm = M(0xf2ece0, { roughness: 0.9, emissive: 0x8f887c, emissiveIntensity: 0.45 });
     const jamb = (bw, bh, bx, by) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, rev), jm); m.position.set(wx + bx, wy + by, -d / 2 + rev / 2); g.add(m); };
     jamb(ww + 0.24, 0.11, 0, wh / 2 + 0.055);
     jamb(ww + 0.24, 0.11, 0, -wh / 2 - 0.055);
@@ -48,11 +48,11 @@ export function room(scene, { w = 7, d = 6, h = 3.2, wall = 0xf0e2c8, floorKey =
     const shadeL = new THREE.Mesh(new THREE.BoxGeometry(0.02, wh, 0.02), new THREE.MeshBasicMaterial({ color: 0xd0c8ba }));
     shadeL.position.set(wx - ww / 2 + 0.01, wy, -d / 2 + 0.012); g.add(shadeL);
     // a crisp white sash at the front of the reveal, one mullion, nothing doubled
-    const fm = M(0xffffff, { roughness: 0.45 });
+    const fm = M(0xffffff, { roughness: 0.45, emissive: 0x9a948a, emissiveIntensity: 0.40 });
     const bar = (bw, bh, bx, by) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.055), fm); m.position.set(wx + bx, wy + by, -d / 2 + rev + 0.022); g.add(m); };
     bar(ww + 0.10, 0.07, 0, wh / 2 + 0.005); bar(ww + 0.10, 0.07, 0, -wh / 2 - 0.005);
     bar(0.07, wh + 0.10, -ww / 2 - 0.005, 0); bar(0.07, wh + 0.10, ww / 2 + 0.005, 0); bar(0.05, wh, 0, 0);
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.32, 0.06, 0.22), M(0xf7f2e8, { roughness: 0.8 }));
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.32, 0.06, 0.22), M(0xf7f2e8, { roughness: 0.8, emissive: 0x8f887c, emissiveIntensity: 0.45 }));
     sill.position.set(wx, wy - wh / 2 - 0.115, -d / 2 + 0.11); g.add(sill);
   }
   g.userData = { w, d, h };

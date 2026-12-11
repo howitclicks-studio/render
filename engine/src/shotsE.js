@@ -244,7 +244,7 @@ function shE6({ makeStage }) {
   const hero = person('hero'); hero.root.position.set(0.35, 1.15, -4.38); hero.root.rotation.y = PI; scene.add(hero.root);
   const man = person('seller'); man.root.position.set(2.75, 0.58, -2.20); man.root.rotation.y = PI; scene.add(man.root);
   const kid = person('kid1'); kid.root.position.set(2.30, G.road, -1.42); kid.root.rotation.y = 0.15; scene.add(kid.root);
-  const c = cam(26);
+  const c = cam(22);
   return { scene, camera: c, update(t) {
     // 1. the hero hangs on the post, feet off the ground
     hero.root.position.set(0.35 + Math.sin(t * 0.9) * 0.02, 1.15 + Math.sin(t * 0.7) * 0.03, -4.38);
@@ -275,7 +275,7 @@ function shE6({ makeStage }) {
     ikArm(man, 'r', V(2.58, 0.84, -1.98), V(2.20, 0.66, -1.80), V(0, 0, 1));
     // 5. the ground contract, so a floating foot fails the run instead of shipping
     assertGround('E6', [[kid.root, G.road, 'boy feet'], [cr, G.road, 'car wheels'], [post, G.pave, 'lamp post base']]);
-    camPath(c, t, 10, [1.30, 1.52, 1.55], [1.10, 1.44, 1.25], [1.55, 1.18, -2.60], [1.52, 1.12, -2.70]);
+    camPath(c, t, 10, [1.45, 1.54, 1.85], [1.26, 1.46, 1.55], [1.95, 1.16, -2.55], [1.92, 1.10, -2.65]);
     return D(3.0, 0.0012, 0.006);
   } };
 }

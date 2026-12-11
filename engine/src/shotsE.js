@@ -83,7 +83,7 @@ function glassWithWater({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } =
   const base = new THREE.Mesh(new THREE.CylinderGeometry(rBot, rBot, 0.008, 72), glassMat);
   base.position.y = -h / 2 + 0.004; g.add(base);
   const wh = h * fill, rw = rBot - wallT * 1.4;
-  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, transmission: 0.92, thickness: 0.06, ior: 1.333, roughness: 0.01, metalness: 0.0, attenuationColor: new THREE.Color(0xcfeeff), attenuationDistance: 0.35 });
+  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.92, transmission: 0.9, thickness: 0.07, ior: 1.333, roughness: 0.0, metalness: 0.0, attenuationColor: new THREE.Color(0xbfe6f7), attenuationDistance: 0.09 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(rw, rw * 0.97, wh, 48), waterMat);
   body.position.y = -h / 2 + wh / 2 + 0.007;
   g.add(body);
@@ -102,9 +102,10 @@ function spaceClean(scene) {
   scene.traverse(o => { if (o.isMesh && o.material && (o.material.type === 'ShadowMaterial' || o.material.isShadowMaterial)) o.visible = false; });
 }
 function water(r = 0.055) {
-  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1.0, thickness: r * 1.7, ior: 1.333, roughness: 0.015, metalness: 0.0,
-    transparent: true, opacity: 1.0, envMapIntensity: 2.4, clearcoat: 0.7, clearcoatRoughness: 0.04, attenuationColor: new THREE.Color(0xdff2ff), attenuationDistance: 0.9 });
-  return new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), m);
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1.0, thickness: r * 2.4, ior: 1.333, roughness: 0.0, metalness: 0.0,
+    transparent: true, opacity: 1.0, envMapIntensity: 1.1, specularIntensity: 0.6,
+    attenuationColor: new THREE.Color(0xe8f6ff), attenuationDistance: 0.6 });
+  return new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), m);
 }
 function dust(n = 14, color = 0xd8d2c4) { const g = new THREE.Group(); const parts = []; for (let i = 0; i < n; i++) { const m = W.ball(0.05 + (i % 3) * 0.02, color, [0, 0, 0], { roughness: 1, transparent: true, opacity: 0.5 }); g.add(m); parts.push(m); } g.userData.parts = parts; return g; }
 
@@ -143,6 +144,9 @@ function shE1({ makeStage }) {
   const gl = glassWithWater(); gl.position.set(0.10, 0.835, -1.50); scene.add(gl);
   // the pen sits on the sightline straight through the glass, so the shaft bends in the glass
   const pen = W.box(0.014, 0.014, 0.19, 0x22262c, [0.02, 0.787, -1.60]); pen.rotation.y = 0.62; scene.add(pen);
+  // the caustic the water throws on the table under the glass
+  const caust = new THREE.Mesh(new THREE.CircleGeometry(0.052, 40), new THREE.MeshBasicMaterial({ color: 0xfff2d8, transparent: true, opacity: 0.30, blending: THREE.AdditiveBlending, depthWrite: false }));
+  caust.rotation.x = -Math.PI / 2; caust.position.set(0.10, 0.7815, -1.50); scene.add(caust);
   const c = cam(44);
   return { scene, camera: c, update(t) {
     const tip = smooth(range(t, 0.3, 2.2));
@@ -155,7 +159,7 @@ function shE1({ makeStage }) {
     w.body.position.set(-0.005 * tip, -0.030 * Math.cos(0.42 * tip) + 0.014, 0);
     w.top.position.set(-0.005 * tip, -0.030 * Math.cos(0.42 * tip) + 0.014 + 0.038, 0);
     assertGround('E1', [[{ position: { y: gl.position.y - 0.055 } }, 0.78, 'glass base']]);
-    camPath(c, t, 6, [0.28, 0.95, -1.16], [0.24, 0.93, -1.24], [0.10, 0.845, -1.50], [0.10, 0.85, -1.50]);
+    camPath(c, t, 6, [0.30, 0.885, -1.12], [0.27, 0.890, -1.20], [0.10, 0.836, -1.50], [0.10, 0.838, -1.50]);
     return D(0.30, 0.0018, 0.008);
   } };
 }
@@ -202,8 +206,8 @@ function shE3({ makeStage }) {
   const sink2 = S.sink(); sink2.position.set(1.30, 0.92, -2.37); sink2.scale.setScalar(0.9); scene.add(sink2);
   // one lens-shaped blob of water hanging in the air, and a thin stream of small droplets under it
   // one coherent mass of water hanging where the glass mouth was, and three droplets near it
-  const blob = water(0.125); blob.scale.set(1.06, 0.80, 1.06); scene.add(blob);
-  const drops = [[0.075, -0.055, 0.030, 0.024], [-0.082, -0.038, -0.020, 0.018], [0.030, 0.075, -0.045, 0.013]]
+  const blob = water(0.072); blob.scale.set(1.10, 0.86, 1.10); scene.add(blob);
+  const drops = [[0.090, -0.070, 0.030, 0.019], [-0.100, -0.050, -0.020, 0.014], [0.040, 0.095, -0.045, 0.010]]
     .map(([dx, dy, dz, r]) => { const m = water(r); scene.add(m); return { m, dx, dy, dz, ph: Math.random() * 6 }; });
   // counter props so the room reads as a kitchen
   const board = W.box(0.34, 0.02, 0.24, 0xa8764a, [-1.30, 0.92, -2.34]); scene.add(board);
@@ -222,10 +226,10 @@ function shE3({ makeStage }) {
     const w = glass.userData.water, qinv = glass.getWorldQuaternion(new Q()).invert();
     w.body.quaternion.copy(qinv); w.top.quaternion.copy(qinv).multiply(FLAT);
     // the water does not follow the glass: it stays where it was, drifting and wobbling a little
-    blob.position.set(1.02 + Math.sin(t * 0.7) * 0.006, 1.275 + Math.sin(t * 0.9) * 0.008, -0.52 + Math.cos(t * 0.6) * 0.006);
+    blob.position.set(1.02 + Math.sin(t * 0.7) * 0.006, 1.255 + Math.sin(t * 0.9) * 0.008, -0.50 + Math.cos(t * 0.6) * 0.006);
     blob.rotation.set(0.10 * Math.sin(t * 0.8), 0.12 * Math.sin(t * 0.5), 0.10 * Math.cos(t * 0.7));
     drops.forEach(({ m, dx, dy, dz, ph }) => {
-      m.position.set(1.02 + dx * 1.6 + Math.sin(t * 0.9 + ph) * 0.006, 1.275 + dy * 1.6 + Math.sin(t * 1.1 + ph) * 0.007, -0.52 + dz * 1.6 + Math.cos(t * 0.8 + ph) * 0.006);
+      m.position.set(1.02 + dx * 1.1 + Math.sin(t * 0.9 + ph) * 0.005, 1.255 + dy * 1.1 + Math.sin(t * 1.1 + ph) * 0.006, -0.50 + dz * 1.1 + Math.cos(t * 0.8 + ph) * 0.005);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);

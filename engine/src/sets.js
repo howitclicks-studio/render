@@ -22,13 +22,27 @@ export function room(scene, { w = 7, d = 6, h = 3.2, wall = 0xf0e2c8, floorKey =
   g.add(W.box(w, 0.12, 0.03, trim, [0, 0, -d / 2 + 0.015]));
   g.add(W.box(0.03, 0.12, d, trim, [-w / 2 + 0.015, 0, 0]), W.box(0.03, 0.12, d, trim, [w / 2 - 0.015, 0, 0]));
   if (win) {
-    const wx = w * 0.18;
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2), new THREE.MeshBasicMaterial({ color: 0xbfe2ff })); glow.position.set(wx, 1.75, -d / 2 + 0.01); g.add(glow);
-    for (const [bw, bh, bx, by] of [[1.62, 0.07, 0, 0.63], [1.62, 0.07, 0, -0.63], [0.07, 1.34, -0.77, 0], [0.07, 1.34, 0.77, 0], [0.05, 1.2, 0, 0]]) {
-      const f = W.box(bw, bh, 0.08, 0xffffff, [wx + bx, 1.75 + by - bh / 2, -d / 2 + 0.04]); g.add(f);
-    }
-    const curt = (x) => { const c = W.box(0.5, 1.5, 0.04, 0xe9a8a0, [wx + x, 1.0, -d / 2 + 0.1]); g.add(c); };
-    curt(-0.95); curt(0.95);
+    const wx = w * 0.18, wy = 1.75, ww = 1.50, wh = 1.20, rev = 0.14;
+    // the glass sits back inside a real reveal, and there is daylight behind it
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ color: 0xeaf4ff }));
+    glass.position.set(wx, wy, -d / 2 + 0.015); g.add(glass);
+    const day = new THREE.Mesh(new THREE.PlaneGeometry(ww * 1.9, wh * 1.9), new THREE.MeshBasicMaterial({ color: 0xd6e8ff }));
+    day.position.set(wx, wy, -d / 2 - 0.30); g.add(day);
+    // four jambs give the opening depth instead of a frame stuck flat on the wall
+    const jm = M(0xf6f1e6, { roughness: 0.9 });
+    const jamb = (bw, bh, bx, by) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, rev), jm); m.position.set(wx + bx, wy + by, -d / 2 + rev / 2); g.add(m); };
+    jamb(ww + 0.18, 0.09, 0, wh / 2 + 0.045);
+    jamb(ww + 0.18, 0.09, 0, -wh / 2 - 0.045);
+    jamb(0.09, wh + 0.18, -ww / 2 - 0.045, 0);
+    jamb(0.09, wh + 0.18, ww / 2 + 0.045, 0);
+    // the sash sits at the front of the reveal, one bar down the middle, nothing doubled
+    const fm = M(0xffffff, { roughness: 0.6 });
+    const bar = (bw, bh, bx, by) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.045), fm); m.position.set(wx + bx, wy + by, -d / 2 + rev + 0.018); g.add(m); };
+    bar(ww, 0.05, 0, wh / 2 - 0.025); bar(ww, 0.05, 0, -wh / 2 + 0.025);
+    bar(0.05, wh, -ww / 2 + 0.025, 0); bar(0.05, wh, ww / 2 - 0.025, 0); bar(0.04, wh, 0, 0);
+    // a sill that sticks out into the room
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.26, 0.05, 0.20), M(0xf6f1e6, { roughness: 0.85 }));
+    sill.position.set(wx, wy - wh / 2 - 0.095, -d / 2 + 0.10); g.add(sill);
   }
   g.userData = { w, d, h };
   return g;

@@ -133,8 +133,8 @@ export function study(scene, { w = 7.0, d = 6.0, h = 3.2, wall = 0xe8ddc8 } = {}
   const rug = S.rug(0x8a5a52, 2.6, 1.8); rug.position.set(-0.35, 0.012, -0.95); scene.add(rug);
   bookcase(scene, 2.55, -1.9, 1.2, 1.95, -0.35);
   bookcase(scene, -3.0, -0.6, 1.0, 1.75, Math.PI / 2);
-  frameArt(scene, 0.9, 1.95, -d / 2 + 0.05, 0.9, 0.62, [0x2f5d7c, 0xe8dcc0, 0xb5472f]);
-  frameArt(scene, 2.0, 1.70, -d / 2 + 0.05, 0.5, 0.4, [0x3f6b46, 0xe8dcc0, 0x8a6b2f]);
+  frameArt(scene, -1.95, 1.95, -d / 2 + 0.05, 0.9, 0.62, [0x2f5d7c, 0xe8dcc0, 0xb5472f]);
+  frameArt(scene, -0.95, 1.72, -d / 2 + 0.05, 0.5, 0.4, [0x3f6b46, 0xe8dcc0, 0x8a6b2f]);
   curtains(scene, w, h, d);
   floorLamp(scene, 2.6, 0.9);
   // a plant by the window

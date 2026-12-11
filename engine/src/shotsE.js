@@ -91,8 +91,8 @@ function glassWithWater({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } =
   top.rotation.x = -Math.PI / 2; top.position.y = -h / 2 + wh + 0.007;
   g.add(top);
   top.visible = false;
-  const men = new THREE.Mesh(new THREE.TorusGeometry(rw, 0.0016, 8, 64),
-    new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0.0, transmission: 0.6, thickness: 0.002, ior: 1.33, emissive: 0x2a3a44, emissiveIntensity: 0.35 }));
+  const men = new THREE.Mesh(new THREE.TorusGeometry(rw, 0.0011, 8, 64),
+    new THREE.MeshPhysicalMaterial({ color: 0xdff0f8, roughness: 0.02, metalness: 0.0, transmission: 0.9, thickness: 0.002, ior: 1.33 }));
   men.rotation.x = Math.PI / 2; men.position.y = -h / 2 + wh + 0.007; g.add(men);
   g.userData.water = { body, top };
   return g;
@@ -230,7 +230,7 @@ function shE3({ makeStage }) {
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
     // the counter, the sink and the hob all read in the frame, with the water mass between them
-    camPath(c, t, 8, [0.10, 1.05, 1.35], [0.06, 1.07, 1.20], [0.75, 1.15, -1.90], [0.72, 1.17, -1.88]);
+    camPath(c, t, 8, [0.22, 1.18, 0.95], [0.18, 1.20, 0.82], [0.72, 1.12, -1.90], [0.70, 1.14, -1.88]);
     assertInFrame('E3', c, wp(man, 'head'));
     assertInFrame('E3', c, blob.position.clone());
     return D(0.90, 0.0016, 0.007);
@@ -324,8 +324,8 @@ function shE6({ makeStage }) {
     // 4. hands where they belong
     ikArm(hero, 'l', V(0.54, 0.99, -1.82), V(1.05, 0.78, -1.56), V(0, 0, 1));
     ikArm(hero, 'r', V(0.70, 0.80, -1.82), V(1.15, 0.62, -1.62), V(0, 0, 1));
-    ikArm(man, 'l', V(2.40, 3.77, -2.80), V(1.98, 3.46, -2.58), V(0, 0, 1));
-    ikArm(man, 'r', V(2.70, 3.77, -2.80), V(3.12, 3.46, -2.58), V(0, 0, 1));
+    ikArm(man, 'l', V(2.40, 3.82, -2.66), V(1.98, 3.50, -2.52), V(0, 0, 1));
+    ikArm(man, 'r', V(2.70, 3.82, -2.66), V(3.12, 3.50, -2.52), V(0, 0, 1));
     man.j.lWr.rotation.set(-0.55, 0, 0); man.j.rWr.rotation.set(-0.55, 0, 0);
     man.root.updateMatrixWorld(true);
     // the boy's hands stop short of the shoes: the gap is the point of the shot, so assert it

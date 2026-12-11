@@ -83,7 +83,7 @@ function glassWithWater({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } =
   const base = new THREE.Mesh(new THREE.CylinderGeometry(rBot, rBot, 0.008, 72), glassMat);
   base.position.y = -h / 2 + 0.004; g.add(base);
   const wh = h * fill, rw = rBot - wallT * 1.4;
-  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.92, transmission: 0.9, thickness: 0.07, ior: 1.333, roughness: 0.0, metalness: 0.0, attenuationColor: new THREE.Color(0xbfe6f7), attenuationDistance: 0.09 });
+  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0xeaf7fd, transparent: true, opacity: 0.97, transmission: 0.74, thickness: 0.07, ior: 1.333, roughness: 0.0, metalness: 0.0, attenuationColor: new THREE.Color(0xa8d8ee), attenuationDistance: 0.07 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(rw, rw * 0.97, wh, 48), waterMat);
   body.position.y = -h / 2 + wh / 2 + 0.007;
   g.add(body);
@@ -213,9 +213,9 @@ function shE1({ makeStage }) {
   scene.traverse(o => { if (o.isMesh && o.material && o.material.color) { const hx = o.material.color.getHex(); if (hx === 0xe9a8a0 || hx === 0xd8b7a8) o.visible = false; } });
   const gl = glassWithWater({ fill: 0.78 }); gl.position.set(0.10, 0.835, -1.50); scene.add(gl);
   // the pen lies flat on the table beside the glass, in contact, with its own contact shadow
-  const pen = W.box(0.014, 0.014, 0.30, 0x22262c, [0.30, 0.787, -1.44]); pen.rotation.y = 0.10; scene.add(pen);
+  const pen = W.box(0.014, 0.014, 0.30, 0x22262c, [0.21, 0.787, -1.39]); pen.rotation.y = 0.12; scene.add(pen);
   const psh = new THREE.Mesh(new THREE.CircleGeometry(0.075, 40), new THREE.MeshBasicMaterial({ color: 0x2a2118, transparent: true, opacity: 0.30, depthWrite: false }));
-  psh.rotation.x = -Math.PI / 2; psh.scale.set(0.42, 2.4, 1); psh.position.set(0.30, 0.7805, -1.44); scene.add(psh);
+  psh.rotation.x = -Math.PI / 2; psh.scale.set(0.30, 1.9, 1); psh.position.set(0.21, 0.7805, -1.39); scene.add(psh);
   // a real baseboard where the wall meets the floor, so the corner reads as a room
   scene.add(W.box(6.0, 0.11, 0.03, 0xf2ece0, [0, 0.055, -1.665]));
   const c = cam(44);

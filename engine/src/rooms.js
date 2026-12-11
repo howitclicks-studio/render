@@ -124,7 +124,7 @@ export function study(scene, { w = 7.0, d = 6.0, h = 3.2, wall = 0xe8ddc8 } = {}
   scene.add(W.box(0.30, 0.004, 0.22, 0xf3efe2, [0.30, 0.78, -1.62]));
   const b1 = W.book(0x3a6ea5); b1.position.set(-0.95, 0.78, -1.58); scene.add(b1);
   const b2 = W.book(0x8c3b2e); b2.position.set(-0.95, 0.81, -1.55); b2.rotation.y = 0.2; scene.add(b2);
-  const mug = W.cup(); mug.position.set(0.10, 0.78, -1.46); scene.add(mug);
+  const mug = W.cup(); mug.position.set(-0.58, 0.78, -1.44); scene.add(mug);
   scene.add(W.cyl(0.09, 0.02, 0x3d4650, [-0.95, 0.78, -1.72]));
   scene.add(W.cyl(0.012, 0.34, 0x3d4650, [-0.95, 0.80, -1.72]));
   const shade = W.cyl(0.10, 0.12, 0xf3e6cc, [-0.95, 1.10, -1.72], { r2: 0.06 }); scene.add(shade);

@@ -111,10 +111,13 @@ void main(){
   vec3 n = normalize(vN);
   vec3 r1 = refract(I, n, 1.0/1.333);
   vec3 r2 = refract(r1, -n, 1.333);
+  if (dot(r2, r2) < 0.001) r2 = reflect(r1, -n);          // total internal reflection at the far side
+  if (dot(r1, r1) < 0.001) r1 = I;
   vec3 col = textureCube(envMap, r2).rgb;
-  float f = pow(1.0 - abs(dot(I, n)), 2.6);
-  col = mix(col, vec3(0.90,0.96,1.0), f * 0.5);
-  gl_FragColor = vec4(col, 1.0);
+  col = mix(col, textureCube(envMap, r1).rgb, 0.35);
+  float f = pow(1.0 - abs(dot(I, n)), 2.4);
+  col = mix(col, vec3(0.88, 0.95, 1.0), f * 0.45);
+  gl_FragColor = vec4(col * 0.96 + 0.02, 1.0);
 }`;
 // a hanging ball of water that really refracts the room behind it
 function waterLens(r = 0.07) {

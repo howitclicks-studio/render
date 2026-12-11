@@ -174,8 +174,12 @@ function dust(n = 14, color = 0xd8d2c4) { const g = new THREE.Group(); const par
 // ---------------------------------------------------------------- scene 2: second zero, indoors
 // the weight goes first: he is standing at his desk, the pen and the glass stay exactly where they are
 function shE0({ makeStage }) {
-  const scene = makeStage({ ...STG, sunDir: [-3, 7, 5], sun: 2.2 });
+  const scene = makeStage({ ...STG, shadowSize: 8, sunDir: [4.6, 5.6, 3.4], sun: 4.6,
+    keyColor: 0xffd9ac, shadowMap: 2048, shadowRadius: 2,
+    env: 0.30, hemiI: 0.20, hemiSky: 0xcfe0f2, hemiGround: 0x2c3138,
+    rim: 1.9, rimColor: 0x9dc2ff, rimDir: [-4.5, 3.4, -4.0] });
   R.study(scene, { w: 7, d: 6, h: 3.2, wall: 0xe8ddc8 });
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.color) { const hx = o.material.color.getHex(); if (hx === 0xe9a8a0 || hx === 0xd8b7a8) o.visible = false; } });
   const gl = W.glass(); gl.position.set(0.34, 0.83, -1.28); scene.add(gl);
   const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [-0.22, 0.78, -1.34]); pen.rotation.y = 0.4; scene.add(pen);
   const paper = W.box(0.30, 0.004, 0.22, 0xf3efe2, [-0.02, 0.78, -1.42]); paper.rotation.y = 0.2; scene.add(paper);
@@ -201,14 +205,19 @@ function shE0({ makeStage }) {
 
 // ---------------------------------------------------------------- scene 2b: insert, the glass that does not pour
 function shE1({ makeStage }) {
-  const scene = makeStage({ ...STG, sunDir: [-2, 6, 6], sun: 2.4 });
+  const scene = makeStage({ ...STG, shadowSize: 6, sunDir: [4.4, 5.4, 3.6], sun: 4.4,
+    keyColor: 0xffd9ac, shadowMap: 2048, shadowRadius: 2,
+    env: 0.30, hemiI: 0.20, hemiSky: 0xcfe0f2, hemiGround: 0x2c3138,
+    rim: 1.8, rimColor: 0x9dc2ff, rimDir: [-4.5, 3.2, -4.0] });
   R.study(scene, { w: 6, d: 5.4, h: 3.0, wall: 0xe8ddc8 });
+  scene.traverse(o => { if (o.isMesh && o.material && o.material.color) { const hx = o.material.color.getHex(); if (hx === 0xe9a8a0 || hx === 0xd8b7a8) o.visible = false; } });
   const gl = glassWithWater({ fill: 0.78 }); gl.position.set(0.10, 0.835, -1.50); scene.add(gl);
-  // the pen sits on the sightline straight through the glass, so the shaft bends in the glass
-  const pen = W.box(0.014, 0.014, 0.34, 0x22262c, [0.02, 0.787, -1.56]); pen.rotation.y = 0.78; scene.add(pen);
-  // the caustic the water throws on the table under the glass
-  const caust = new THREE.Mesh(new THREE.CircleGeometry(0.052, 40), new THREE.MeshBasicMaterial({ color: 0xfff2d8, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
-  caust.rotation.x = -Math.PI / 2; caust.position.set(0.10, 0.7815, -1.50); scene.add(caust);
+  // the pen lies flat on the table beside the glass, in contact, with its own contact shadow
+  const pen = W.box(0.014, 0.014, 0.30, 0x22262c, [0.30, 0.787, -1.44]); pen.rotation.y = 0.10; scene.add(pen);
+  const psh = new THREE.Mesh(new THREE.CircleGeometry(0.075, 40), new THREE.MeshBasicMaterial({ color: 0x2a2118, transparent: true, opacity: 0.30, depthWrite: false }));
+  psh.rotation.x = -Math.PI / 2; psh.scale.set(0.42, 2.4, 1); psh.position.set(0.30, 0.7805, -1.44); scene.add(psh);
+  // a real baseboard where the wall meets the floor, so the corner reads as a room
+  scene.add(W.box(6.0, 0.11, 0.03, 0xf2ece0, [0, 0.055, -1.665]));
   const c = cam(44);
   return { scene, camera: c, update(t) {
     const tip = smooth(range(t, 0.3, 2.2));

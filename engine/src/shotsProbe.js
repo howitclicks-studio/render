@@ -1,8 +1,7 @@
 // shotsProbe.js — targeted evidence frames: a named (shot, time) pair per rendered frame.
-// Used to check one specific thing per shot instead of a whole contact sheet.
 import { SHOTS as BASE } from './shotsE.js';
 
-export const PROBE = [[1, 0.40], [1, 1.30], [1, 2.20], [3, 5.40], [6, 6.00]];
+export const PROBE = [[0, 4.00], [1, 1.20]];
 export const DURATION = PROBE.length;
 export let CAPTIONS = [];
 export const FADES = [];

@@ -103,8 +103,21 @@ function spaceClean(scene) {
 }
 let RENDERER = null;
 export function setRenderer(r) { RENDERER = r; }
-const LENS_VERT = `varying vec3 vN; varying vec3 vP;
-void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vP = wp.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * wp; }`;
+const LENS_VERT = `uniform float uTime; varying vec3 vN; varying vec3 vP;
+float wob(vec3 p){
+  return sin(p.y * 13.0 + uTime * 1.7) * 0.075
+       + sin(p.x * 10.0 - uTime * 1.25) * 0.060
+       + sin(p.z * 15.0 + uTime * 2.1) * 0.045
+       + sin((p.x + p.y + p.z) * 8.0 - uTime * 0.9) * 0.040;
+}
+void main(){
+  vec3 p = position;
+  p.y *= 1.20;                                   // a teardrop, not a marble
+  p.y -= 0.18 * smoothstep(0.0, -1.0, p.y) * 0.6; // weight the mass downward
+  p *= 1.0 + wob(position);
+  vec4 wp = modelMatrix * vec4(p, 1.0);
+  vP = wp.xyz; vN = normalize(mat3(modelMatrix) * normalize(p));
+  gl_Position = projectionMatrix * viewMatrix * wp; }`;
 const LENS_FRAG = `uniform samplerCube envMap; varying vec3 vN; varying vec3 vP;
 void main(){
   vec3 I = normalize(vP - cameraPosition);
@@ -129,7 +142,7 @@ function waterLens(r = 0.07) {
   const rt = new THREE.WebGLCubeRenderTarget(384, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const cam = new THREE.CubeCamera(0.03, 24, rt);
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32),
-    new THREE.ShaderMaterial({ uniforms: { envMap: { value: rt.texture } }, vertexShader: LENS_VERT, fragmentShader: LENS_FRAG }));
+    new THREE.ShaderMaterial({ uniforms: { envMap: { value: rt.texture }, uTime: { value: 0 } }, vertexShader: LENS_VERT, fragmentShader: LENS_FRAG }));
   mesh.userData.lens = { cam, rt };
   mesh.userData.refresh = (scene) => {
     if (!RENDERER) return;
@@ -266,6 +279,7 @@ function shE3({ makeStage }) {
     w.body.quaternion.copy(qinv); w.top.quaternion.copy(qinv).multiply(FLAT);
     // the water does not follow the glass: it stays where it was, drifting and wobbling a little
     blob.position.set(1.02 + Math.sin(t * 0.7) * 0.006, 1.255 + Math.sin(t * 0.9) * 0.008, -0.50 + Math.cos(t * 0.6) * 0.006);
+    blob.material.uniforms.uTime.value = t;
     scene.updateMatrixWorld(true); blob.userData.refresh(scene);
     blob.rotation.set(0.10 * Math.sin(t * 0.8), 0.12 * Math.sin(t * 0.5), 0.10 * Math.cos(t * 0.7));
     drops.forEach(({ m, dx, dy, dz, ph }) => {

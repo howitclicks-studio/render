@@ -78,7 +78,7 @@ function glassCheap({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } = {})
   const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.13, roughness: 0.04, metalness: 0.0, envMapIntensity: 2.6, side: THREE.DoubleSide, depthWrite: false });
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 56, 1, true), glassMat); g.add(wall);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(rTop - 0.001, 0.0024, 8, 56), glassMat); rim.rotation.x = Math.PI / 2; rim.position.y = h / 2; g.add(rim);
-  const footMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.36, roughness: 0.03, metalness: 0.0, envMapIntensity: 2.6, side: THREE.DoubleSide, depthWrite: false });
+  const footMat = glassMat;
   const footDisc = new THREE.Mesh(new THREE.CircleGeometry(rBot, 64), footMat); footDisc.rotation.x = -Math.PI / 2; footDisc.position.y = -h / 2 + 0.009; g.add(footDisc);
   const footDisc2 = new THREE.Mesh(new THREE.CircleGeometry(rBot, 64), footMat); footDisc2.rotation.x = Math.PI / 2; footDisc2.position.y = -h / 2; g.add(footDisc2);
   const footRing = new THREE.Mesh(new THREE.TorusGeometry(rBot - 0.0015, 0.0028, 8, 56), footMat); footRing.rotation.x = Math.PI / 2; footRing.position.y = -h / 2 + 0.002; g.add(footRing);
@@ -249,6 +249,16 @@ function shE1({ makeStage }) {
   const psh = new THREE.Mesh(new THREE.CircleGeometry(0.070, 40), new THREE.MeshBasicMaterial({ color: 0x2a2118, transparent: true, opacity: 0.30, depthWrite: false }));
   psh.rotation.x = -Math.PI / 2; psh.scale.set(0.24, 1.7, 1); psh.rotation.z = 0.55; psh.position.set(0.31, 0.7805, -1.36); scene.add(psh);
   scene.add(W.box(6.0, 0.11, 0.03, 0xf2ece0, [0, 0.055, -1.665]));
+  // grain on the desk and a darker edge, so the table is wood and not an orange field
+  const woodTex = W.tex().wood.clone(); woodTex.needsUpdate = true; woodTex.repeat.set(3.2, 1.6);
+  const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.05, 0.84),
+    new THREE.MeshStandardMaterial({ map: woodTex, color: 0x9a6a3f, roughness: 0.62 }));
+  deskTop.position.set(-0.35, 0.755, -1.55); scene.add(deskTop);
+  scene.add(W.box(1.80, 0.014, 0.86, 0x5a3a22, [-0.35, 0.728, -1.55]));
+  // the wall falls off toward the left corner instead of sitting as one flat wash
+  const wash = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 3.0),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false }));
+  wash.position.set(-2.0, 1.5, -2.955); scene.add(wash);
   const c = cam(44);
   const LVL = new THREE.Vector3(0, 0.0392, 0);
   return { scene, camera: c, update(t) {
@@ -345,7 +355,7 @@ function shE3({ makeStage }) {
     const w = glass.userData.water; w.top.visible = true;
     // droplets: fixed in space in front of his face, drifting a hair
     drops.forEach(({ m, dx, dy, dz, ph }) => {
-      m.position.set(CAM[0] + 0.10 + dx + Math.sin(t * 0.6 + ph) * 0.003, CAM[1] - 0.06 + dy + Math.sin(t * 0.8 + ph) * 0.003, CAM[2] - 0.34 + dz + Math.cos(t * 0.5 + ph) * 0.003);
+      m.position.set(CAM[0] + 0.13 + dx + Math.sin(t * 0.6 + ph) * 0.003, CAM[1] + 0.16 + dy + Math.sin(t * 0.8 + ph) * 0.003, CAM[2] - 0.26 + dz + Math.cos(t * 0.5 + ph) * 0.003);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);

@@ -96,7 +96,7 @@ function shE0({ makeStage }) {
   const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [-0.22, 0.78, -1.34]); pen.rotation.y = 0.4; scene.add(pen);
   const paper = W.box(0.30, 0.004, 0.22, 0xf3efe2, [-0.02, 0.78, -1.42]); paper.rotation.y = 0.2; scene.add(paper);
   const man = person('hero'); man.root.position.set(0.10, G.floor, -2.35); man.root.rotation.y = 0.0; scene.add(man.root);
-  const c = cam(44);
+  const c = cam(48);
   return { scene, camera: c, update(t) {
     const gone = smooth(range(t, 1.4, 2.6));
     // he is lifted off his heels a couple of centimetres and starts to rotate free of the floor
@@ -259,22 +259,22 @@ function shE5({ makeStage }) {
 // then the hang, then the reach, then the camera.
 function shE6({ makeStage }) {
   const scene = makeStage(STG); S.street(scene, { trees: false });
-  const post = W.lampPost(4.4); post.position.set(0.35, G.pave, -4.70); scene.add(post);
-  const cr = car(0xd8d8d8); cr.position.set(2.75, 2.62, -3.45); cr.rotation.set(0.04, 0.12, 0.06); scene.add(cr);
+  const post = W.lampPost(4.4); post.position.set(0.40, G.pave, -2.00); scene.add(post);
+  const cr = car(0xd8d8d8); cr.position.set(2.55, 2.32, -3.45); cr.rotation.set(0.03, PI / 2 + 0.06, 0.05); scene.add(cr);
   W.bounceRig(scene, cr, { intensity: 2.6, distance: 6 });
-  const hero = person('hero'); hero.root.position.set(0.35, 1.15, -4.38); hero.root.rotation.y = PI; scene.add(hero.root);
-  const man = person('seller'); man.root.position.set(1.72, 2.59, -3.45); man.root.rotation.y = PI; scene.add(man.root);
-  const kid = person('kid1'); kid.root.position.set(1.88, G.road, -3.30); kid.root.rotation.y = 0.06; scene.add(kid.root);
+  const hero = person('hero'); hero.root.position.set(0.40, 1.15, -1.86); hero.root.rotation.y = PI; scene.add(hero.root);
+  const man = person('seller'); man.root.position.set(2.55, 2.59, -2.40); man.root.rotation.y = PI; scene.add(man.root);
+  const kid = person('kid1'); kid.root.position.set(2.45, G.road, -2.15); kid.root.rotation.y = 0.06; scene.add(kid.root);
   const c = cam(44);
   return { scene, camera: c, update(t) {
     // 1. the hero hangs on the post, feet off the ground
-    hero.root.position.set(0.35 + Math.sin(t * 0.9) * 0.02, 1.15 + Math.sin(t * 0.7) * 0.03, -4.38);
+    hero.root.position.set(0.40 + Math.sin(t * 0.9) * 0.02, 1.15 + Math.sin(t * 0.7) * 0.03, -1.86);
     hero.root.rotation.set(0.10, PI, Math.sin(t * 0.6) * 0.05);
     hero.setPose({ chest: [0.12, 0, 0], neck: [-0.15, 0.1, 0], head: [-0.1, 0.1, 0], lSh: [1.25, 0, 0.42], rSh: [1.25, 0, -0.42], lEl: [-1.5, 0, 0], rEl: [-1.5, 0, 0],
       lHip: [0.25, 0, 0.16], rHip: [0.15, 0, -0.16], lKn: [0.55, 0, 0], rKn: [0.75, 0, 0] });
     hero.setFace(1, 0.9, 1);
     // 2. the man hangs off the far door of the car, one hand on it, the other stretched down to the boy
-    man.root.position.set(1.72, 2.59 + Math.sin(t * 0.6) * 0.03, -3.45 + Math.sin(t * 0.8) * 0.02);
+    man.root.position.set(2.55, 2.59 + Math.sin(t * 0.6) * 0.03, -2.40 + Math.sin(t * 0.8) * 0.02);
     man.root.rotation.set(0.03, PI, 0.07 * Math.sin(t * 0.7));
     man.setPose({ chest: [0.04, -0.05, 0], neck: [-0.24, -0.06, 0], head: [-0.16, -0.04, 0],
       lSh: [2.62, 0, 0.30], rSh: [2.62, 0, -0.30], lEl: [-0.06, 0, 0], rEl: [-0.06, 0, 0],
@@ -282,7 +282,7 @@ function shE6({ makeStage }) {
     man.setFace(1, 0.85, 1);
     // 3. the boy is planted on the pavement and reaching up; the gap never closes
     const reach = smooth(range(t, 0.5, 2.6));
-    kid.root.position.set(1.88, G.road, -3.30);
+    kid.root.position.set(2.45, G.road, -2.15);
     kid.root.rotation.set(-0.16, 0.06, 0.03);
     kid.setPose({ chest: [-0.10, 0.05, 0], neck: [-0.34, 0, 0], head: [-0.30, 0, 0],
       lSh: [2.45 * reach, 0, 0.20], rSh: [2.45 * reach, 0, -0.20], lEl: [-0.10, 0, 0], rEl: [-0.10, 0, 0],
@@ -290,13 +290,13 @@ function shE6({ makeStage }) {
     kid.setFace(1, 1, 1);
     scene.updateMatrixWorld(true);
     // 4. hands where they belong
-    ikArm(hero, 'l', V(0.27, 1.22, -4.66), V(0.80, 1.00, -4.20), V(0, 0, 1));
-    ikArm(hero, 'r', V(0.43, 1.02, -4.66), V(0.90, 0.85, -4.30), V(0, 0, 1));
-    ikArm(man, 'l', V(1.80, 3.77, -3.30), V(1.34, 3.44, -3.26), V(0, 0, 1));
-    ikArm(man, 'r', V(1.80, 3.77, -3.60), V(1.34, 3.44, -3.64), V(0, 0, 1));
+    ikArm(hero, 'l', V(0.32, 1.22, -1.96), V(0.85, 1.00, -1.70), V(0, 0, 1));
+    ikArm(hero, 'r', V(0.48, 1.02, -1.96), V(0.95, 0.85, -1.75), V(0, 0, 1));
+    ikArm(man, 'l', V(2.36, 3.77, -2.52), V(1.94, 3.46, -2.44), V(0, 0, 1));
+    ikArm(man, 'r', V(2.74, 3.77, -2.52), V(3.16, 3.46, -2.44), V(0, 0, 1));
     // the boy's hands stop short of the shoes: the gap is the point of the shot, so assert it
-    ikArm(kid, 'l', V(1.78, 1.44, -3.36), V(1.50, 1.12, -3.44), V(0, 0, 1));
-    ikArm(kid, 'r', V(1.84, 1.38, -3.22), V(1.56, 1.06, -3.18), V(0, 0, 1));
+    ikArm(kid, 'l', V(2.50, 1.44, -2.34), V(2.26, 1.10, -2.44), V(0, 0, 1));
+    ikArm(kid, 'r', V(2.60, 1.40, -2.28), V(2.36, 1.06, -2.38), V(0, 0, 1));
     // 5. the ground contract, so a floating foot fails the run instead of shipping
     // the car is deliberately off the ground in this beat (the anomaly lifts it); the boy and the post are not
     assertGround('E6', [[kid.root, G.road, 'boy feet'], [post, G.pave, 'lamp post base']]);
@@ -305,7 +305,7 @@ function shE6({ makeStage }) {
     assertInFrame('E6', c, wp(kid, 'head'));
     assertInFrame('E6', c, wp(kid, 'lWr'));
     assertGap('E6', wp(kid, 'lWr'), wp(man, 'lAn'), 0.14, 0.42, 'boy fingertips to the man\'s shoe');
-    camPath(c, t, 10, [0.75, 0.55, 3.15], [1.02, 0.48, 2.65], [1.62, 1.75, -3.20], [1.78, 1.85, -3.20]);
+    camPath(c, t, 10, [1.35, 0.52, 2.95], [1.72, 0.56, 2.45], [2.42, 1.78, -2.60], [2.36, 1.86, -2.66]);
     return D(3.0, 0.0012, 0.006);
   } };
 }

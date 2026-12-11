@@ -15,6 +15,7 @@ export function realPerson(glbName, opts = {}) {
   h.setPose({}); h.root.updateMatrixWorld(true);
   const model = spawn(CH[glbName], opts); h.root.add(model);
   const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; });
+  h.bones = bones;
   model.updateMatrixWorld(true);
   const hipsY = bones.Hips.getWorldPosition(new V3()).y;
   const ms = 0.95 / hipsY; model.scale.setScalar(ms); model.updateMatrixWorld(true);

@@ -17,6 +17,7 @@ const STG = { shadowSize: 14, sunDir: [-6, 9, 6], sun: 2.6 };
 const D = (focus, ap = 0.0010, mb = 0.005) => ({ dof: { focus, aperture: ap, maxblur: mb }, bloom: 0.22 });
 const PI = Math.PI;
 const wp = (h, n) => h.j[n].getWorldPosition(new THREE.Vector3());
+const Q = THREE.Quaternion, FLAT = new Q().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
 
 function smoothPose(fn, t, w = 0.05) { const acc = {}; const N = 5; for (let i = 0; i < N; i++) { const p = fn(t + (i / (N - 1) - 0.5) * 2 * w); for (const k in p) { if (!acc[k]) acc[k] = p[k].map(() => 0); p[k].forEach((v, j) => acc[k][j] += v / N); } } return acc; }
 function panic(h, t, seed, k = 1) { const p = smoothPose(tt => weightlessPanic(tt, seed), t); const o = {}; for (const key in p) o[key] = p[key].map(v => v * k); h.setPose(o); }
@@ -42,6 +43,15 @@ function assertGround(shot, list) {
     if (d > 0.02) throw new Error('[ground] ' + shot + ': ' + label + ' is at y=' + o.position.y.toFixed(3) + ', expected ' + y.toFixed(3));
   }
 }
+// The skinned mesh has to follow the rig: if a hand drifts off its joint the sleeve tears open.
+function assertSkin(shot, p) {
+  const b = p.bones; if (!b) return;
+  for (const [name, key] of [['LeftHand', 'lWr'], ['RightHand', 'rWr']]) {
+    if (!b[name] || !p.j[key]) continue;
+    const d = b[name].getWorldPosition(new THREE.Vector3()).distanceTo(p.j[key].getWorldPosition(new THREE.Vector3()));
+    if (!isFinite(d) || d > 0.06) throw new Error('[skin] ' + shot + ': the ' + name + ' mesh sits ' + d.toFixed(3) + ' m from its rig joint');
+  }
+}
 // Two things that must not touch (the boy's hand and the hanging man's shoe) have to read as close.
 function assertGap(shot, a, b, lo, hi, label) {
   const d = a.distanceTo(b);
@@ -59,22 +69,20 @@ function assertInFrame(shot, camera, obj, margin = 0.92) {
 // a plain drinking glass: thin tapered wall, water two thirds full with a flat top face
 function glassWithWater({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } = {}) {
   const g = new THREE.Group();
-  const wallT = 0.0026;
-  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xf2fbff, transparent: true, opacity: 1.0, transmission: 0.96, thickness: 0.010, ior: 1.46, roughness: 0.045, metalness: 0.0, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.4 });
+  const wallT = 0.0018;
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 1.0, transmission: 1.0, thickness: 0.0035, ior: 1.5, roughness: 0.02, metalness: 0.0, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 2.2 });
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 72, 1, true), glassMat);
   g.add(wall);
-  const inner = new THREE.Mesh(new THREE.CylinderGeometry(rTop - wallT, rBot - wallT, h - 0.004, 72, 1, true), glassMat);
-  g.add(inner);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(rTop - wallT * 0.5, wallT * 0.85, 8, 72), glassMat);
   rim.rotation.x = Math.PI / 2; rim.position.y = h / 2; g.add(rim);
   const base = new THREE.Mesh(new THREE.CylinderGeometry(rBot, rBot, 0.008, 72), glassMat);
   base.position.y = -h / 2 + 0.004; g.add(base);
   const wh = h * fill, rw = rBot - wallT * 1.4;
-  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0xcfeaf6, transparent: true, opacity: 0.55, transmission: 0.55, thickness: 0.05, ior: 1.33, roughness: 0.02, metalness: 0.0 });
+  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, transmission: 0.92, thickness: 0.06, ior: 1.333, roughness: 0.01, metalness: 0.0, attenuationColor: new THREE.Color(0xcfeeff), attenuationDistance: 0.35 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(rw, rw * 0.97, wh, 48), waterMat);
   body.position.y = -h / 2 + wh / 2 + 0.007;
   g.add(body);
-  const top = new THREE.Mesh(new THREE.CircleGeometry(rw, 48), new THREE.MeshPhysicalMaterial({ color: 0xe8f7ff, transparent: true, opacity: 0.42, roughness: 0.01, metalness: 0.0, side: THREE.DoubleSide }));
+  const top = new THREE.Mesh(new THREE.CircleGeometry(rw, 48), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, transmission: 0.8, thickness: 0.01, ior: 1.333, roughness: 0.005, metalness: 0.0, side: THREE.DoubleSide }));
   top.rotation.x = -Math.PI / 2; top.position.y = -h / 2 + wh + 0.007;
   g.add(top);
   g.userData.water = { body, top };
@@ -84,7 +92,11 @@ function spaceClean(scene) {
   if (scene.userData.sky) scene.userData.sky.visible = false;
   scene.traverse(o => { if (o.isMesh && o.material && (o.material.type === 'ShadowMaterial' || o.material.isShadowMaterial)) o.visible = false; });
 }
-function water(r = 0.055) { return new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), new THREE.MeshStandardMaterial({ color: 0xcfe8f6, transparent: true, opacity: 0.42, roughness: 0.05, metalness: 0.0 })); }
+function water(r = 0.055) {
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1.0, thickness: r * 1.7, ior: 1.333, roughness: 0.015, metalness: 0.0,
+    transparent: true, opacity: 1.0, envMapIntensity: 2.4, clearcoat: 0.7, clearcoatRoughness: 0.04, attenuationColor: new THREE.Color(0xdff2ff), attenuationDistance: 0.9 });
+  return new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), m);
+}
 function dust(n = 14, color = 0xd8d2c4) { const g = new THREE.Group(); const parts = []; for (let i = 0; i < n; i++) { const m = W.ball(0.05 + (i % 3) * 0.02, color, [0, 0, 0], { roughness: 1, transparent: true, opacity: 0.5 }); g.add(m); parts.push(m); } g.userData.parts = parts; return g; }
 
 // ---------------------------------------------------------------- scene 2: second zero, indoors
@@ -119,19 +131,21 @@ function shE1({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-2, 6, 6], sun: 2.4 });
   R.study(scene, { w: 6, d: 5.4, h: 3.0, wall: 0xe8ddc8 });
   const gl = glassWithWater(); gl.position.set(0.10, 0.835, -1.50); scene.add(gl);
-  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.36, 0.78, -1.55]); pen.rotation.y = 0.5; scene.add(pen);
-  const c = cam(58);
+  // the pen sits on the sightline straight through the glass, so the shaft bends in the glass
+  const pen = W.box(0.011, 0.011, 0.17, 0x22262c, [0.01, 0.786, -1.66]); pen.rotation.y = 0.9; scene.add(pen);
+  const c = cam(44);
   return { scene, camera: c, update(t) {
-    const tip = smooth(range(t, 0.6, 2.8));
-    // the glass tips, the water surface stays world-horizontal: that is the whole point of the shot
-    gl.rotation.z = -0.38 * tip;
-    const w = gl.userData.water;
-    w.body.rotation.z = 0.38 * tip;
-    w.top.rotation.z = 0;
-    w.body.position.set(0, -0.030 * Math.cos(0.38 * tip) + 0.014, 0);
-    w.top.position.set(0.030 * Math.sin(0.38 * tip), -0.030 * Math.cos(0.38 * tip) + 0.014 + 0.038, 0);
+    const tip = smooth(range(t, 0.3, 2.2));
+    // the glass tips; the water keeps its world-horizontal surface, which is the whole point of the shot
+    gl.rotation.z = -0.42 * tip;
+    gl.updateMatrixWorld(true);
+    const w = gl.userData.water, qinv = gl.getWorldQuaternion(new Q()).invert();
+    w.body.quaternion.copy(qinv);
+    w.top.quaternion.copy(qinv).multiply(FLAT);
+    w.body.position.set(-0.005 * tip, -0.030 * Math.cos(0.42 * tip) + 0.014, 0);
+    w.top.position.set(-0.005 * tip, -0.030 * Math.cos(0.42 * tip) + 0.014 + 0.038, 0);
     assertGround('E1', [[{ position: { y: gl.position.y - 0.055 } }, 0.78, 'glass base']]);
-    camPath(c, t, 6, [0.30, 0.97, -1.10], [0.24, 0.95, -1.18], [0.09, 0.84, -1.50], [0.09, 0.85, -1.50]);
+    camPath(c, t, 6, [0.28, 0.95, -1.16], [0.24, 0.93, -1.24], [0.10, 0.845, -1.50], [0.10, 0.85, -1.50]);
     return D(0.30, 0.0018, 0.008);
   } };
 }
@@ -176,8 +190,10 @@ function shE3({ makeStage }) {
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xdfe6ea });
   const glass = glassWithWater({ fill: 0.55 }); glass.position.set(0.30, 1.14, -1.34); scene.add(glass);
   // one lens-shaped blob of water hanging in the air, and a thin stream of small droplets under it
-  const blob = water(0.105); blob.scale.set(1.0, 0.58, 1.0); scene.add(blob);
-  const stream = []; for (let i = 0; i < 12; i++) { const d = water(0.012 + (i % 3) * 0.005); scene.add(d); stream.push({ m: d, i }); }
+  // one coherent mass of water hanging where the glass mouth was, and three droplets near it
+  const blob = water(0.086); blob.scale.set(1.06, 0.80, 1.06); scene.add(blob);
+  const drops = [[0.075, -0.055, 0.030, 0.024], [-0.082, -0.038, -0.020, 0.018], [0.030, 0.075, -0.045, 0.013]]
+    .map(([dx, dy, dz, r]) => { const m = water(r); scene.add(m); return { m, dx, dy, dz, ph: Math.random() * 6 }; });
   // counter props so the room reads as a kitchen
   const board = W.box(0.34, 0.02, 0.24, 0xa8764a, [-1.30, 0.92, -2.34]); scene.add(board);
   const bowl = W.cyl(0.13, 0.07, 0xe8e2d2, [-0.55, 0.92, -2.36], { r2: 0.16 }); scene.add(bowl);
@@ -188,19 +204,24 @@ function shE3({ makeStage }) {
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
     standP(man, t, { neck: [0.14 * g, -0.20 * g, 0], head: [0.10 * g, -0.16 * g, 0], chest: [0.04 * g, -0.06 * g, 0],
-      lSh: [0.30, 0, 0.22], rSh: [0.30, 0, -0.22], lEl: [-0.60, 0, 0], rEl: [-0.60, 0, 0] });
+      lSh: [0.18, 0, 0.16], rSh: [0.18, 0, -0.16], lEl: [-0.24, 0, 0], rEl: [-0.24, 0, 0] });
     man.setFace(g * 0.9, 0.6 * g, g);
-    glass.rotation.z = 1.30 * g; glass.rotation.x = 0.15 * g;
-    const w = glass.userData.water; w.body.rotation.z = -1.30 * g; w.top.rotation.z = 0;
-    blob.position.set(0.30 - 0.04 * g, 1.44 + 0.03 * g + Math.sin(t * 0.9) * 0.008, -1.02 + 0.06 * g);
-    blob.rotation.z = Math.sin(t * 0.7) * 0.25 * g;
-    stream.forEach(({ m, i }) => {
-      const k = smooth(range(t, 1.4 + i * 0.12, 3.2 + i * 0.12));
-      m.position.set(0.30 - 0.04 * g + Math.sin(i * 1.7 + t * 0.4) * 0.055, 1.36 + 0.03 * g - i * 0.026 - k * 0.02, -1.02 + 0.06 * g + Math.cos(i * 2.1) * 0.045);
+    glass.rotation.z = 0.85 * g; glass.rotation.x = 0.12 * g;
+    glass.updateMatrixWorld(true);
+    const w = glass.userData.water, qinv = glass.getWorldQuaternion(new Q()).invert();
+    w.body.quaternion.copy(qinv); w.top.quaternion.copy(qinv).multiply(FLAT);
+    // the water does not follow the glass: it stays where it was, drifting and wobbling a little
+    blob.position.set(0.27 + Math.sin(t * 0.7) * 0.004, 1.245 + Math.sin(t * 0.9) * 0.006, -1.34 + Math.cos(t * 0.6) * 0.004);
+    blob.rotation.set(0.10 * Math.sin(t * 0.8), 0.12 * Math.sin(t * 0.5), 0.10 * Math.cos(t * 0.7));
+    drops.forEach(({ m, dx, dy, dz, ph }) => {
+      m.position.set(0.27 + dx + Math.sin(t * 0.9 + ph) * 0.005, 1.245 + dy + Math.sin(t * 1.1 + ph) * 0.006, -1.34 + dz + Math.cos(t * 0.8 + ph) * 0.005);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
-    camPath(c, t, 8, [0.42, 1.30, 0.10], [0.36, 1.32, -0.02], [0.30, 1.42, -1.05], [0.30, 1.44, -1.05]);
+    assertSkin('E3', man);
+    // the counter, the sink and the hob all read in the frame, with the water mass between them
+    camPath(c, t, 8, [0.80, 1.25, 1.15], [0.72, 1.24, 1.02], [0.12, 1.12, -1.65], [0.10, 1.13, -1.63]);
     assertInFrame('E3', c, wp(man, 'head'));
+    assertInFrame('E3', c, blob.position.clone());
     return D(0.90, 0.0016, 0.007);
   } };
 }

@@ -270,16 +270,16 @@ function shE3({ makeStage }) {
     rim: 2.3, rimColor: 0x9dc2ff, rimDir: [-4.5, 3.2, -4.5] });
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xe3d7c2 });
   // the window the key comes through, so the light has a source in frame
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.62), new THREE.MeshBasicMaterial({ color: 0xffe3b8 }));
-  glow.position.set(1.55, 1.56, -2.685); scene.add(glow);
-  scene.add(W.box(0.055, 1.70, 0.05, 0xf7f2e8, [1.55, 1.56, -2.66]));
-  scene.add(W.box(1.24, 0.055, 0.05, 0xf7f2e8, [1.55, 1.56, -2.66]));
-  scene.add(W.box(1.32, 0.06, 0.12, 0xf7f2e8, [1.55, 0.73, -2.64]));
-  const MX = 0.95, MY = 1.34, MZ = -0.35;
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.10, 1.70), new THREE.MeshBasicMaterial({ color: 0xffe3b8 }));
+  glow.position.set(2.45, 1.30, -2.685); scene.add(glow);
+  scene.add(W.box(0.055, 1.78, 0.05, 0xf7f2e8, [2.45, 1.30, -2.66]));
+  scene.add(W.box(1.19, 0.055, 0.05, 0xf7f2e8, [2.45, 1.30, -2.66]));
+  scene.add(W.box(1.27, 0.06, 0.12, 0xf7f2e8, [2.45, 0.44, -2.64]));
+  const MX = 0.62, MY = 1.15, MZ = -0.35;
   const glass = glassWithWater({ fill: 0.55 }); glass.position.set(MX, 0.78, MZ); scene.add(glass);
   const sink2 = S.sink(); sink2.position.set(-0.55, 0.92, -2.37); sink2.scale.setScalar(0.9); scene.add(sink2);
   // the mass of water that stayed behind when the glass tipped, and the droplets coming off it
-  const blob = waterLens(0.15); blob.scale.set(1.10, 0.86, 1.10); scene.add(blob);
+  const blob = waterLens(0.11); blob.scale.set(1.10, 0.86, 1.10); scene.add(blob);
   const drops = [[0.10, -0.09, 0.04, 0.019], [-0.11, -0.07, -0.03, 0.014], [0.05, 0.11, -0.05, 0.010]]
     .map(([dx, dy, dz, r]) => { const m = water(r); scene.add(m); return { m, dx, dy, dz, ph: Math.random() * 6 }; });
   // counter props so the room reads as a kitchen

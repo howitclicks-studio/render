@@ -102,9 +102,9 @@ export function kitchen(scene, { w = 6.4, d = 5.6, h = 3.1, wall = 0xe2e8e4 } = 
   for (const [dx, dz] of [[-0.15, -0.12], [0.15, -0.12], [-0.15, 0.12], [0.15, 0.12]]) scene.add(W.cyl(0.07, 0.012, 0x3a3f45, [0.55 + dx, 0.94, backZ + dz]));
   const kettle = S.kettle(); kettle.position.set(1.55, 0.92, backZ + 0.04); scene.add(kettle);
   // fridge and a microwave shelf
-  scene.add(W.box(0.72, 1.85, 0.66, 0x33383d, [2.62, 0, backZ]));
-  scene.add(W.box(0.02, 1.6, 0.02, 0xb9bcc0, [2.62, 0.18, backZ + 0.34]));
-  scene.add(W.box(0.5, 0.30, 0.36, 0x2f3438, [-2.35, 1.68, backZ]));
+  scene.add(W.box(0.72, 1.85, 0.66, 0x33383d, [-2.55, 0, backZ]));
+  scene.add(W.box(0.02, 1.6, 0.02, 0xb9bcc0, [-2.55, 0.18, backZ + 0.34]));
+  scene.add(W.box(0.5, 0.30, 0.36, 0x2f3438, [-1.55, 1.68, backZ + 0.19]));
   // a small table and two chairs, a rug by the sink
   const t = S.table(1.0, 0.7, 0.75, 0xa8764a); t.position.set(0.4, 0, -0.35); scene.add(t);
   const ch1 = S.chair(0x8a5a36); ch1.position.set(-0.2, 0, -0.05); ch1.rotation.y = 0.5; scene.add(ch1);

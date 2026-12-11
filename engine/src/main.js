@@ -61,23 +61,26 @@ const envScene = new THREE.Scene();
 }
 const envTex = pmrem.fromScene(envScene, 0.02).texture;
 
-export function makeStage({ shadowSize = 3, sunDir = [-3, 6, 4], sun = 2.3 } = {}) {
+export function makeStage({ shadowSize = 3, sunDir = [-3, 6, 4], sun = 2.3,
+  env = 1.0, hemiI = 0.75, hemiSky = 0xcfe4ff, hemiGround = 0x7f93ad,
+  rim = 1.2, rimColor = 0xdbe9ff, rimDir = [4, 3, -5],
+  keyColor = 0xfff3e6, shadowMap = 1536, shadowRadius = 4 } = {}) {
   const scene = new THREE.Scene();
   scene.environment = envTex;
-  scene.environmentIntensity = 1.0;
+  scene.environmentIntensity = env;
   const sky = new THREE.Mesh(new THREE.SphereGeometry(80, 48, 24), skyMaterial());
   sky.frustumCulled = false; sky.renderOrder = -10;
   scene.add(sky); scene.userData.sky = sky;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: 0x1a3a66, opacity: 0.32 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x7f93ad, 0.75); scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xfff3e6, sun);
+  const hemi = new THREE.HemisphereLight(hemiSky, hemiGround, hemiI); scene.add(hemi);
+  const key = new THREE.DirectionalLight(keyColor, sun);
   key.position.set(...sunDir); key.castShadow = true;
-  key.shadow.mapSize.set(1536, 1536);
+  key.shadow.mapSize.set(shadowMap, shadowMap);
   const c = key.shadow.camera; c.left = c.bottom = -shadowSize; c.right = c.top = shadowSize; c.near = 0.5; c.far = 30;
-  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
+  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = shadowRadius;
   scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight(0xdbe9ff, 1.2); rim.position.set(4, 3, -5); scene.add(rim);
+  const rim = new THREE.DirectionalLight(rimColor, rim); rim.position.set(...rimDir); scene.add(rim);
   scene.userData.key = key;
   return scene;
 }

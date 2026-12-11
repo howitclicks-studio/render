@@ -86,24 +86,24 @@ export function kitchen(scene, { w = 6.4, d = 5.6, h = 3.1, wall = 0xe2e8e4 } = 
   const g = S.room(scene, { w, d, h, wall, floorKey: 'tiles' });
   const backZ = -d / 2 + 0.31;
   // run of base cabinets with a worktop
-  scene.add(W.box(4.4, 0.86, 0.60, 0xe8e2d2, [-0.6, 0, backZ]));
-  scene.add(W.box(4.5, 0.06, 0.64, 0x4b4f57, [-0.6, 0.86, backZ]));
-  for (let i = 0; i < 6; i++) scene.add(W.box(0.02, 0.7, 0.01, 0xb9b2a4, [-2.7 + i * 0.74, 0.10, backZ + 0.31]));
-  for (let i = 0; i < 6; i++) scene.add(W.box(0.14, 0.02, 0.02, 0x8a8a8a, [-2.45 + i * 0.74, 0.62, backZ + 0.32]));
+  scene.add(W.box(4.4, 0.86, 0.60, 0x2e4a46, [-0.6, 0, backZ]));
+  scene.add(W.box(4.5, 0.06, 0.64, 0x24262b, [-0.6, 0.86, backZ]));
+  for (let i = 0; i < 6; i++) scene.add(W.box(0.02, 0.7, 0.01, 0x24403c, [-2.7 + i * 0.74, 0.10, backZ + 0.31]));
+  for (let i = 0; i < 6; i++) scene.add(W.box(0.14, 0.02, 0.02, 0xb9a06a, [-2.45 + i * 0.74, 0.62, backZ + 0.32]));
   // tiled splashback and upper cabinets
-  const spl = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.62), new THREE.MeshStandardMaterial({ map: W.tex().tiles.clone(), roughness: 0.35 }));
+  const spl = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.62), new THREE.MeshStandardMaterial({ map: W.tex().tiles.clone(), color: 0x9fb6c2, roughness: 0.26 }));
   spl.material.map.repeat.set(6, 1.2); spl.material.map.needsUpdate = true;
   spl.position.set(-0.6, 1.22, backZ + 0.31); scene.add(spl);
-  scene.add(W.box(4.4, 0.72, 0.34, 0xe8e2d2, [-0.6, 1.62, backZ]));
-  for (let i = 0; i < 3; i++) scene.add(W.box(0.02, 0.66, 0.01, 0xb9b2a4, [-2.1 + i * 1.4, 1.65, backZ + 0.18]));
+  scene.add(W.box(4.4, 0.72, 0.34, 0xd6c9b0, [-0.6, 1.62, backZ]));
+  for (let i = 0; i < 3; i++) scene.add(W.box(0.02, 0.66, 0.01, 0xb3a68e, [-2.1 + i * 1.4, 1.65, backZ + 0.18]));
   // sink, hob, kettle
   const sink = S.sink(); sink.position.set(-1.9, 0.92, backZ + 0.02); sink.scale.setScalar(0.9); scene.add(sink);
   scene.add(W.box(0.62, 0.02, 0.52, 0x22262c, [0.55, 0.92, backZ]));
   for (const [dx, dz] of [[-0.15, -0.12], [0.15, -0.12], [-0.15, 0.12], [0.15, 0.12]]) scene.add(W.cyl(0.07, 0.012, 0x3a3f45, [0.55 + dx, 0.94, backZ + dz]));
   const kettle = S.kettle(); kettle.position.set(1.55, 0.92, backZ + 0.04); scene.add(kettle);
   // fridge and a microwave shelf
-  scene.add(W.box(0.72, 1.85, 0.66, 0xd8dde0, [2.35, 0, backZ]));
-  scene.add(W.box(0.02, 1.6, 0.02, 0x9aa0a4, [2.35, 0.18, backZ + 0.34]));
+  scene.add(W.box(0.72, 1.85, 0.66, 0x33383d, [2.35, 0, backZ]));
+  scene.add(W.box(0.02, 1.6, 0.02, 0xb9bcc0, [2.35, 0.18, backZ + 0.34]));
   scene.add(W.box(0.5, 0.30, 0.36, 0x2f3438, [-2.35, 1.68, backZ]));
   // a small table and two chairs, a rug by the sink
   const t = S.table(1.0, 0.7, 0.75, 0xa8764a); t.position.set(0.4, 0, -0.35); scene.add(t);

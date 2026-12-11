@@ -162,7 +162,6 @@ function shE4({ makeStage }) {
   return { scene, camera: c, update(t) {
     e.userData.body.rotation.y = 0.12 + t * 0.035;
     e.userData.cloud.rotation.y = 0.12 + t * 0.048;
-    air.rotation.y = e.userData.body.rotation.y;
     camPath(c, t, 9, [0.35, 0.55, 4.15], [-0.55, 0.30, 3.85], [0, 0, 0], [0, 0.02, 0]);
     return D(3.9, 0.0006, 0.004);
   } };

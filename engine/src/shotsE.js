@@ -51,6 +51,7 @@ function assertSkin(shot, p) {
     if (!b[name] || !p.j[key]) continue;
     const d = b[name].getWorldPosition(new THREE.Vector3()).distanceTo(p.j[key].getWorldPosition(new THREE.Vector3()));
     out.push({ shot, name, d: +d.toFixed(3) });
+    console.log('[skin] ' + shot + ' ' + name + ' ' + d.toFixed(3) + ' m');
     if (!isFinite(d) || d > 0.40) throw new Error('[skin] ' + shot + ': the ' + name + ' mesh sits ' + d.toFixed(3) + ' m from its rig joint');
   }
 }
@@ -89,6 +90,7 @@ function glassWithWater({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } =
   const top = new THREE.Mesh(new THREE.CircleGeometry(rw, 48), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, transmission: 0.8, thickness: 0.01, ior: 1.333, roughness: 0.005, metalness: 0.0, side: THREE.DoubleSide }));
   top.rotation.x = -Math.PI / 2; top.position.y = -h / 2 + wh + 0.007;
   g.add(top);
+  top.visible = false;
   g.userData.water = { body, top };
   return g;
 }
@@ -126,6 +128,7 @@ function shE0({ makeStage }) {
     if (gone < 0.05) assertGround('E0', [[man.root, G.floor, 'hero feet']]);
     camPath(c, t, 9, [0.52, 1.34, 0.62], [0.30, 1.28, 0.28], [0.10, 1.06, -1.70], [0.12, 1.09, -1.70]);
     assertInFrame('E0', c, wp(man, 'head'));
+    assertSkin('E0', man);
     return D(2.4);
   } };
 }
@@ -192,7 +195,7 @@ function shE2({ makeStage }) {
 function shE3({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-3, 6, 5], sun: 2.2 });
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xdfe6ea });
-  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(0.30, 1.14, -1.34); scene.add(glass);
+  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(0.66, 1.14, -1.34); scene.add(glass);
   // one lens-shaped blob of water hanging in the air, and a thin stream of small droplets under it
   // one coherent mass of water hanging where the glass mouth was, and three droplets near it
   const blob = water(0.086); blob.scale.set(1.06, 0.80, 1.06); scene.add(blob);
@@ -215,10 +218,10 @@ function shE3({ makeStage }) {
     const w = glass.userData.water, qinv = glass.getWorldQuaternion(new Q()).invert();
     w.body.quaternion.copy(qinv); w.top.quaternion.copy(qinv).multiply(FLAT);
     // the water does not follow the glass: it stays where it was, drifting and wobbling a little
-    blob.position.set(0.27 + Math.sin(t * 0.7) * 0.004, 1.245 + Math.sin(t * 0.9) * 0.006, -1.34 + Math.cos(t * 0.6) * 0.004);
+    blob.position.set(0.63 + Math.sin(t * 0.7) * 0.004, 1.245 + Math.sin(t * 0.9) * 0.006, -1.34 + Math.cos(t * 0.6) * 0.004);
     blob.rotation.set(0.10 * Math.sin(t * 0.8), 0.12 * Math.sin(t * 0.5), 0.10 * Math.cos(t * 0.7));
     drops.forEach(({ m, dx, dy, dz, ph }) => {
-      m.position.set(0.27 + dx + Math.sin(t * 0.9 + ph) * 0.005, 1.245 + dy + Math.sin(t * 1.1 + ph) * 0.006, -1.34 + dz + Math.cos(t * 0.8 + ph) * 0.005);
+      m.position.set(0.63 + dx + Math.sin(t * 0.9 + ph) * 0.005, 1.245 + dy + Math.sin(t * 1.1 + ph) * 0.006, -1.34 + dz + Math.cos(t * 0.8 + ph) * 0.005);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
@@ -287,13 +290,13 @@ function shE6({ makeStage }) {
   const post = W.lampPost(4.4); post.position.set(0.40, G.pave, -2.00); scene.add(post);
   const cr = car(0xd8d8d8); cr.position.set(2.55, 2.32, -3.45); cr.rotation.set(0.03, PI / 2 + 0.06, 0.05); scene.add(cr);
   W.bounceRig(scene, cr, { intensity: 2.6, distance: 6 });
-  const hero = person('hero'); hero.root.position.set(0.40, 1.15, -1.86); hero.root.rotation.y = PI; scene.add(hero.root);
+  const hero = person('hero'); hero.root.position.set(0.62, 0.92, -1.72); hero.root.rotation.y = PI; scene.add(hero.root);
   const man = person('seller'); man.root.position.set(2.55, 1.64, -2.40); man.root.rotation.y = PI; scene.add(man.root);
   const kid = person('kid1'); kid.root.position.set(2.45, G.road, -2.15); kid.root.rotation.y = 0.06; scene.add(kid.root);
   const c = cam(44);
   return { scene, camera: c, update(t) {
     // 1. the hero hangs on the post, feet off the ground
-    hero.root.position.set(0.40 + Math.sin(t * 0.9) * 0.02, 1.15 + Math.sin(t * 0.7) * 0.03, -1.86);
+    hero.root.position.set(0.62 + Math.sin(t * 0.9) * 0.02, 0.92 + Math.sin(t * 0.7) * 0.03, -1.72);
     hero.root.rotation.set(0.10, PI, Math.sin(t * 0.6) * 0.05);
     hero.setPose({ chest: [0.12, 0, 0], neck: [-0.15, 0.1, 0], head: [-0.1, 0.1, 0], lSh: [1.25, 0, 0.42], rSh: [1.25, 0, -0.42], lEl: [-1.5, 0, 0], rEl: [-1.5, 0, 0],
       lHip: [0.25, 0, 0.16], rHip: [0.15, 0, -0.16], lKn: [0.55, 0, 0], rKn: [0.75, 0, 0] });
@@ -315,10 +318,10 @@ function shE6({ makeStage }) {
     kid.setFace(1, 1, 1);
     scene.updateMatrixWorld(true);
     // 4. hands where they belong
-    ikArm(hero, 'l', V(0.32, 1.22, -1.96), V(0.85, 1.00, -1.70), V(0, 0, 1));
-    ikArm(hero, 'r', V(0.48, 1.02, -1.96), V(0.95, 0.85, -1.75), V(0, 0, 1));
-    ikArm(man, 'l', V(2.36, 3.77, -2.52), V(1.94, 3.46, -2.44), V(0, 0, 1));
-    ikArm(man, 'r', V(2.74, 3.77, -2.52), V(3.16, 3.46, -2.44), V(0, 0, 1));
+    ikArm(hero, 'l', V(0.54, 0.99, -1.82), V(1.05, 0.78, -1.56), V(0, 0, 1));
+    ikArm(hero, 'r', V(0.70, 0.80, -1.82), V(1.15, 0.62, -1.62), V(0, 0, 1));
+    ikArm(man, 'l', V(2.36, 3.72, -2.56), V(1.94, 3.42, -2.46), V(0, 0, 1));
+    ikArm(man, 'r', V(2.74, 3.72, -2.56), V(3.16, 3.42, -2.46), V(0, 0, 1));
     // the boy's hands stop short of the shoes: the gap is the point of the shot, so assert it
     ikArm(kid, 'l', V(2.50, 1.44, -2.34), V(2.26, 1.10, -2.44), V(0, 0, 1));
     ikArm(kid, 'r', V(2.60, 1.40, -2.28), V(2.36, 1.06, -2.38), V(0, 0, 1));
@@ -331,6 +334,7 @@ function shE6({ makeStage }) {
     assertInFrame('E6', c, wp(man, 'lAn'));
     assertInFrame('E6', c, wp(kid, 'head'));
     assertInFrame('E6', c, wp(kid, 'lWr'));
+    assertInFrame('E6', c, wp(hero, 'head'));
     assertGap('E6', wp(kid, 'lWr'), wp(man, 'lAn'), 0.14, 0.42, 'boy fingertips to the man\'s shoe');
     return D(3.0, 0.0012, 0.006);
   } };

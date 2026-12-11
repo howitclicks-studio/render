@@ -41,7 +41,7 @@ glass_mat = principled("Glass", base=(0.99,0.995,1.0,1), rough=0.015, transm=1.0
 water_mat = principled("Water", base=(0.78,0.90,0.96,1), rough=0.0, transm=1.0, ior=1.333)
 _wb = water_mat.node_tree.nodes.get("Principled BSDF")
 _wb.inputs["Emission Color"].default_value = (0.42, 0.62, 0.72, 1.0)
-_wb.inputs["Emission Strength"].default_value = 0.22
+_wb.inputs["Emission Strength"].default_value = 0.12
 
 # wood
 wood, wn, wl = new_mat("Wood")
@@ -188,9 +188,19 @@ bg = world.node_tree.nodes["Background"]
 bg.inputs["Color"].default_value = (0.62, 0.70, 0.86, 1.0)
 bg.inputs["Strength"].default_value = 3.0
 
+# dark board standing behind the glass (refraction cue)
+board_mat = principled("Board", base=(0.020,0.016,0.013,1), rough=0.35)
+board = box("BackBoard", 0.075, 0.235, 0.085, 0.13, 0.008, 0.17, board_mat, bevel=0.002)
+
 # bounce card left of the glass
 card_mat = principled("Card", base=(0.95,0.94,0.92,1), rough=0.85)
 card = box("BounceCard", -0.26, -0.10, 0.16, 0.02, 0.40, 0.34, card_mat)
+
+kd = bpy.data.lights.new("Kick", 'AREA'); kd.energy = 6.0
+kd.size = 0.05; kd.color = (1.0,0.96,0.90)
+kick = bpy.data.objects.new("Kick", kd); sc.collection.objects.link(kick)
+kick.location = (0.10, 0.26, 0.30)
+kick.rotation_euler = (math.radians(150), 0, math.radians(18))
 
 # ---------------- camera ----------------
 cd = bpy.data.cameras.new("Cam"); cd.lens = 65.0

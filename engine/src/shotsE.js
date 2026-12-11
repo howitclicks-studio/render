@@ -231,7 +231,7 @@ function shE1({ makeStage }) {
     rim: 1.8, rimColor: 0x9dc2ff, rimDir: [-4.5, 3.2, -4.0] });
   R.study(scene, { w: 6, d: 5.4, h: 3.0, wall: 0xe8ddc8 });
   scene.traverse(o => { if (o.isMesh && o.material && o.material.color) { const hx = o.material.color.getHex(); if (hx === 0xe9a8a0 || hx === 0xd8b7a8) o.visible = false; } });
-  const gl = glassWithWater({ fill: 0.78 }); gl.position.set(0.10, 0.835, -1.50); scene.add(gl);
+  const gl = glassCheap({ fill: 0.78 }); gl.position.set(0.10, 0.835, -1.50); scene.add(gl);
   // the water rides with the glass and is cut by a world-horizontal plane, so it always fits
   // inside the tilted wall and its surface stays level: a wedge of water, not a floating cylinder
   if (RENDERER) RENDERER.localClippingEnabled = true;
@@ -241,18 +241,9 @@ function shE1({ makeStage }) {
   w.top.material.clippingPlanes = [clip];
   w.top.visible = true;
   // the water has to be seen: a tint with depth, a filled glossy surface, a caustic, and a real base
-  const wm = gl.userData.water.body.material;
-  wm.attenuationColor = new THREE.Color(0x8fc9e6);
-  wm.attenuationDistance = 0.045;
-  // the surface is a filled, slightly glossy disc rather than a transmission pass: cheap and it reads
-  const topm = gl.userData.water.top.material;
-  topm.transmission = 0.0; topm.transparent = true; topm.opacity = 0.55;
-  topm.color = new THREE.Color(0xdff1fb); topm.roughness = 0.12; topm.metalness = 0.0; topm.envMapIntensity = 1.6;
-  const caust = new THREE.Mesh(new THREE.CircleGeometry(0.075, 40), new THREE.MeshBasicMaterial({ color: 0xbfe0f2, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+  // the cheap glass brings its own foot and a tinted body; the water just needs to sit in it
+  const caust = new THREE.Mesh(new THREE.CircleGeometry(0.070, 40), new THREE.MeshBasicMaterial({ color: 0xbfe0f2, transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false }));
   caust.rotation.x = -Math.PI / 2; caust.position.set(0.10, 0.7808, -1.50); scene.add(caust);
-  const baseRing = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.0035, 10, 48),
-    new THREE.MeshStandardMaterial({ color: 0xf2fbff, roughness: 0.15, metalness: 0.0, transparent: true, opacity: 0.55, emissive: 0x6f8a99, emissiveIntensity: 0.3 }));
-  baseRing.rotation.x = Math.PI / 2; baseRing.position.set(0.10, 0.7835, -1.50); scene.add(baseRing);
   // the pen lies flat on the table beside the glass, in contact, with its own contact shadow
   const pen = W.box(0.014, 0.014, 0.26, 0x22262c, [0.31, 0.787, -1.36]); pen.rotation.y = 0.55; scene.add(pen);
   const psh = new THREE.Mesh(new THREE.CircleGeometry(0.070, 40), new THREE.MeshBasicMaterial({ color: 0x2a2118, transparent: true, opacity: 0.30, depthWrite: false }));

@@ -24,16 +24,17 @@ export function room(scene, { w = 7, d = 6, h = 3.2, wall = 0xf0e2c8, floorKey =
   if (win) {
     const wx = w * 0.18, wy = 1.75, ww = 1.50, wh = 1.20, rev = 0.16;
     // an actual outside: sky gradient, a warm band at the horizon, and the building opposite
-    const sky = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ color: 0xa9cdf0 }));
-    sky.position.set(wx, wy + 0.10, -d / 2 + 0.020); g.add(sky);
-    const horizon = new THREE.Mesh(new THREE.PlaneGeometry(ww, 0.26), new THREE.MeshBasicMaterial({ color: 0xe8dcc4 }));
-    horizon.position.set(wx, wy - 0.34, -d / 2 + 0.022); g.add(horizon);
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(ww - 0.02, wh - 0.02), new THREE.MeshBasicMaterial({ color: 0xa9cdf0 }));
+    sky.position.set(wx, wy + 0.10, -d / 2 + 0.014); g.add(sky);
+    const horizon = new THREE.Mesh(new THREE.PlaneGeometry(ww - 0.02, 0.26), new THREE.MeshBasicMaterial({ color: 0xe8dcc4 }));
+    horizon.position.set(wx, wy - 0.34, -d / 2 + 0.016); g.add(horizon);
+    const gy = wy - 0.34 - 0.13;   // the ground line the buildings stand on
     const tower = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.62), new THREE.MeshBasicMaterial({ color: 0x9fb0be }));
-    tower.position.set(wx + 0.42, wy - 0.20, -d / 2 + 0.024); g.add(tower);
-    const tower2 = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.44), new THREE.MeshBasicMaterial({ color: 0xb4bfc9 }));
-    tower2.position.set(wx - 0.52, wy - 0.30, -d / 2 + 0.024); g.add(tower2);
+    tower.position.set(wx + 0.42, gy + 0.31, -d / 2 + 0.024); g.add(tower);
+    const tower2 = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.44), new THREE.MeshBasicMaterial({ color: 0xb4bfc9 }));
+    tower2.position.set(wx - 0.55, gy + 0.22, -d / 2 + 0.024); g.add(tower2);
     // the pane is cut larger than the opening so no gap shows between glass and frame
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(ww + 0.10, wh + 0.10), new THREE.MeshBasicMaterial({ color: 0xdcecfb, transparent: true, opacity: 0.16 }));
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(ww + 0.18, wh + 0.18), new THREE.MeshBasicMaterial({ color: 0xdcecfb, transparent: true, opacity: 0.14 }));
     glass.position.set(wx, wy, -d / 2 + 0.030); g.add(glass);
     // four jambs with real depth, and a shadow band under the head so the reveal reads from the front
     const jm = M(0xf2ece0, { roughness: 0.9 });
@@ -42,9 +43,9 @@ export function room(scene, { w = 7, d = 6, h = 3.2, wall = 0xf0e2c8, floorKey =
     jamb(ww + 0.24, 0.11, 0, -wh / 2 - 0.055);
     jamb(0.11, wh + 0.24, -ww / 2 - 0.055, 0);
     jamb(0.11, wh + 0.24, ww / 2 + 0.055, 0);
-    const shade = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.02, 0.10, 0.02), new THREE.MeshBasicMaterial({ color: 0x6b6257 }));
+    const shade = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.02, 0.07, 0.02), new THREE.MeshBasicMaterial({ color: 0xa39a8d }));
     shade.position.set(wx, wy + wh / 2 - 0.05, -d / 2 + 0.012); g.add(shade);
-    const shadeL = new THREE.Mesh(new THREE.BoxGeometry(0.02, wh, 0.02), new THREE.MeshBasicMaterial({ color: 0x7b7266 }));
+    const shadeL = new THREE.Mesh(new THREE.BoxGeometry(0.02, wh, 0.02), new THREE.MeshBasicMaterial({ color: 0xb0a89b }));
     shadeL.position.set(wx - ww / 2 + 0.01, wy, -d / 2 + 0.012); g.add(shadeL);
     // a crisp white sash at the front of the reveal, one mullion, nothing doubled
     const fm = M(0xffffff, { roughness: 0.45 });

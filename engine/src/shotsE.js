@@ -305,28 +305,28 @@ function shE3({ makeStage }) {
   const drops = [[-0.028, 0.020, 0.000, 0.0125], [0.030, -0.010, -0.020, 0.0090], [0.004, 0.048, 0.015, 0.0070]]
     .map(([dx, dy, dz, r], i) => { const m = water(r); m.scale.set(1.0 + i * 0.10, 0.78 + i * 0.06, 1.06); scene.add(m); return { m, dx, dy, dz, ph: i * 2.1 }; });
   const c = cam(42);
-  const CAM = [-0.30, 1.44, 0.06];
+  const CAM = [-0.56, 1.44, 0.32];
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
     standP(man, t, { rSh: [0.10, 0, -0.16], rEl: [-0.24, 0, 0], lSh: [0.10, 0, 0.16], lEl: [-0.22, 0, 0],
       neck: [0.10 * g, 0.06 * g, 0], head: [0.10 * g, 0.04 * g, 0], chest: [0.02 * g, 0.03 * g, 0] });
     man.setFace(g * 0.85, 0.55 * g, g);
     scene.updateMatrixWorld(true);
-    glass.position.set(-0.26, 1.26 + 0.006 * Math.sin(t * 0.9), -1.06);
+    glass.position.set(-0.26, 1.26 + 0.006 * Math.sin(t * 0.9), -0.60);
     glass.rotation.set(0.10, 0.42, Math.PI + 0.12 + 0.03 * Math.sin(t * 0.7));
     glass.updateMatrixWorld(true);
     // the water rides with the glass and keeps its flat surface at the open mouth, which is now below
     const w = glass.userData.water; w.top.visible = true;
     // droplets: fixed in space in front of his face, drifting a hair
     drops.forEach(({ m, dx, dy, dz, ph }) => {
-      m.position.set(CAM[0] + 0.10 + dx + Math.sin(t * 0.6 + ph) * 0.003, CAM[1] - 0.10 + dy + Math.sin(t * 0.8 + ph) * 0.003, CAM[2] - 0.44 + dz + Math.cos(t * 0.5 + ph) * 0.003);
+      m.position.set(CAM[0] + 0.02 + dx + Math.sin(t * 0.6 + ph) * 0.003, CAM[1] + 0.05 + dy + Math.sin(t * 0.8 + ph) * 0.003, CAM[2] - 0.40 + dz + Math.cos(t * 0.5 + ph) * 0.003);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
-    camPath(c, t, 8, [-0.34, 1.50, 1.02], [-0.31, 1.49, 0.94], [-0.58, 1.34, -1.28], [-0.59, 1.35, -1.26]);
+    camPath(c, t, 8, [-0.56, 1.44, 0.32], [-0.53, 1.43, 0.26], [-0.30, 1.26, -1.00], [-0.31, 1.27, -0.98]);
     assertInFrame('E3', c, wp(man, 'head'));
     assertInFrame('E3', c, glass.position.clone(), 0.90);
-    return D(2.10, 0.0034, 0.011);
+    return D(0.98, 0.0042, 0.013);
   } };
 }
 

@@ -297,7 +297,7 @@ function shE3({ makeStage }) {
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
     // the counter, the sink and the hob all read in the frame, with the water mass between them
-    camPath(c, t, 8, [0.22, 1.18, 0.95], [0.18, 1.20, 0.82], [0.72, 1.12, -1.90], [0.70, 1.14, -1.88]);
+    camPath(c, t, 8, [0.35, 1.15, 1.05], [0.30, 1.17, 0.92], [-0.25, 1.12, -1.30], [-0.27, 1.14, -1.28]);
     assertInFrame('E3', c, wp(man, 'head'));
     assertInFrame('E3', c, blob.position.clone());
     return D(0.90, 0.0016, 0.007);

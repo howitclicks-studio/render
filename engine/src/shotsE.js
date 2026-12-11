@@ -72,6 +72,25 @@ function assertInFrame(shot, camera, obj, margin = 0.94) {
   }
 }
 // a plain drinking glass: thin tapered wall, water two thirds full with a flat top face
+// cheap glass: no transmission passes at all, the read comes from tint, edges and a real foot
+function glassCheap({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } = {}) {
+  const g = new THREE.Group();
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.20, roughness: 0.04, metalness: 0.0, envMapIntensity: 2.6, side: THREE.DoubleSide, depthWrite: false });
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 56, 1, true), glassMat); g.add(wall);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(rTop - 0.001, 0.0024, 8, 56), glassMat); rim.rotation.x = Math.PI / 2; rim.position.y = h / 2; g.add(rim);
+  const footMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.36, roughness: 0.03, metalness: 0.0, envMapIntensity: 2.6, side: THREE.DoubleSide, depthWrite: false });
+  const footDisc = new THREE.Mesh(new THREE.CylinderGeometry(rBot, rBot, 0.009, 56), footMat); footDisc.position.y = -h / 2 + 0.0045; g.add(footDisc);
+  const footRing = new THREE.Mesh(new THREE.TorusGeometry(rBot - 0.0015, 0.0028, 8, 56), footMat); footRing.rotation.x = Math.PI / 2; footRing.position.y = -h / 2 + 0.002; g.add(footRing);
+  const wh = h * fill, rw = rBot - 0.0026;
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0x9ccbe4, transparent: true, opacity: 0.62, roughness: 0.12, metalness: 0.0, envMapIntensity: 1.4 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(rw, rw * 0.97, wh, 40), waterMat);
+  body.position.y = -h / 2 + wh / 2 + 0.009; g.add(body);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(rw, 40), new THREE.MeshStandardMaterial({ color: 0xdff1fb, transparent: true, opacity: 0.55, roughness: 0.10, metalness: 0.0, envMapIntensity: 1.8 }));
+  top.rotation.x = -Math.PI / 2; top.position.y = -h / 2 + wh + 0.009; g.add(top);
+  g.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  g.userData.water = { body, top };
+  return g;
+}
 function glassWithWater({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } = {}) {
   const g = new THREE.Group();
   const wallT = 0.0018;
@@ -300,9 +319,8 @@ function shE3({ makeStage }) {
   // one counter run, and three things on it that belong in a kitchen
   scene.add(W.box(3.8, 0.86, 0.60, 0x2e4a46, [-0.70, 0, -2.39]));
   scene.add(W.box(3.9, 0.06, 0.64, 0x24262b, [-0.70, 0.86, -2.39]));
-  scene.add(W.box(3.8, 0.62, 0.02, 0x9fb6c2, [-0.70, 1.22, -2.07]));
+  scene.add(W.box(3.8, 0.62, 0.02, 0x6f8794, [-0.70, 1.22, -2.07]));
   for (let i = 0; i < 5; i++) scene.add(W.box(0.02, 0.72, 0.01, 0x24403c, [-2.2 + i * 0.75, 0.06, -2.08]));
-  const bowl = W.cyl(0.14, 0.075, 0xd9cfb8, [-1.72, 0.92, -2.34], { r2: 0.17 }); scene.add(bowl);
   const mug = W.cup(); mug.position.set(-1.02, 0.92, -2.28); scene.add(mug);
   const board = W.box(0.36, 0.02, 0.26, 0x8a5f38, [-2.42, 0.92, -2.33]); board.rotation.y = 0.22; scene.add(board);
   // the window the key comes through, on the right wall
@@ -312,24 +330,24 @@ function shE3({ makeStage }) {
   scene.add(W.box(0.05, 0.06, 1.36, 0xf7f2e8, [2.96, 1.42, -1.20]));
   scene.add(W.box(0.14, 0.07, 1.42, 0xf7f2e8, [2.94, 0.62, -1.20]));
   // he holds the glass upside down and stares at it: the water stays in
-  const man = person('hero'); man.root.position.set(-0.62, G.floor, -1.30); man.root.rotation.y = 0.30; scene.add(man.root);
-  const glass = glassWithWater({ fill: 0.62 });
-  glass.userData.water.body.material.opacity = 0.80;
-  glass.userData.water.body.material.transmission = 0.85;
-  scene.add(glass);
+  const man = person('hero'); man.root.position.set(-0.62, G.floor, -1.30); man.root.rotation.y = 0.50; scene.add(man.root);
+  const glass = glassCheap({ fill: 0.97 }); scene.add(glass);
+  // a slight bulge of water at the open mouth, which is the bottom of an inverted glass
+  const bulge = new THREE.Mesh(new THREE.SphereGeometry(0.030, 32, 20), new THREE.MeshStandardMaterial({ color: 0xa9d5ec, transparent: true, opacity: 0.55, roughness: 0.08, envMapIntensity: 1.6 }));
+  bulge.scale.set(1, 0.42, 1); bulge.position.y = 0.0585; glass.add(bulge);
   // two or three small irregular droplets hanging close to the lens, in front of his face
-  const drops = [[-0.028, 0.020, 0.000, 0.0125], [0.030, -0.010, -0.020, 0.0090], [0.004, 0.048, 0.015, 0.0070]]
+  const drops = [[-0.030, 0.026, 0.000, 0.0165], [0.034, -0.014, -0.018, 0.0130], [0.006, 0.052, 0.016, 0.0105]]
     .map(([dx, dy, dz, r], i) => { const m = water(r); m.scale.set(1.0 + i * 0.10, 0.78 + i * 0.06, 1.06); scene.add(m); return { m, dx, dy, dz, ph: i * 2.1 }; });
   const c = cam(42);
   const CAM = [-0.56, 1.44, 0.32];
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
     standP(man, t, { rSh: [0.10, 0, -0.16], rEl: [-0.24, 0, 0], lSh: [0.10, 0, 0.16], lEl: [-0.22, 0, 0],
-      neck: [0.10 * g, 0.06 * g, 0], head: [0.10 * g, 0.04 * g, 0], chest: [0.02 * g, 0.03 * g, 0] });
-    man.setFace(g * 0.85, 0.55 * g, g);
+      neck: [0.06 * g, 0.16 * g, 0], head: [0.04 * g, 0.14 * g, 0], chest: [0.02 * g, 0.06 * g, 0] });
+    man.setFace(g * 0.95, 0.75 * g, g);
     scene.updateMatrixWorld(true);
     glass.position.set(-0.26, 1.26 + 0.006 * Math.sin(t * 0.9), -0.60);
-    glass.rotation.set(0.10, 0.42, Math.PI + 0.12 + 0.03 * Math.sin(t * 0.7));
+    glass.rotation.set(0.08, 0.40, Math.PI + 0.10 + 0.03 * Math.sin(t * 0.7));
     glass.updateMatrixWorld(true);
     // the water rides with the glass and keeps its flat surface at the open mouth, which is now below
     const w = glass.userData.water; w.top.visible = true;

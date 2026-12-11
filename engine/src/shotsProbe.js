@@ -1,5 +1,5 @@
 import { SHOTS as BASE } from './shotsE.js';
-export const PROBE = [[0, 4.00], [1, 2.60]];
+export const PROBE = [[0, 4.00]];
 export const DURATION = PROBE.length;
 export let CAPTIONS = [];
 export const FADES = [];

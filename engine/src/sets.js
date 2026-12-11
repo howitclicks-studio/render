@@ -25,16 +25,16 @@ export function room(scene, { w = 7, d = 6, h = 3.2, wall = 0xf0e2c8, floorKey =
     const wx = w * 0.18, wy = 1.75, ww = 1.50, wh = 1.20, rev = 0.16;
     // an actual outside: sky gradient, a warm band at the horizon, and the building opposite
     const sky = new THREE.Mesh(new THREE.PlaneGeometry(ww * 1.4, wh * 1.4), new THREE.MeshBasicMaterial({ color: 0xa9cdf0 }));
-    sky.position.set(wx, wy + 0.10, -d / 2 - 0.42); g.add(sky);
+    sky.position.set(wx, wy + 0.10, -d / 2 + 0.020); g.add(sky);
     const horizon = new THREE.Mesh(new THREE.PlaneGeometry(ww * 1.4, 0.26), new THREE.MeshBasicMaterial({ color: 0xe8dcc4 }));
-    horizon.position.set(wx, wy - 0.34, -d / 2 - 0.40); g.add(horizon);
+    horizon.position.set(wx, wy - 0.34, -d / 2 + 0.022); g.add(horizon);
     const tower = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.62), new THREE.MeshBasicMaterial({ color: 0x9fb0be }));
-    tower.position.set(wx + 0.42, wy - 0.20, -d / 2 - 0.38); g.add(tower);
+    tower.position.set(wx + 0.42, wy - 0.20, -d / 2 + 0.024); g.add(tower);
     const tower2 = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.44), new THREE.MeshBasicMaterial({ color: 0xb4bfc9 }));
-    tower2.position.set(wx - 0.52, wy - 0.30, -d / 2 - 0.38); g.add(tower2);
+    tower2.position.set(wx - 0.52, wy - 0.30, -d / 2 + 0.024); g.add(tower2);
     // the pane is cut larger than the opening so no gap shows between glass and frame
     const glass = new THREE.Mesh(new THREE.PlaneGeometry(ww + 0.10, wh + 0.10), new THREE.MeshBasicMaterial({ color: 0xdcecfb, transparent: true, opacity: 0.16 }));
-    glass.position.set(wx, wy, -d / 2 + 0.035); g.add(glass);
+    glass.position.set(wx, wy, -d / 2 + 0.030); g.add(glass);
     // four jambs with real depth, and a shadow band under the head so the reveal reads from the front
     const jm = M(0xf2ece0, { roughness: 0.9 });
     const jamb = (bw, bh, bx, by) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, rev), jm); m.position.set(wx + bx, wy + by, -d / 2 + rev / 2); g.add(m); };

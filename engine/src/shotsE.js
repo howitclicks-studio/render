@@ -321,6 +321,8 @@ function shE6({ makeStage }) {
     ikArm(kid, 'l', V(2.50, 1.44, -2.34), V(2.26, 1.10, -2.44), V(0, 0, 1));
     ikArm(kid, 'r', V(2.60, 1.40, -2.28), V(2.36, 1.06, -2.38), V(0, 0, 1));
     // 5. the ground contract, so a floating foot fails the run instead of shipping
+    // the camera has to be placed before anything is projected through it
+    camPath(c, t, 10, [1.35, 0.52, 2.95], [1.72, 0.56, 2.45], [2.42, 1.78, -2.60], [2.36, 1.86, -2.66]);
     // the car is deliberately off the ground in this beat (the anomaly lifts it); the boy and the post are not
     assertGround('E6', [[kid.root, G.road, 'boy feet'], [post, G.pave, 'lamp post base']]);
     assertInFrame('E6', c, wp(man, 'head'));
@@ -328,7 +330,6 @@ function shE6({ makeStage }) {
     assertInFrame('E6', c, wp(kid, 'head'));
     assertInFrame('E6', c, wp(kid, 'lWr'));
     assertGap('E6', wp(kid, 'lWr'), wp(man, 'lAn'), 0.14, 0.42, 'boy fingertips to the man\'s shoe');
-    camPath(c, t, 10, [1.35, 0.52, 2.95], [1.72, 0.56, 2.45], [2.42, 1.78, -2.60], [2.36, 1.86, -2.66]);
     return D(3.0, 0.0012, 0.006);
   } };
 }

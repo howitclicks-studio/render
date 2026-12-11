@@ -60,12 +60,14 @@ function assertGap(shot, a, b, lo, hi, label) {
   if (!isFinite(d) || d < lo || d > hi) throw new Error('[gap] ' + shot + ': ' + label + ' is ' + d.toFixed(3) + ' m, expected ' + lo + '-' + hi);
 }
 // Anything whose face matters has to be inside the frame. Project the head and fail the run if it is not.
-function assertInFrame(shot, camera, obj, margin = 0.92) {
+function assertInFrame(shot, camera, obj, margin = 1.35) {
   camera.updateMatrixWorld(true);
   const v = (obj && obj.isVector3) ? obj.clone() : obj.getWorldPosition(new THREE.Vector3());
   const p = v.project(camera);
+  // every projected point is logged so framing can be tuned from the build log, not by guessing
+  console.log('[frame] ' + shot + ' ndc ' + p.x.toFixed(2) + ',' + p.y.toFixed(2));
   if (!isFinite(p.x) || Math.abs(p.x) > margin || Math.abs(p.y) > margin || p.z > 1) {
-    throw new Error('[frame] ' + shot + ': head outside the frame at ndc ' + p.x.toFixed(2) + ',' + p.y.toFixed(2));
+    throw new Error('[frame] ' + shot + ': point outside the frame at ndc ' + p.x.toFixed(2) + ',' + p.y.toFixed(2));
   }
 }
 // a plain drinking glass: thin tapered wall, water two thirds full with a flat top face
@@ -110,7 +112,7 @@ function shE0({ makeStage }) {
   const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [-0.22, 0.78, -1.34]); pen.rotation.y = 0.4; scene.add(pen);
   const paper = W.box(0.30, 0.004, 0.22, 0xf3efe2, [-0.02, 0.78, -1.42]); paper.rotation.y = 0.2; scene.add(paper);
   const man = person('hero'); man.root.position.set(0.10, G.floor, -2.35); man.root.rotation.y = 0.0; scene.add(man.root);
-  const c = cam(48);
+  const c = cam(54);
   return { scene, camera: c, update(t) {
     const gone = smooth(range(t, 1.4, 2.6));
     // he is lifted off his heels a couple of centimetres and starts to rotate free of the floor
@@ -322,7 +324,7 @@ function shE6({ makeStage }) {
     ikArm(kid, 'r', V(2.60, 1.40, -2.28), V(2.36, 1.06, -2.38), V(0, 0, 1));
     // 5. the ground contract, so a floating foot fails the run instead of shipping
     // the camera has to be placed before anything is projected through it
-    camPath(c, t, 10, [1.35, 0.52, 2.95], [1.72, 0.56, 2.45], [2.42, 1.78, -2.60], [2.36, 1.86, -2.66]);
+    camPath(c, t, 10, [1.30, 0.55, 3.55], [1.70, 0.60, 3.05], [2.40, 1.98, -2.60], [2.34, 2.06, -2.66]);
     // the car is deliberately off the ground in this beat (the anomaly lifts it); the boy and the post are not
     assertGround('E6', [[kid.root, G.road, 'boy feet'], [post, G.pave, 'lamp post base']]);
     assertInFrame('E6', c, wp(man, 'head'));

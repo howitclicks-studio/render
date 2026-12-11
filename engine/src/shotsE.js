@@ -83,7 +83,7 @@ function glassWithWater({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } =
   const base = new THREE.Mesh(new THREE.CylinderGeometry(rBot, rBot, 0.008, 72), glassMat);
   base.position.y = -h / 2 + 0.004; g.add(base);
   const wh = h * fill, rw = rBot - wallT * 1.4;
-  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.92, transmission: 0.9, thickness: 0.07, ior: 1.333, roughness: 0.0, metalness: 0.0, attenuationColor: new THREE.Color(0xbfe6f7), attenuationDistance: 0.09 });
+  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.92, transmission: 0.9, thickness: 0.07, ior: 1.333, roughness: 0.0, metalness: 0.0, attenuationColor: new THREE.Color(0x9fd2ea), attenuationDistance: 0.045 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(rw, rw * 0.97, wh, 48), waterMat);
   body.position.y = -h / 2 + wh / 2 + 0.007;
   g.add(body);
@@ -213,14 +213,11 @@ function shE1({ makeStage }) {
   scene.traverse(o => { if (o.isMesh && o.material && o.material.color) { const hx = o.material.color.getHex(); if (hx === 0xe9a8a0 || hx === 0xd8b7a8) o.visible = false; } });
   const gl = glassWithWater({ fill: 0.78 }); gl.position.set(0.10, 0.835, -1.50); scene.add(gl);
   // the pen lies flat on the table beside the glass, in contact, with its own contact shadow
-  const pen = W.box(0.014, 0.014, 0.30, 0x22262c, [0.33, 0.787, -1.30]); pen.rotation.y = 0.42; scene.add(pen);
+  const pen = W.box(0.014, 0.014, 0.26, 0x22262c, [0.28, 0.787, -1.24]); pen.rotation.y = 0.62; scene.add(pen);
   const psh = new THREE.Mesh(new THREE.CircleGeometry(0.075, 40), new THREE.MeshBasicMaterial({ color: 0x2a2118, transparent: true, opacity: 0.30, depthWrite: false }));
-  psh.rotation.x = -Math.PI / 2; psh.scale.set(0.30, 1.9, 1); psh.position.set(0.33, 0.7805, -1.30); psh.rotation.z = 0.42; scene.add(psh);
+  psh.rotation.x = -Math.PI / 2; psh.scale.set(0.26, 1.7, 1); psh.position.set(0.28, 0.7805, -1.24); psh.rotation.z = 0.62; scene.add(psh);
   // a real baseboard where the wall meets the floor, so the corner reads as a room
   scene.add(W.box(6.0, 0.11, 0.03, 0xf2ece0, [0, 0.055, -1.665]));
-  // a plain pale disc at the water line so the level reads without another transmission pass
-  const lvl = new THREE.Mesh(new THREE.CircleGeometry(0.0325, 48), new THREE.MeshBasicMaterial({ color: 0xd6ecf8, transparent: true, opacity: 0.42, depthWrite: false }));
-  gl.add(lvl);
   const c = cam(44);
   return { scene, camera: c, update(t) {
     const tip = smooth(range(t, 0.3, 2.2));
@@ -232,9 +229,8 @@ function shE1({ makeStage }) {
     w.top.quaternion.copy(qinv).multiply(FLAT);
     w.body.position.set(-0.005 * tip, -0.030 * Math.cos(0.42 * tip) + 0.014, 0);
     w.top.position.set(-0.005 * tip, -0.030 * Math.cos(0.42 * tip) + 0.014 + 0.038, 0);
-    lvl.position.copy(w.top.position); lvl.quaternion.copy(w.top.quaternion);
     assertGround('E1', [[{ position: { y: gl.position.y - 0.055 } }, 0.78, 'glass base']]);
-    camPath(c, t, 6, [0.30, 0.885, -1.12], [0.27, 0.890, -1.20], [0.10, 0.836, -1.50], [0.10, 0.838, -1.50]);
+    camPath(c, t, 6, [0.34, 0.905, -1.10], [0.30, 0.910, -1.18], [0.10, 0.858, -1.50], [0.10, 0.860, -1.50]);
     return D(0.30, 0.0018, 0.008);
   } };
 }

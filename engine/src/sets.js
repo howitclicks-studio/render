@@ -22,27 +22,37 @@ export function room(scene, { w = 7, d = 6, h = 3.2, wall = 0xf0e2c8, floorKey =
   g.add(W.box(w, 0.12, 0.03, trim, [0, 0, -d / 2 + 0.015]));
   g.add(W.box(0.03, 0.12, d, trim, [-w / 2 + 0.015, 0, 0]), W.box(0.03, 0.12, d, trim, [w / 2 - 0.015, 0, 0]));
   if (win) {
-    const wx = w * 0.18, wy = 1.75, ww = 1.50, wh = 1.20, rev = 0.14;
-    // the glass sits back inside a real reveal, and there is daylight behind it
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ color: 0xeaf4ff }));
-    glass.position.set(wx, wy, -d / 2 + 0.015); g.add(glass);
-    const day = new THREE.Mesh(new THREE.PlaneGeometry(ww * 1.9, wh * 1.9), new THREE.MeshBasicMaterial({ color: 0xd6e8ff }));
-    day.position.set(wx, wy, -d / 2 - 0.30); g.add(day);
-    // four jambs give the opening depth instead of a frame stuck flat on the wall
-    const jm = M(0xf6f1e6, { roughness: 0.9 });
+    const wx = w * 0.18, wy = 1.75, ww = 1.50, wh = 1.20, rev = 0.16;
+    // an actual outside: sky gradient, a warm band at the horizon, and the building opposite
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(ww * 1.4, wh * 1.4), new THREE.MeshBasicMaterial({ color: 0xa9cdf0 }));
+    sky.position.set(wx, wy + 0.10, -d / 2 - 0.42); g.add(sky);
+    const horizon = new THREE.Mesh(new THREE.PlaneGeometry(ww * 1.4, 0.26), new THREE.MeshBasicMaterial({ color: 0xe8dcc4 }));
+    horizon.position.set(wx, wy - 0.34, -d / 2 - 0.40); g.add(horizon);
+    const tower = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.62), new THREE.MeshBasicMaterial({ color: 0x9fb0be }));
+    tower.position.set(wx + 0.42, wy - 0.20, -d / 2 - 0.38); g.add(tower);
+    const tower2 = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.44), new THREE.MeshBasicMaterial({ color: 0xb4bfc9 }));
+    tower2.position.set(wx - 0.52, wy - 0.30, -d / 2 - 0.38); g.add(tower2);
+    // the pane is cut larger than the opening so no gap shows between glass and frame
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(ww + 0.10, wh + 0.10), new THREE.MeshBasicMaterial({ color: 0xdcecfb, transparent: true, opacity: 0.16 }));
+    glass.position.set(wx, wy, -d / 2 + 0.035); g.add(glass);
+    // four jambs with real depth, and a shadow band under the head so the reveal reads from the front
+    const jm = M(0xf2ece0, { roughness: 0.9 });
     const jamb = (bw, bh, bx, by) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, rev), jm); m.position.set(wx + bx, wy + by, -d / 2 + rev / 2); g.add(m); };
-    jamb(ww + 0.18, 0.09, 0, wh / 2 + 0.045);
-    jamb(ww + 0.18, 0.09, 0, -wh / 2 - 0.045);
-    jamb(0.09, wh + 0.18, -ww / 2 - 0.045, 0);
-    jamb(0.09, wh + 0.18, ww / 2 + 0.045, 0);
-    // the sash sits at the front of the reveal, one bar down the middle, nothing doubled
-    const fm = M(0xffffff, { roughness: 0.6 });
-    const bar = (bw, bh, bx, by) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.045), fm); m.position.set(wx + bx, wy + by, -d / 2 + rev + 0.018); g.add(m); };
-    bar(ww, 0.05, 0, wh / 2 - 0.025); bar(ww, 0.05, 0, -wh / 2 + 0.025);
-    bar(0.05, wh, -ww / 2 + 0.025, 0); bar(0.05, wh, ww / 2 - 0.025, 0); bar(0.04, wh, 0, 0);
-    // a sill that sticks out into the room
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.26, 0.05, 0.20), M(0xf6f1e6, { roughness: 0.85 }));
-    sill.position.set(wx, wy - wh / 2 - 0.095, -d / 2 + 0.10); g.add(sill);
+    jamb(ww + 0.24, 0.11, 0, wh / 2 + 0.055);
+    jamb(ww + 0.24, 0.11, 0, -wh / 2 - 0.055);
+    jamb(0.11, wh + 0.24, -ww / 2 - 0.055, 0);
+    jamb(0.11, wh + 0.24, ww / 2 + 0.055, 0);
+    const shade = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.02, 0.10, 0.02), new THREE.MeshBasicMaterial({ color: 0x6b6257 }));
+    shade.position.set(wx, wy + wh / 2 - 0.05, -d / 2 + 0.012); g.add(shade);
+    const shadeL = new THREE.Mesh(new THREE.BoxGeometry(0.02, wh, 0.02), new THREE.MeshBasicMaterial({ color: 0x7b7266 }));
+    shadeL.position.set(wx - ww / 2 + 0.01, wy, -d / 2 + 0.012); g.add(shadeL);
+    // a crisp white sash at the front of the reveal, one mullion, nothing doubled
+    const fm = M(0xffffff, { roughness: 0.45 });
+    const bar = (bw, bh, bx, by) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.055), fm); m.position.set(wx + bx, wy + by, -d / 2 + rev + 0.022); g.add(m); };
+    bar(ww + 0.10, 0.07, 0, wh / 2 + 0.005); bar(ww + 0.10, 0.07, 0, -wh / 2 - 0.005);
+    bar(0.07, wh + 0.10, -ww / 2 - 0.005, 0); bar(0.07, wh + 0.10, ww / 2 + 0.005, 0); bar(0.05, wh, 0, 0);
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.32, 0.06, 0.22), M(0xf7f2e8, { roughness: 0.8 }));
+    sill.position.set(wx, wy - wh / 2 - 0.115, -d / 2 + 0.11); g.add(sill);
   }
   g.userData = { w, d, h };
   return g;

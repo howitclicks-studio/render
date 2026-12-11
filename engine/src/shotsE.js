@@ -262,56 +262,56 @@ function shE2({ makeStage }) {
 
 // ---------------------------------------------------------------- scene 3b: the water that will not pour
 function shE3({ makeStage }) {
-  // one warm key through the window on the right wall, a cool rim from behind, and the ambient
-  // pulled right down so the corners and undersides actually go dark
+  // Main 15:16: no free-floating mass. The water stays in the glass, held upside down.
   const scene = makeStage({ ...STG, shadowSize: 7, sunDir: [6.0, 4.2, 0.8], sun: 6.4,
     keyColor: 0xffd7a4, shadowMap: 2048, shadowRadius: 2,
     env: 0.26, hemiI: 0.16, hemiSky: 0xcfe0f2, hemiGround: 0x2c3138,
     rim: 2.3, rimColor: 0x9dc2ff, rimDir: [-4.5, 3.2, -4.5] });
-  // the room is deliberately bare: walls, floor, one counter run, one window, one table
   S.room(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xe3d7c2, floorKey: 'tiles', window: false });
+  // one counter run, and three things on it that belong in a kitchen
   scene.add(W.box(3.8, 0.86, 0.60, 0x2e4a46, [-0.70, 0, -2.39]));
   scene.add(W.box(3.9, 0.06, 0.64, 0x24262b, [-0.70, 0.86, -2.39]));
   scene.add(W.box(3.8, 0.62, 0.02, 0x9fb6c2, [-0.70, 1.22, -2.07]));
   for (let i = 0; i < 5; i++) scene.add(W.box(0.02, 0.72, 0.01, 0x24403c, [-2.2 + i * 0.75, 0.06, -2.08]));
+  const bowl = W.cyl(0.14, 0.075, 0xd9cfb8, [-1.72, 0.92, -2.34], { r2: 0.17 }); scene.add(bowl);
+  const mug = W.cup(); mug.position.set(-1.02, 0.92, -2.28); scene.add(mug);
+  const board = W.box(0.36, 0.02, 0.26, 0x8a5f38, [-2.42, 0.92, -2.33]); board.rotation.y = 0.22; scene.add(board);
   // the window the key comes through, on the right wall
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.55), new THREE.MeshBasicMaterial({ color: 0xffe3b8 }));
-  glow.rotation.y = -Math.PI / 2; glow.position.set(2.98, 1.42, -1.645); scene.add(glow);
-  scene.add(W.box(0.05, 1.66, 0.06, 0xf7f2e8, [2.96, 1.42, -1.645]));
-  scene.add(W.box(0.05, 0.06, 1.36, 0xf7f2e8, [2.96, 1.42, -1.645]));
-  scene.add(W.box(0.14, 0.07, 1.42, 0xf7f2e8, [2.94, 0.62, -1.645]));
-  // the mass of water that stayed behind when the glass tipped, chest height, right half of frame
-  const MX = 0.85, MY = 1.43, MZ = 0.43;
-  const blob = waterLens(0.14); blob.scale.set(1.08, 0.90, 1.08); scene.add(blob);
-  const drops = [[0.13, -0.16, 0.05, 0.019], [-0.14, -0.12, -0.04, 0.014], [0.06, 0.17, -0.06, 0.010]]
-    .map(([dx, dy, dz, r]) => { const m = water(r); scene.add(m); return { m, dx, dy, dz, ph: Math.random() * 6 }; });
-  const tbl = S.table(1.10, 0.75, 0.75, 0x6b4a2e); tbl.position.set(0.35, 0, 0.0); scene.add(tbl);
-  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(0.45, 0.78, 0.10); scene.add(glass);
-  // he is stopped, turned to the mass, staring at it
-  const man = person('hero'); man.root.position.set(-0.10, G.floor, -0.75); man.root.rotation.y = 0.68; scene.add(man.root);
+  glow.rotation.y = -Math.PI / 2; glow.position.set(2.98, 1.42, -1.20); scene.add(glow);
+  scene.add(W.box(0.05, 1.66, 0.06, 0xf7f2e8, [2.96, 1.42, -1.20]));
+  scene.add(W.box(0.05, 0.06, 1.36, 0xf7f2e8, [2.96, 1.42, -1.20]));
+  scene.add(W.box(0.14, 0.07, 1.42, 0xf7f2e8, [2.94, 0.62, -1.20]));
+  // he holds the glass upside down and stares at it: the water stays in
+  const man = person('hero'); man.root.position.set(-0.62, G.floor, -1.30); man.root.rotation.y = 0.30; scene.add(man.root);
+  const glass = glassWithWater({ fill: 0.62 }); scene.add(glass);
+  // two or three small irregular droplets hanging close to the lens, in front of his face
+  const drops = [[-0.028, 0.020, 0.000, 0.0125], [0.030, -0.010, -0.020, 0.0090], [0.004, 0.048, 0.015, 0.0070]]
+    .map(([dx, dy, dz, r], i) => { const m = water(r); m.scale.set(1.0 + i * 0.10, 0.78 + i * 0.06, 1.06); scene.add(m); return { m, dx, dy, dz, ph: i * 2.1 }; });
   const c = cam(42);
+  const CAM = [-0.30, 1.44, 0.06];
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
-    standP(man, t, { neck: [0.03 * g, 0.06 * g, 0], head: [0.02 * g, 0.05 * g, 0], chest: [0.02 * g, 0.03 * g, 0],
-      lSh: [0.12, 0, 0.16], rSh: [0.12, 0, -0.16], lEl: [-0.18, 0, 0], rEl: [-0.18, 0, 0] });
-    man.setFace(g * 0.9, 0.6 * g, g);
-    glass.rotation.z = 0.85 * g; glass.rotation.x = 0.12 * g;
+    standP(man, t, { rSh: [1.22, 0, -0.16], rEl: [-1.30, 0, 0], lSh: [0.10, 0, 0.16], lEl: [-0.22, 0, 0],
+      neck: [0.10 * g, 0.06 * g, 0], head: [0.10 * g, 0.04 * g, 0], chest: [0.02 * g, 0.03 * g, 0] });
+    man.setFace(g * 0.85, 0.55 * g, g);
+    scene.updateMatrixWorld(true);
+    const hp = man.bones['RightHand'].getWorldPosition(new THREE.Vector3());
+    glass.position.copy(hp).add(new THREE.Vector3(0.015, 0.058, 0.020));
+    glass.rotation.set(0.10, 0.42, Math.PI + 0.10 + 0.02 * Math.sin(t * 0.7));
     glass.updateMatrixWorld(true);
-    const w = glass.userData.water, qinv = glass.getWorldQuaternion(new Q()).invert();
-    w.body.quaternion.copy(qinv); w.top.quaternion.copy(qinv).multiply(FLAT);
-    blob.position.set(MX + Math.sin(t * 0.7) * 0.008, MY + Math.sin(t * 0.9) * 0.010, MZ + Math.cos(t * 0.6) * 0.008);
-    blob.material.uniforms.uTime.value = t;
-    scene.updateMatrixWorld(true); blob.userData.refresh(scene);
-    blob.rotation.set(0.10 * Math.sin(t * 0.8), 0.12 * Math.sin(t * 0.5), 0.10 * Math.cos(t * 0.7));
+    // the water rides with the glass and keeps its flat surface at the open mouth, which is now below
+    const w = glass.userData.water; w.top.visible = true;
+    // droplets: fixed in space in front of his face, drifting a hair
     drops.forEach(({ m, dx, dy, dz, ph }) => {
-      m.position.set(MX + dx + Math.sin(t * 0.9 + ph) * 0.006, MY + dy + Math.sin(t * 1.1 + ph) * 0.007, MZ + dz + Math.cos(t * 0.8 + ph) * 0.006);
+      m.position.set(CAM[0] + 0.10 + dx + Math.sin(t * 0.6 + ph) * 0.003, CAM[1] - 0.10 + dy + Math.sin(t * 0.8 + ph) * 0.003, CAM[2] - 0.44 + dz + Math.cos(t * 0.5 + ph) * 0.003);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
-    camPath(c, t, 8, [-0.90, 1.50, 1.60], [-0.84, 1.49, 1.52], [1.30, 1.35, -1.20], [1.33, 1.36, -1.18]);
+    camPath(c, t, 8, [-0.32, 1.46, 0.10], [-0.29, 1.45, 0.04], [-0.55, 1.28, -1.30], [-0.56, 1.29, -1.28]);
     assertInFrame('E3', c, wp(man, 'head'));
-    assertInFrame('E3', c, blob.position.clone());
-    return D(2.10, 0.0060, 0.016);
+    assertInFrame('E3', c, glass.position.clone(), 0.90);
+    return D(1.30, 0.0038, 0.012);
   } };
 }
 

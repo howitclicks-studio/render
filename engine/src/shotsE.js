@@ -300,7 +300,10 @@ function shE3({ makeStage }) {
   scene.add(W.box(0.14, 0.07, 1.42, 0xf7f2e8, [2.94, 0.62, -1.20]));
   // he holds the glass upside down and stares at it: the water stays in
   const man = person('hero'); man.root.position.set(-0.62, G.floor, -1.30); man.root.rotation.y = 0.30; scene.add(man.root);
-  const glass = glassWithWater({ fill: 0.62 }); scene.add(glass);
+  const glass = glassWithWater({ fill: 0.62 });
+  glass.userData.water.body.material.opacity = 0.58;
+  glass.userData.water.body.material.transmission = 0.94;
+  scene.add(glass);
   // two or three small irregular droplets hanging close to the lens, in front of his face
   const drops = [[-0.028, 0.020, 0.000, 0.0125], [0.030, -0.010, -0.020, 0.0090], [0.004, 0.048, 0.015, 0.0070]]
     .map(([dx, dy, dz, r], i) => { const m = water(r); m.scale.set(1.0 + i * 0.10, 0.78 + i * 0.06, 1.06); scene.add(m); return { m, dx, dy, dz, ph: i * 2.1 }; });
@@ -319,11 +322,11 @@ function shE3({ makeStage }) {
     const w = glass.userData.water; w.top.visible = true;
     // droplets: fixed in space in front of his face, drifting a hair
     drops.forEach(({ m, dx, dy, dz, ph }) => {
-      m.position.set(CAM[0] + 0.02 + dx + Math.sin(t * 0.6 + ph) * 0.003, CAM[1] + 0.05 + dy + Math.sin(t * 0.8 + ph) * 0.003, CAM[2] - 0.40 + dz + Math.cos(t * 0.5 + ph) * 0.003);
+      m.position.set(CAM[0] + 0.10 + dx + Math.sin(t * 0.6 + ph) * 0.003, CAM[1] - 0.06 + dy + Math.sin(t * 0.8 + ph) * 0.003, CAM[2] - 0.34 + dz + Math.cos(t * 0.5 + ph) * 0.003);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
-    camPath(c, t, 8, [-0.56, 1.44, 0.32], [-0.53, 1.43, 0.26], [-0.30, 1.26, -1.00], [-0.31, 1.27, -0.98]);
+    camPath(c, t, 8, [-0.56, 1.46, 0.46], [-0.53, 1.45, 0.40], [-0.30, 1.36, -1.00], [-0.31, 1.37, -0.98]);
     assertInFrame('E3', c, wp(man, 'head'));
     assertInFrame('E3', c, glass.position.clone(), 0.90);
     return D(0.98, 0.0042, 0.013);

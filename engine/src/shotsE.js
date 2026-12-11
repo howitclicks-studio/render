@@ -140,7 +140,7 @@ void main(){
   float sheen = pow(max(dot(n, normalize(vec3(-0.4, 0.75, 0.55))), 0.0), 6.0);
   col += vec3(1.0, 0.99, 0.96) * (sA * 2.2 + sB * 1.6) + vec3(0.55, 0.62, 0.70) * sheen * 0.35;
   float f = pow(1.0 - abs(dot(I, n)), 2.4);
-  col = mix(col, vec3(0.88, 0.95, 1.0), f * 0.42);
+  col = mix(col, vec3(0.88, 0.95, 1.0), pow(1.0 - abs(dot(I, n)), 1.55) * 0.55);
   gl_FragColor = vec4(col, 1.0);
 }`;
 // a hanging ball of water that really refracts the room behind it
@@ -270,16 +270,16 @@ function shE3({ makeStage }) {
     rim: 2.3, rimColor: 0x9dc2ff, rimDir: [-4.5, 3.2, -4.5] });
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xe3d7c2 });
   // the window the key comes through, so the light has a source in frame
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.38), new THREE.MeshBasicMaterial({ color: 0xffe3b8 }));
-  glow.position.set(1.55, 1.65, -2.685); scene.add(glow);
-  scene.add(W.box(0.055, 1.46, 0.05, 0xf7f2e8, [1.55, 1.65, -2.66]));
-  scene.add(W.box(1.14, 0.055, 0.05, 0xf7f2e8, [1.55, 1.65, -2.66]));
-  scene.add(W.box(1.22, 0.06, 0.12, 0xf7f2e8, [1.55, 0.95, -2.64]));
-  const MX = 0.95, MY = 1.15, MZ = -0.35;
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.62), new THREE.MeshBasicMaterial({ color: 0xffe3b8 }));
+  glow.position.set(1.55, 1.56, -2.685); scene.add(glow);
+  scene.add(W.box(0.055, 1.70, 0.05, 0xf7f2e8, [1.55, 1.56, -2.66]));
+  scene.add(W.box(1.24, 0.055, 0.05, 0xf7f2e8, [1.55, 1.56, -2.66]));
+  scene.add(W.box(1.32, 0.06, 0.12, 0xf7f2e8, [1.55, 0.73, -2.64]));
+  const MX = 0.95, MY = 1.34, MZ = -0.35;
   const glass = glassWithWater({ fill: 0.55 }); glass.position.set(MX, 0.78, MZ); scene.add(glass);
   const sink2 = S.sink(); sink2.position.set(-0.55, 0.92, -2.37); sink2.scale.setScalar(0.9); scene.add(sink2);
   // the mass of water that stayed behind when the glass tipped, and the droplets coming off it
-  const blob = waterLens(0.14); blob.scale.set(1.10, 0.86, 1.10); scene.add(blob);
+  const blob = waterLens(0.15); blob.scale.set(1.10, 0.86, 1.10); scene.add(blob);
   const drops = [[0.10, -0.09, 0.04, 0.019], [-0.11, -0.07, -0.03, 0.014], [0.05, 0.11, -0.05, 0.010]]
     .map(([dx, dy, dz, r]) => { const m = water(r); scene.add(m); return { m, dx, dy, dz, ph: Math.random() * 6 }; });
   // counter props so the room reads as a kitchen
@@ -288,7 +288,7 @@ function shE3({ makeStage }) {
   for (let i = 0; i < 4; i++) scene.add(W.ball(0.045, 0xc0392b, [-1.95 + (i - 1.5) * 0.06, 1.00, -2.36], { roughness: 0.5 }));
   const mug = W.cup(); mug.position.set(-2.55, 0.92, -2.30); scene.add(mug);
   // the table moved under the mass, so its near edge sits at the bottom of frame and not across it
-  const tbl = S.table(1.15, 0.80, 0.75, 0xa8764a); tbl.position.set(0.90, 0, -0.30); scene.add(tbl);
+  const tbl = S.table(1.15, 0.80, 0.75, 0x6b4a2e); tbl.position.set(0.90, 0, -0.30); scene.add(tbl);
   // he is stopped at the left third, turned toward the mass
   const man = person('hero'); man.root.position.set(-0.20, G.floor, -0.55); man.root.rotation.y = 1.15; scene.add(man.root);
   const c = cam(42);
@@ -314,7 +314,7 @@ function shE3({ makeStage }) {
     camPath(c, t, 8, [-0.95, 1.32, 1.78], [-0.88, 1.31, 1.70], [0.55, 1.15, -0.90], [0.58, 1.16, -0.88]);
     assertInFrame('E3', c, wp(man, 'head'));
     assertInFrame('E3', c, blob.position.clone());
-    return D(2.72, 0.0042, 0.011);
+    return D(2.80, 0.0060, 0.016);
   } };
 }
 

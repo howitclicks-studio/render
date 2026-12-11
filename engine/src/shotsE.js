@@ -135,11 +135,12 @@ void main(){
   col = mix(col, vec3(0.74, 0.84, 0.92), 0.12 * (1.0 - smoothstep(0.02, 0.30, dot(col, vec3(0.33)))));
   vec3 hA = normalize(vec3(sin(uTime * 0.70), 0.55, cos(uTime * 0.90)));
   vec3 hB = normalize(vec3(cos(uTime * 0.50 + 2.0), 0.42, sin(uTime * 0.60 + 1.0)));
-  float sA = pow(max(dot(n, hA), 0.0), 90.0);
-  float sB = pow(max(dot(n, hB), 0.0), 140.0);
-  col += vec3(1.0, 0.99, 0.96) * (sA * 1.7 + sB * 1.2);
+  float sA = pow(max(dot(n, hA), 0.0), 60.0);
+  float sB = pow(max(dot(n, hB), 0.0), 110.0);
+  float sheen = pow(max(dot(n, normalize(vec3(-0.4, 0.75, 0.55))), 0.0), 6.0);
+  col += vec3(1.0, 0.99, 0.96) * (sA * 2.2 + sB * 1.6) + vec3(0.55, 0.62, 0.70) * sheen * 0.35;
   float f = pow(1.0 - abs(dot(I, n)), 2.4);
-  col = mix(col, vec3(0.88, 0.95, 1.0), f * 0.28);
+  col = mix(col, vec3(0.88, 0.95, 1.0), f * 0.42);
   gl_FragColor = vec4(col, 1.0);
 }`;
 // a hanging ball of water that really refracts the room behind it
@@ -263,22 +264,22 @@ function shE2({ makeStage }) {
 function shE3({ makeStage }) {
   // one warm key through the window on the right wall, a cool rim from behind, and the ambient
   // pulled right down so the corners and undersides actually go dark
-  const scene = makeStage({ ...STG, shadowSize: 7, sunDir: [5.6, 4.4, 1.4], sun: 5.0,
+  const scene = makeStage({ ...STG, shadowSize: 7, sunDir: [5.6, 4.4, 1.4], sun: 6.2,
     keyColor: 0xffd7a4, shadowMap: 2048, shadowRadius: 2,
-    env: 0.34, hemiI: 0.20, hemiSky: 0xcfe0f2, hemiGround: 0x2c3138,
+    env: 0.26, hemiI: 0.16, hemiSky: 0xcfe0f2, hemiGround: 0x2c3138,
     rim: 2.3, rimColor: 0x9dc2ff, rimDir: [-4.5, 3.2, -4.5] });
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xe3d7c2 });
   // the window the key comes through, so the light has a source in frame
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.55), new THREE.MeshBasicMaterial({ color: 0xffe6bd }));
-  glow.rotation.y = -Math.PI / 2; glow.position.set(2.97, 1.70, -1.05); scene.add(glow);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.35), new THREE.MeshBasicMaterial({ color: 0xffd9a4 }));
+  glow.rotation.y = -Math.PI / 2; glow.position.set(2.97, 1.72, -1.05); scene.add(glow);
   scene.add(W.box(0.05, 1.62, 0.055, 0xf7f2e8, [2.95, 1.70, -1.05]));
   scene.add(W.box(0.05, 0.06, 1.42, 0xf7f2e8, [2.95, 1.70, -1.05]));
   scene.add(W.box(0.13, 0.07, 1.52, 0xf7f2e8, [2.93, 0.90, -1.05]));
-  const MX = 1.20, MY = 1.12, MZ = -0.85;
+  const MX = 0.95, MY = 1.15, MZ = -0.35;
   const glass = glassWithWater({ fill: 0.55 }); glass.position.set(MX, 0.78, MZ); scene.add(glass);
   const sink2 = S.sink(); sink2.position.set(-0.55, 0.92, -2.37); sink2.scale.setScalar(0.9); scene.add(sink2);
   // the mass of water that stayed behind when the glass tipped, and the droplets coming off it
-  const blob = waterLens(0.10); blob.scale.set(1.10, 0.86, 1.10); scene.add(blob);
+  const blob = waterLens(0.14); blob.scale.set(1.10, 0.86, 1.10); scene.add(blob);
   const drops = [[0.10, -0.09, 0.04, 0.019], [-0.11, -0.07, -0.03, 0.014], [0.05, 0.11, -0.05, 0.010]]
     .map(([dx, dy, dz, r]) => { const m = water(r); scene.add(m); return { m, dx, dy, dz, ph: Math.random() * 6 }; });
   // counter props so the room reads as a kitchen
@@ -287,9 +288,9 @@ function shE3({ makeStage }) {
   for (let i = 0; i < 4; i++) scene.add(W.ball(0.045, 0xc0392b, [-1.95 + (i - 1.5) * 0.06, 1.00, -2.36], { roughness: 0.5 }));
   const mug = W.cup(); mug.position.set(-2.55, 0.92, -2.30); scene.add(mug);
   // the table moved under the mass, so its near edge sits at the bottom of frame and not across it
-  const tbl = S.table(1.20, 0.85, 0.75, 0xa8764a); tbl.position.set(0.95, 0, -0.75); scene.add(tbl);
+  const tbl = S.table(1.15, 0.80, 0.75, 0xa8764a); tbl.position.set(0.90, 0, -0.30); scene.add(tbl);
   // he is stopped at the left third, turned toward the mass
-  const man = person('hero'); man.root.position.set(-0.05, G.floor, -0.45); man.root.rotation.y = 1.05; scene.add(man.root);
+  const man = person('hero'); man.root.position.set(-0.20, G.floor, -0.55); man.root.rotation.y = 1.15; scene.add(man.root);
   const c = cam(42);
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
@@ -310,10 +311,10 @@ function shE3({ makeStage }) {
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
-    camPath(c, t, 8, [-1.05, 1.72, 1.52], [-0.96, 1.70, 1.44], [0.72, 1.05, -1.24], [0.75, 1.06, -1.22]);
+    camPath(c, t, 8, [-0.95, 1.47, 1.78], [-0.88, 1.46, 1.70], [0.55, 1.10, -0.90], [0.58, 1.11, -0.88]);
     assertInFrame('E3', c, wp(man, 'head'));
     assertInFrame('E3', c, blob.position.clone());
-    return D(3.05, 0.0035, 0.008);
+    return D(2.72, 0.0042, 0.011);
   } };
 }
 

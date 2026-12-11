@@ -45,13 +45,13 @@ function assertGround(shot, list) {
 // a plain drinking glass: thin tapered wall, water two thirds full with a flat top face
 function glassWithWater({ rTop = 0.040, rBot = 0.033, h = 0.110, fill = 0.66 } = {}) {
   const g = new THREE.Group();
-  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xe6f2fa, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.0, side: THREE.DoubleSide, depthWrite: false });
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdceef8, transparent: true, opacity: 0.13, roughness: 0.03, metalness: 0.0, side: THREE.DoubleSide, depthWrite: false });
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 32, 1, true), glassMat);
   g.add(wall);
   const base = new THREE.Mesh(new THREE.CylinderGeometry(rBot, rBot, 0.006, 32), glassMat);
   base.position.y = -h / 2 + 0.003; g.add(base);
   const wh = h * fill, rw = rBot * 0.93;
-  const waterMat = new THREE.MeshStandardMaterial({ color: 0x9ecfe8, transparent: true, opacity: 0.60, roughness: 0.06, metalness: 0.0 });
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0x5aa8cf, transparent: true, opacity: 0.80, roughness: 0.05, metalness: 0.0 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(rw, rw * 0.97, wh, 28), waterMat);
   body.position.y = -h / 2 + wh / 2 + 0.005;
   g.add(body);
@@ -111,7 +111,7 @@ function shE1({ makeStage }) {
     w.body.position.set(0, -0.055 * Math.cos(0.52 * tip) + 0.032, 0);
     w.top.position.set(0.028 * Math.sin(0.52 * tip), -0.055 * Math.cos(0.52 * tip) + 0.032 + 0.040, 0);
     assertGround('E1', [[{ position: { y: gl.position.y - 0.055 } }, 0.78, 'glass base']]);
-    camPath(c, t, 6, [0.34, 0.90, -1.20], [0.27, 0.89, -1.27], [0.10, 0.82, -1.50], [0.10, 0.83, -1.50]);
+    camPath(c, t, 6, [0.32, 0.98, -1.16], [0.25, 0.96, -1.24], [0.10, 0.83, -1.50], [0.10, 0.84, -1.50]);
     return D(0.30, 0.0018, 0.008);
   } };
 }
@@ -154,7 +154,7 @@ function shE2({ makeStage }) {
 function shE3({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-3, 6, 5], sun: 2.2 });
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xdfe6ea });
-  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(0.30, 1.16, -1.30); scene.add(glass);
+  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(0.30, 1.14, -1.34); scene.add(glass);
   // one lens-shaped blob of water hanging in the air, and a thin stream of small droplets under it
   const blob = water(0.042); blob.scale.set(1.0, 0.52, 1.0); scene.add(blob);
   const stream = []; for (let i = 0; i < 9; i++) { const d = water(0.008 + (i % 3) * 0.003); scene.add(d); stream.push({ m: d, i }); }
@@ -163,7 +163,7 @@ function shE3({ makeStage }) {
   const bowl = W.cyl(0.13, 0.07, 0xe8e2d2, [-0.55, 0.92, -2.36], { r2: 0.16 }); scene.add(bowl);
   for (let i = 0; i < 4; i++) scene.add(W.ball(0.045, 0xc0392b, [-0.55 + (i - 1.5) * 0.06, 1.00, -2.36], { roughness: 0.5 }));
   const mug = W.cup(); mug.position.set(-2.05, 0.92, -2.30); scene.add(mug);
-  const man = person('hero'); man.root.position.set(1.15, G.floor, -1.55); man.root.rotation.y = -0.55; scene.add(man.root);
+  const man = person('hero'); man.root.position.set(1.30, G.floor, -1.30); man.root.rotation.y = -0.70; scene.add(man.root);
   const c = cam(46);
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
@@ -179,7 +179,7 @@ function shE3({ makeStage }) {
       m.position.set(0.30 - 0.10 * g + Math.sin(i * 1.7 + t * 0.4) * 0.035, 1.20 + 0.10 * g - i * 0.030 - k * 0.02, -1.24 + 0.10 * g + Math.cos(i * 2.1) * 0.030);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
-    camPath(c, t, 8, [0.72, 1.44, 0.30], [0.58, 1.40, 0.10], [0.26, 1.14, -1.30], [0.24, 1.16, -1.30]);
+    camPath(c, t, 8, [0.80, 1.40, 0.42], [0.68, 1.36, 0.22], [0.42, 1.12, -1.30], [0.40, 1.14, -1.30]);
     return D(0.90, 0.0016, 0.007);
   } };
 }
@@ -239,11 +239,11 @@ function shE5({ makeStage }) {
 function shE6({ makeStage }) {
   const scene = makeStage(STG); S.street(scene, { trees: false });
   const post = W.lampPost(4.4); post.position.set(0.35, G.pave, -4.70); scene.add(post);
-  const cr = car(0xd8d8d8); cr.position.set(2.55, G.road, -3.10); cr.rotation.set(0, PI / 2 + 0.10, 0); scene.add(cr);
+  const cr = car(0xd8d8d8); cr.position.set(2.75, G.road, -3.35); cr.rotation.set(0, 0.12, 0); scene.add(cr);
   W.bounceRig(scene, cr, { intensity: 2.6, distance: 6 });
   const hero = person('hero'); hero.root.position.set(0.35, 1.15, -4.38); hero.root.rotation.y = PI; scene.add(hero.root);
-  const man = person('seller'); man.root.position.set(2.55, 0.62, -4.20); man.root.rotation.y = 0.0; scene.add(man.root);
-  const kid = person('kid1'); kid.root.position.set(2.02, G.pave, -4.98); kid.root.rotation.y = 0.30; scene.add(kid.root);
+  const man = person('seller'); man.root.position.set(2.75, 0.58, -2.20); man.root.rotation.y = PI; scene.add(man.root);
+  const kid = person('kid1'); kid.root.position.set(2.30, G.road, -1.42); kid.root.rotation.y = 0.15; scene.add(kid.root);
   const c = cam(26);
   return { scene, camera: c, update(t) {
     // 1. the hero hangs on the post, feet off the ground
@@ -253,16 +253,16 @@ function shE6({ makeStage }) {
       lHip: [0.25, 0, 0.16], rHip: [0.15, 0, -0.16], lKn: [0.55, 0, 0], rKn: [0.75, 0, 0] });
     hero.setFace(1, 0.9, 1);
     // 2. the man hangs off the far door of the car, one hand on it, the other stretched down to the boy
-    man.root.position.set(2.55, 0.62 + Math.sin(t * 0.6) * 0.03, -4.20 + Math.sin(t * 0.8) * 0.02);
-    man.root.rotation.set(0.06, 0.0, 0.10 * Math.sin(t * 0.7));
+    man.root.position.set(2.75, 0.58 + Math.sin(t * 0.6) * 0.03, -2.20 + Math.sin(t * 0.8) * 0.02);
+    man.root.rotation.set(0.06, PI, 0.10 * Math.sin(t * 0.7));
     man.setPose({ chest: [0.06, -0.10, 0], neck: [-0.22, -0.10, 0], head: [-0.18, -0.06, 0],
       lSh: [2.35, 0, 0.30], rSh: [0.55, 0, -0.35], lEl: [-0.30, 0, 0], rEl: [-0.55, 0, 0],
       lHip: [0.30, 0, 0.12], rHip: [0.10, 0, -0.12], lKn: [0.95, 0, 0], rKn: [0.60, 0, 0] });
     man.setFace(1, 0.85, 1);
     // 3. the boy is planted on the pavement and reaching up; the gap never closes
     const reach = smooth(range(t, 0.5, 2.6));
-    kid.root.position.set(2.02, G.pave, -4.98);
-    kid.root.rotation.set(-0.10, 0.30, 0.04);
+    kid.root.position.set(2.30, G.road, -1.42);
+    kid.root.rotation.set(-0.10, 0.15, 0.04);
     kid.setPose({ chest: [-0.08, 0.06, 0], neck: [-0.26, 0, 0], head: [-0.22, 0, 0],
       lSh: [2.15 * reach, 0, 0.26], rSh: [2.15 * reach, 0, -0.26], lEl: [-0.25, 0, 0], rEl: [-0.25, 0, 0],
       lHip: [0.08, 0, 0.10], rHip: [0.05, 0, -0.10], lKn: [0.10, 0, 0], rKn: [0.14, 0, 0] });
@@ -271,11 +271,11 @@ function shE6({ makeStage }) {
     // 4. hands where they belong
     ikArm(hero, 'l', V(0.27, 1.22, -4.66), V(0.80, 1.00, -4.20), V(0, 0, 1));
     ikArm(hero, 'r', V(0.43, 1.02, -4.66), V(0.90, 0.85, -4.30), V(0, 0, 1));
-    ikArm(man, 'l', V(2.55, 1.42, -4.05), V(2.10, 1.20, -3.90), V(0, 0, 1));
-    ikArm(man, 'r', V(2.30, 0.86, -4.36), V(2.00, 0.70, -4.20), V(0, 0, 1));
+    ikArm(man, 'l', V(2.95, 1.38, -2.42), V(3.30, 1.10, -2.10), V(0, 0, 1));
+    ikArm(man, 'r', V(2.58, 0.84, -1.98), V(2.20, 0.66, -1.80), V(0, 0, 1));
     // 5. the ground contract, so a floating foot fails the run instead of shipping
-    assertGround('E6', [[kid.root, G.pave, 'boy feet'], [cr, G.road, 'car wheels'], [post, G.pave, 'lamp post base']]);
-    camPath(c, t, 10, [1.95, 1.58, 1.30], [1.72, 1.50, 1.00], [1.75, 1.12, -4.10], [1.72, 1.06, -4.20]);
+    assertGround('E6', [[kid.root, G.road, 'boy feet'], [cr, G.road, 'car wheels'], [post, G.pave, 'lamp post base']]);
+    camPath(c, t, 10, [1.30, 1.52, 1.55], [1.10, 1.44, 1.25], [1.55, 1.18, -2.60], [1.52, 1.12, -2.70]);
     return D(3.0, 0.0012, 0.006);
   } };
 }

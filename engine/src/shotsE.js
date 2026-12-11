@@ -301,8 +301,8 @@ function shE3({ makeStage }) {
   // he holds the glass upside down and stares at it: the water stays in
   const man = person('hero'); man.root.position.set(-0.62, G.floor, -1.30); man.root.rotation.y = 0.30; scene.add(man.root);
   const glass = glassWithWater({ fill: 0.62 });
-  glass.userData.water.body.material.opacity = 0.58;
-  glass.userData.water.body.material.transmission = 0.94;
+  glass.userData.water.body.material.opacity = 0.80;
+  glass.userData.water.body.material.transmission = 0.85;
   scene.add(glass);
   // two or three small irregular droplets hanging close to the lens, in front of his face
   const drops = [[-0.028, 0.020, 0.000, 0.0125], [0.030, -0.010, -0.020, 0.0090], [0.004, 0.048, 0.015, 0.0070]]

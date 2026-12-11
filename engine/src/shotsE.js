@@ -270,11 +270,11 @@ function shE3({ makeStage }) {
     rim: 2.3, rimColor: 0x9dc2ff, rimDir: [-4.5, 3.2, -4.5] });
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xe3d7c2 });
   // the window the key comes through, so the light has a source in frame
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.35), new THREE.MeshBasicMaterial({ color: 0xffd9a4 }));
-  glow.rotation.y = -Math.PI / 2; glow.position.set(2.97, 1.72, -1.05); scene.add(glow);
-  scene.add(W.box(0.05, 1.62, 0.055, 0xf7f2e8, [2.95, 1.70, -1.05]));
-  scene.add(W.box(0.05, 0.06, 1.42, 0xf7f2e8, [2.95, 1.70, -1.05]));
-  scene.add(W.box(0.13, 0.07, 1.52, 0xf7f2e8, [2.93, 0.90, -1.05]));
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.38), new THREE.MeshBasicMaterial({ color: 0xffe3b8 }));
+  glow.position.set(1.55, 1.65, -2.685); scene.add(glow);
+  scene.add(W.box(0.055, 1.46, 0.05, 0xf7f2e8, [1.55, 1.65, -2.66]));
+  scene.add(W.box(1.14, 0.055, 0.05, 0xf7f2e8, [1.55, 1.65, -2.66]));
+  scene.add(W.box(1.22, 0.06, 0.12, 0xf7f2e8, [1.55, 0.95, -2.64]));
   const MX = 0.95, MY = 1.15, MZ = -0.35;
   const glass = glassWithWater({ fill: 0.55 }); glass.position.set(MX, 0.78, MZ); scene.add(glass);
   const sink2 = S.sink(); sink2.position.set(-0.55, 0.92, -2.37); sink2.scale.setScalar(0.9); scene.add(sink2);
@@ -311,7 +311,7 @@ function shE3({ makeStage }) {
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
-    camPath(c, t, 8, [-0.95, 1.47, 1.78], [-0.88, 1.46, 1.70], [0.55, 1.10, -0.90], [0.58, 1.11, -0.88]);
+    camPath(c, t, 8, [-0.95, 1.32, 1.78], [-0.88, 1.31, 1.70], [0.55, 1.15, -0.90], [0.58, 1.16, -0.88]);
     assertInFrame('E3', c, wp(man, 'head'));
     assertInFrame('E3', c, blob.position.clone());
     return D(2.72, 0.0042, 0.011);

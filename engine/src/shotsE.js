@@ -191,15 +191,15 @@ function shE5({ makeStage }) {
 function shE6({ makeStage }) {
   const scene = makeStage(STG); S.street(scene, { trees: false });
   const post = W.lampPost(4.4); post.position.set(0.55, 0.075, -4.70); scene.add(post);
-  const hero = person('hero'); hero.root.position.set(0.55, 1.45, -4.32); hero.root.rotation.y = PI; scene.add(hero.root);
+  const hero = person('hero'); hero.root.position.set(0.55, 1.22, -4.32); hero.root.rotation.y = PI; scene.add(hero.root);
   const cr = car(0xd8d8d8); cr.position.set(3.15, 1.05, -3.65); cr.rotation.set(0.05, PI / 2 + 0.15, 0.10); scene.add(cr);
   W.bounceRig(scene, cr, { intensity: 3.4, distance: 6 });
   const man = person('seller'); man.root.position.set(3.15, 0.70, -2.32); man.root.rotation.y = PI * 0.5; scene.add(man.root);
   const kid = person('kid1'); kid.root.position.set(2.95, 0.35, -1.50); kid.root.rotation.y = -0.15; scene.add(kid.root);
-  const c = cam(27);
+  const c = cam(24);
   return { scene, camera: c, update(t) {
     // the hero has both arms round the pole and his feet off the ground
-    hero.root.position.set(0.55 + Math.sin(t * 0.9) * 0.02, 1.45 + Math.sin(t * 0.7) * 0.03, -4.32);
+    hero.root.position.set(0.55 + Math.sin(t * 0.9) * 0.02, 1.22 + Math.sin(t * 0.7) * 0.03, -4.32);
     hero.root.rotation.set(0.10, PI, Math.sin(t * 0.6) * 0.05);
     hero.setPose({ chest: [0.12, 0, 0], neck: [-0.15, 0.1, 0], head: [-0.1, 0.1, 0], lSh: [1.25, 0, 0.42], rSh: [1.25, 0, -0.42], lEl: [-1.5, 0, 0], rEl: [-1.5, 0, 0],
       lHip: [0.25, 0, 0.16], rHip: [0.15, 0, -0.16], lKn: [0.55, 0, 0], rKn: [0.75, 0, 0] });
@@ -218,9 +218,9 @@ function shE6({ makeStage }) {
     kid.setFace(1, 1, 1);
     scene.updateMatrixWorld(true);
     const S0 = wp(hero, 'lSh');
-    ikArm(hero, 'l', V(0.47, 1.52, -4.66), V(0.95, 1.25, -4.15), V(0, 0, 1));
-    ikArm(hero, 'r', V(0.63, 1.30, -4.66), V(1.05, 1.05, -4.25), V(0, 0, 1));
-    camPath(c, t, 10, [1.95, 1.55, 1.15], [1.72, 1.46, 0.85], [1.85, 1.30, -3.20], [1.80, 1.24, -3.35]);
+    ikArm(hero, 'l', V(0.47, 1.30, -4.66), V(0.95, 1.05, -4.15), V(0, 0, 1));
+    ikArm(hero, 'r', V(0.63, 1.08, -4.66), V(1.05, 0.85, -4.25), V(0, 0, 1));
+    camPath(c, t, 10, [1.78, 1.52, 1.70], [1.56, 1.46, 1.40], [1.30, 1.55, -3.60], [1.26, 1.46, -3.70]);
     return D(3.0, 0.0012, 0.006);
   } };
 }

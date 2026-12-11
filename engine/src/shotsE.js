@@ -221,9 +221,9 @@ function shE1({ makeStage }) {
   w.top.material.clippingPlanes = [clip];
   w.top.visible = true;
   // the pen lies flat on the table beside the glass, in contact, with its own contact shadow
-  const pen = W.box(0.014, 0.014, 0.26, 0x22262c, [0.26, 0.787, -1.18]); pen.rotation.y = 0.70; scene.add(pen);
+  const pen = W.box(0.014, 0.014, 0.26, 0x22262c, [0.31, 0.787, -1.36]); pen.rotation.y = 0.55; scene.add(pen);
   const psh = new THREE.Mesh(new THREE.CircleGeometry(0.070, 40), new THREE.MeshBasicMaterial({ color: 0x2a2118, transparent: true, opacity: 0.30, depthWrite: false }));
-  psh.rotation.x = -Math.PI / 2; psh.scale.set(0.24, 1.7, 1); psh.rotation.z = 0.70; psh.position.set(0.26, 0.7805, -1.18); scene.add(psh);
+  psh.rotation.x = -Math.PI / 2; psh.scale.set(0.24, 1.7, 1); psh.rotation.z = 0.55; psh.position.set(0.31, 0.7805, -1.36); scene.add(psh);
   scene.add(W.box(6.0, 0.11, 0.03, 0xf2ece0, [0, 0.055, -1.665]));
   const c = cam(44);
   const LVL = new THREE.Vector3(0, 0.0392, 0);
@@ -308,13 +308,12 @@ function shE3({ makeStage }) {
   const CAM = [-0.30, 1.44, 0.06];
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
-    standP(man, t, { rSh: [1.58, 0, -0.22], rEl: [-1.50, 0, 0], lSh: [0.10, 0, 0.16], lEl: [-0.22, 0, 0],
+    standP(man, t, { rSh: [0.10, 0, -0.16], rEl: [-0.24, 0, 0], lSh: [0.10, 0, 0.16], lEl: [-0.22, 0, 0],
       neck: [0.10 * g, 0.06 * g, 0], head: [0.10 * g, 0.04 * g, 0], chest: [0.02 * g, 0.03 * g, 0] });
     man.setFace(g * 0.85, 0.55 * g, g);
     scene.updateMatrixWorld(true);
-    const hp = man.bones['RightHand'].getWorldPosition(new THREE.Vector3());
-    glass.position.copy(hp).add(new THREE.Vector3(0.015, 0.058, 0.020));
-    glass.rotation.set(0.10, 0.42, Math.PI + 0.10 + 0.02 * Math.sin(t * 0.7));
+    glass.position.set(-0.26, 1.26 + 0.006 * Math.sin(t * 0.9), -1.06);
+    glass.rotation.set(0.10, 0.42, Math.PI + 0.12 + 0.03 * Math.sin(t * 0.7));
     glass.updateMatrixWorld(true);
     // the water rides with the glass and keeps its flat surface at the open mouth, which is now below
     const w = glass.userData.water; w.top.visible = true;

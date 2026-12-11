@@ -93,6 +93,17 @@ export function melon(r = 0.16) {
   const m = sh(new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), new THREE.MeshStandardMaterial({ map: tex().melon, roughness: 0.55 })));
   m.scale.set(1.12, 0.95, 1); g.add(m); return g;
 }
+// bounce rig for anything that leaves the ground: a light under the object plus a ground-coloured
+// hemisphere so the underside of a lifted car or a lifted person is never pure black.
+export function bounceRig(scene, obj, { intensity = 3.0, distance = 6, color = 0xffe6c8, ground = 0.75 } = {}) {
+  const key = new THREE.PointLight(color, intensity, distance, 2);
+  key.position.set(0, -0.42, 0.10); obj.add(key);
+  const fill = new THREE.PointLight(0xbcd4ff, intensity * 0.40, distance * 1.6, 2);
+  fill.position.set(0, 0.50, 1.00); obj.add(fill);
+  let hemi = scene.userData.bounceHemi;
+  if (!hemi) { hemi = new THREE.HemisphereLight(0x93b4d6, color, ground); scene.add(hemi); scene.userData.bounceHemi = hemi; }
+  return { key, fill, hemi };
+}
 export function phone() {
   const g = new THREE.Group();
   const b = sh(new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.156, 0.0086), std(0x1a1c21, { roughness: 0.32, metalness: 0.55 }))); g.add(b);

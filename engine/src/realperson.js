@@ -92,6 +92,22 @@ export function realPerson(glbName, opts = {}) {
       P.setXYZ(i, x * f * (1 - 0.20 * k), y + 0.022 * hs * k - drop, z * f * (1 - 0.20 * k)); } lg.computeVertexNormals(); }
     const m = new THREE.Mesh(lg, sm); m.position.set(cx, cy, cz); m.castShadow = true; w.add(m);
   }
+  // child proportions: a scaled adult is still an adult, so the head goes up and the limbs come down
+  if (opts.child) {
+    const k = opts.child === true ? {} : opts.child;
+    const headG = k.head ?? 1.34, legK = k.legs ?? 0.78, armK = k.arms ?? 0.86, torsoK = k.torso ?? 0.95;
+    const bs = bones;
+    if (bs.Head) bs.Head.scale.setScalar(headG);
+    if (bs.Spine02) bs.Spine02.scale.set(1, torsoK, 1);
+    for (const n of ['LeftUpLeg', 'RightUpLeg']) if (bs[n]) bs[n].scale.set(1, legK, 1);
+    for (const n of ['LeftArm', 'RightArm']) if (bs[n]) bs[n].scale.set(1, armK, 1);
+    // normalise the finished child to a real height, so proportions and size are set in one place
+    model.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(model);
+    const cur = bb.max.y - bb.min.y, want = k.height ?? 1.15;
+    if (cur > 0.05 && want > 0) model.scale.multiplyScalar(want / cur);
+    h.height = want;
+  }
   h.root.updateMatrixWorld = function (f) { baseUp(f); retarget(); model.updateMatrixWorld(true); };
   h.model = model; h.bones = bones; h.face = model.userData.face; h.setFace = (b = 0, m = 0, e = 0) => h.face.uF.value.set(b, m, e, 0);
   return h;
@@ -101,12 +117,12 @@ export const CAST2 = {
   hero: ['hero', { hue: { from: [0.17, 0.5], to: 0.0, s: 0.85, v: 1.5 }, skin: [0.88, 0.70, 0.55] }, 1.03],
   mom: ['woman', { scarf: 0x8a5aa8, skin: [0.90, 0.74, 0.60] }, 0.96],
   momHome: ['woman', { skin: [0.90, 0.74, 0.60] }, 0.96],
-  bro: ['girl', { skin: [0.88, 0.70, 0.55] }, 0.72],
+  bro: ['girl', { skin: [0.88, 0.70, 0.55], child: { height: 1.26 } }, 1],
   seller: ['man', { skin: [0.90, 0.74, 0.60] }, 1.02],
-  kid1: ['hero', { hue: { from: [0.17, 0.5], to: 0.12, s: 0.85, v: 1.8 }, skin: [0.86, 0.66, 0.50] }, 0.62],
-  kid2: ['girl', { hue: { from: [0.17, 0.5], to: 0.55, s: 0.7, v: 1.5 }, skin: [0.86, 0.66, 0.50] }, 0.6],
+  kid1: ['hero', { hue: { from: [0.17, 0.5], to: 0.12, s: 0.85, v: 1.8 }, skin: [0.86, 0.66, 0.50], child: { height: 1.12 } }, 1],
+  kid2: ['girl', { hue: { from: [0.17, 0.5], to: 0.55, s: 0.7, v: 1.5 }, skin: [0.86, 0.66, 0.50], child: { height: 1.05 } }, 1],
   woman1: ['woman', { scarf: 0xb0a086, skin: [0.96, 0.86, 0.76] }, 0.97],
-  boy: ['hero', { hue: { from: [0.17, 0.5], to: 0.07, s: 0.85, v: 1.6 }, skin: [0.90, 0.72, 0.56] }, 0.68],
+  boy: ['hero', { hue: { from: [0.17, 0.5], to: 0.07, s: 0.85, v: 1.6 }, skin: [0.90, 0.72, 0.56], child: { height: 1.20 } }, 1],
   friend: ['hiker', { hue: { from: [0.95, 1.01], to: 0.6 }, skin: [0.78, 0.66, 0.56] }, 1.0],
 };
 export function person2(name) { const [g, o, sc] = CAST2[name]; const h = realPerson(g, o); h.root.scale.setScalar(sc); h.root.userData.name = name; return h; }

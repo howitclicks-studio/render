@@ -1,0 +1,345 @@
+// shotsE.js — scenes 2..10 of the episode (the hook, scenes 0..1, lives in shotsS/shots4).
+// Look reference: the v14 sample (street set with stucco facades, paving, realPerson cast, weightlessPanic).
+// Every shot here is code only, no renders have been made from this module yet.
+import * as THREE from 'three';
+import { lerp, smooth, easeOut, easeIn, easeInOut, range, clamp, V, cam, place, ikArm, shake } from './anim.js';
+import * as W from './world.js';
+import * as S from './sets.js';
+import { inst } from './propglb.js';
+import { person, standP, floatP, rnd, camPath } from './scenes.js';
+import { weightlessPanic } from './fable/weightlessPanic.js';
+
+export const DURATION = 99;
+export let CAPTIONS = [];
+export const FADES = [];
+const STG = { shadowSize: 14, sunDir: [-6, 9, 6], sun: 2.6 };
+const D = (focus, ap = 0.0010, mb = 0.005) => ({ dof: { focus, aperture: ap, maxblur: mb }, bloom: 0.22 });
+const PI = Math.PI;
+const wp = (h, n) => h.j[n].getWorldPosition(new THREE.Vector3());
+
+function smoothPose(fn, t, w = 0.05) { const acc = {}; const N = 5; for (let i = 0; i < N; i++) { const p = fn(t + (i / (N - 1) - 0.5) * 2 * w); for (const k in p) { if (!acc[k]) acc[k] = p[k].map(() => 0); p[k].forEach((v, j) => acc[k][j] += v / N); } } return acc; }
+function panic(h, t, seed, k = 1) { const p = smoothPose(tt => weightlessPanic(tt, seed), t); const o = {}; for (const key in p) o[key] = p[key].map(v => v * k); h.setPose(o); }
+function car(tint = 0xffffff) { const c = inst('car_beige-sedan-car', { w: 1.9 }); c.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.setHex(tint); } }); return c; }
+function water(r = 0.055) { return new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), new THREE.MeshStandardMaterial({ color: 0xcfe8f6, transparent: true, opacity: 0.42, roughness: 0.05, metalness: 0.0 })); }
+function dust(n = 14, color = 0xd8d2c4) { const g = new THREE.Group(); const parts = []; for (let i = 0; i < n; i++) { const m = W.ball(0.05 + (i % 3) * 0.02, color, [0, 0, 0], { roughness: 1, transparent: true, opacity: 0.5 }); g.add(m); parts.push(m); } g.userData.parts = parts; return g; }
+
+// ---------------------------------------------------------------- scene 2: second zero, indoors
+// the weight goes first: he is standing at his desk, the pen and the glass stay exactly where they are
+function shE0({ makeStage }) {
+  const scene = makeStage({ ...STG, sunDir: [-3, 7, 5], sun: 2.2 });
+  S.room(scene, { w: 7, d: 6, h: 3.2, wall: 0xe8ddc8, floorKey: 'wood' });
+  const desk = S.table(1.7, 0.8, 0.78, 0xa8764a); desk.position.set(-0.4, 0, -1.5); scene.add(desk);
+  const ch = S.chair(0x8a5a36); ch.position.set(-0.4, 0, -0.6); ch.rotation.y = PI; scene.add(ch);
+  const gl = W.glass(); gl.position.set(0.05, 0.78, -1.35); scene.add(gl);
+  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.42, 0.79, -1.5]); pen.rotation.y = 0.4; scene.add(pen);
+  const paper = W.box(0.3, 0.004, 0.22, 0xf3efe2, [0.34, 0.782, -1.6]); paper.rotation.y = 0.2; scene.add(paper);
+  const man = person('seller'); man.root.position.set(0.35, 0.15, -1.2); man.root.rotation.y = -0.5; scene.add(man.root);
+  const c = cam(40);
+  return { scene, camera: c, update(t) {
+    const gone = smooth(range(t, 1.4, 2.6));
+    // he is lifted off his heels a couple of centimetres and starts to rotate free of the floor
+    man.root.position.set(0.35 + 0.05 * gone, 0.15 + 0.10 * gone + Math.sin(t * 1.3) * 0.012 * gone, -1.2 + 0.10 * gone);
+    man.root.rotation.set(-0.06 * gone, -0.5 + 0.10 * gone, 0.05 * gone);
+    standP(man, t, { lSh: [0.10 + 0.25 * gone, 0, 0.16 + 0.3 * gone], rSh: [0.10 + 0.25 * gone, 0, -0.16 - 0.3 * gone], lEl: [-0.3 - 0.5 * gone, 0, 0], rEl: [-0.3 - 0.5 * gone, 0, 0], head: [-0.10 * gone, 0.06 * gone, 0] });
+    const r = smooth(range(t, 1.7, 2.5)); man.setFace(r * 0.7, 0.5 * r, r * 0.8);
+    // the pen and the glass do not move at all — that is the point of the shot
+    gl.position.y = 0.78 + Math.sin(t * 0.7) * 0.0008;
+    camPath(c, t, 9, [2.55, 1.52, 3.05], [2.15, 1.44, 2.45], [-0.05, 1.15, -1.25], [-0.02, 1.18, -1.25]);
+    return D(2.4);
+  } };
+}
+
+// ---------------------------------------------------------------- scene 2b: insert, the glass that does not pour
+function shE1({ makeStage }) {
+  const scene = makeStage({ ...STG, sunDir: [-2, 6, 6], sun: 2.4 });
+  S.room(scene, { w: 5, d: 5, h: 3.0, wall: 0xe8ddc8, floorKey: 'wood', window: false });
+  const desk = S.table(1.6, 0.8, 0.78, 0xa8764a); desk.position.set(0, 0, -0.9); scene.add(desk);
+  const gl = W.glass(); gl.position.set(0, 0.78, -0.9); scene.add(gl);
+  const drop = water(0.035); scene.add(drop);
+  const drop2 = water(0.028); scene.add(drop2);
+  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.34, 0.79, -0.95]); pen.rotation.y = 0.5; scene.add(pen);
+  const c = cam(58);
+  return { scene, camera: c, update(t) {
+    // the glass is tipped over and the water simply stays where it was, then a bead drifts out
+    const tip = smooth(range(t, 0.6, 2.6));
+    gl.rotation.z = -1.15 * tip;
+    const lift = smooth(range(t, 2.4, 5.2));
+    drop.position.set(0.02 - 0.05 * lift, 0.80 + 0.06 * lift, -0.9 + 0.10 * lift);
+    drop.scale.setScalar(1 + 0.15 * Math.sin(t * 2.1));
+    drop2.position.set(-0.05 - 0.02 * lift, 0.83 + 0.02 * lift, -0.9 + 0.16 * lift);
+    camPath(c, t, 6, [0.62, 1.02, 0.22], [0.44, 0.98, 0.02], [0.0, 0.82, -0.9], [0.0, 0.86, -0.9]);
+    return D(0.75, 0.0016, 0.007);
+  } };
+}
+
+// ---------------------------------------------------------------- scene 3: the pole you cannot hold
+function shE2({ makeStage }) {
+  const scene = makeStage(STG); S.street(scene);
+  const post = W.lampPost(4.4); post.position.set(1.1, 0.075, -4.55); scene.add(post);
+  const hero = person('hero'); hero.root.position.set(1.15, 0.15, -4.15); hero.root.rotation.y = PI; scene.add(hero.root);
+  const man = person('seller'); man.root.position.set(3.6, 0.15, -5.2); man.root.rotation.y = -0.7; scene.add(man.root);
+  const cr = car(0x7aa6e8); cr.position.set(-2.2, 0, -2.4); cr.rotation.y = PI / 2; scene.add(cr);
+  const c = cam(34);
+  return { scene, camera: c, update(t) {
+    const g = smooth(range(t, 1.2, 3.4));
+    // he reaches back for the pole, and the harder he tries the further he drifts away from it
+    hero.root.position.set(1.15 + 0.30 * g, 0.15 + 0.55 * g + Math.sin(t * 1.1) * 0.02 * g, -4.15 + 1.35 * g);
+    hero.root.rotation.set(-0.18 * g, PI + 0.22 * g, 0.10 * g * Math.sin(t * 0.9));
+    standP(hero, t, { chest: [-0.10 * g, 0, 0], neck: [-0.12 * g, 0, 0], head: [-0.15 * g, 0.1 * g, 0],
+      lSh: [0.2, 0, 0.16], rSh: [0.2, 0, -0.16], lEl: [-0.35, 0, 0], rEl: [-0.35, 0, 0] });
+    hero.setFace(g * 0.85, 0.7 * g, g);
+    scene.updateMatrixWorld(true);
+    // right hand on the pole until it slips, then both hands grab at nothing
+    const grip = 1 - smooth(range(t, 2.2, 3.2));
+    const hand = V(1.10 + 0.02 * Math.sin(t * 0.8), 1.55 + 0.10 * g, -4.45 + 0.05 * g);
+    const air = V(1.35 + 0.30 * g, 1.55 + 0.55 * g, -3.6 + 1.2 * g);
+    ikArm(hero, 'r', hand.clone().lerp(air, 1 - grip), V(1.9, 1.2, -3.6), V(0, 0, 1));
+    ikArm(hero, 'l', V(1.55 + 0.28 * g, 1.35 + 0.5 * g, -3.9 + 1.1 * g), V(2.1, 1.1, -3.4), V(0, 0, 1));
+    if (g > 0.05) panic(man, t, 3.3, smooth(g * 1.4)); else standP(man, t);
+    man.root.position.set(3.6, 0.15 + 0.35 * g, -5.2 + 0.3 * g);
+    man.setFace(g, 0.8 * g, g);
+    // the car keeps its motion, it does not fly
+    cr.position.x = -2.2 + t * 0.85;
+    camPath(c, t, 10, [3.05, 1.62, 1.95], [2.35, 2.05, 0.85], [1.15, 1.55, -4.4], [1.35, 1.95, -4.6]);
+    return D(3.2);
+  } };
+}
+
+// ---------------------------------------------------------------- scene 3b: the water that will not pour
+function shE3({ makeStage }) {
+  const scene = makeStage({ ...STG, sunDir: [-3, 6, 5], sun: 2.2 });
+  S.room(scene, { w: 5.4, d: 5, h: 3.0, wall: 0xdfe6ea, floorKey: 'tiles', window: false });
+  const cn = S.counter(3.0); cn.position.set(0, 0, -1.4); scene.add(cn);
+  const glass = W.glass(); glass.position.set(0, 0.95, -1.25); scene.add(glass);
+  const drops = []; for (let i = 0; i < 9; i++) { const d = water(0.030 + (i % 3) * 0.010); scene.add(d); drops.push({ m: d, ph: i * 0.7, sp: 0.35 + (i % 4) * 0.12 }); }
+  const man = person('hero'); man.root.position.set(0.9, 0.15, -0.2); man.root.rotation.y = 2.4; scene.add(man.root);
+  const c = cam(62);
+  return { scene, camera: c, update(t) {
+    const g = smooth(range(t, 0.8, 2.4));
+    standP(man, t, { neck: [-0.18 * g, -0.25 * g, 0], head: [-0.12 * g, -0.2 * g, 0], chest: [0.05 * g, -0.1 * g, 0] });
+    man.setFace(g * 0.9, 0.6 * g, g);
+    glass.rotation.z = 1.35 * g; glass.rotation.x = 0.25 * g;
+    glass.position.y = 0.95 + 0.10 * g;
+    drops.forEach(({ m, ph, sp }) => {
+      const k = smooth(range(t, 1.6 + ph * 0.10, 3.6 + ph * 0.10));
+      m.position.set(Math.sin(t * sp + ph) * 0.13, 1.00 + 0.05 * g + k * 0.30 + Math.sin(t * 0.9 + ph) * 0.03, -1.22 + Math.cos(t * sp * 0.8 + ph) * 0.13 + 0.10 * g);
+      m.scale.setScalar(0.7 + 0.5 * k);
+    });
+    camPath(c, t, 8, [1.35, 1.28, 0.42], [1.05, 1.22, 0.18], [-0.05, 1.05, -1.05], [-0.02, 1.12, -1.05]);
+    return D(0.95, 0.0016, 0.007);
+  } };
+}
+
+// ---------------------------------------------------------------- scene 4: the ocean planet and its air
+function shE4({ makeStage }) {
+  const scene = makeStage({ shadowSize: 6, sunDir: [6, 3, 5], sun: 3.4 });
+  scene.background = new THREE.Color(0x03060f); if (scene.userData.sky) scene.userData.sky.visible = false;
+  scene.add(W.stars(2200, 70, 11));
+  const e = W.earth(1.35); scene.add(e);
+  // the air: a thin shell that only reads at the limb
+  const air = new THREE.Mesh(new THREE.SphereGeometry(1.35 * 1.045, 96, 64), new THREE.MeshBasicMaterial({ color: 0x6fb6ff, transparent: true, opacity: 0.16, side: THREE.BackSide, depthWrite: false }));
+  scene.add(air);
+  const air2 = new THREE.Mesh(new THREE.SphereGeometry(1.35 * 1.10, 96, 64), new THREE.MeshBasicMaterial({ color: 0x2f7fd0, transparent: true, opacity: 0.07, side: THREE.BackSide, depthWrite: false }));
+  scene.add(air2);
+  const sun = new THREE.DirectionalLight(0xfff0dc, 3.0); sun.position.set(5, 2.2, 3.4); scene.add(sun);
+  const c = cam(38);
+  return { scene, camera: c, update(t) {
+    e.userData.body.rotation.y = 0.12 + t * 0.035;
+    e.userData.cloud.rotation.y = 0.12 + t * 0.048;
+    air.rotation.y = e.userData.body.rotation.y;
+    camPath(c, t, 9, [0.35, 0.55, 4.15], [-0.55, 0.30, 3.85], [0, 0, 0], [0, 0.02, 0]);
+    return D(3.9, 0.0006, 0.004);
+  } };
+}
+
+// ---------------------------------------------------------------- scene 5: the ground is moving under you
+function shE5({ makeStage }) {
+  const scene = makeStage({ shadowSize: 6, sunDir: [5, 3, 5], sun: 3.0 });
+  scene.background = new THREE.Color(0x04060e); if (scene.userData.sky) scene.userData.sky.visible = false;
+  scene.add(W.stars(1600, 70, 7));
+  const e = W.earth(1.25); scene.add(e);
+  const sun = new THREE.DirectionalLight(0xfff0dc, 2.8); sun.position.set(4.5, 2.0, 3.6); scene.add(sun);
+  // a pin on the surface where he stands, and the arc the surface carries it along
+  const pin = new THREE.Group();
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.028, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffd166 })); pin.add(dot);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.10, 10), new THREE.MeshBasicMaterial({ color: 0xffd166 })); stem.position.y = 0.05; pin.add(stem);
+  pin.position.set(0.62, 0.90, 0.60); scene.add(pin);
+  const arc = new THREE.Mesh(new THREE.TorusGeometry(1.30, 0.008, 8, 90, 0.55), new THREE.MeshBasicMaterial({ color: 0x7fd4ff, transparent: true, opacity: 0.85 }));
+  arc.rotation.set(PI / 2, 0, 0.35); scene.add(arc);
+  const trail = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.003, 6, 90, 1.5), new THREE.MeshBasicMaterial({ color: 0x7fd4ff, transparent: true, opacity: 0.28 }));
+  trail.rotation.set(PI / 2, 0, -0.9); scene.add(trail);
+  const c = cam(36);
+  return { scene, camera: c, update(t) {
+    e.userData.body.rotation.y = 0.4 + t * 0.10;
+    e.userData.cloud.rotation.y = 0.4 + t * 0.13;
+    arc.rotation.z = 0.35 + t * 0.10;
+    trail.rotation.z = -0.9 + t * 0.10;
+    pin.rotation.y = -t * 0.10;
+    const k = smooth(range(t, 1.0, 8.0));
+    camPath(c, t, 10, [-2.6, 1.35, 2.9], [-1.9, 1.15, 3.35], [0, 0.15, 0], [0, 0.10, 0]);
+    return D(3.4, 0.0008, 0.005);
+  } };
+}
+
+// ---------------------------------------------------------------- scene 6: the last seconds, holding on
+function shE6({ makeStage }) {
+  const scene = makeStage(STG); S.street(scene, { trees: false });
+  const post = W.lampPost(4.4); post.position.set(0.5, 0.075, -4.9); scene.add(post);
+  const hero = person('hero'); hero.root.position.set(0.5, 1.55, -4.55); hero.root.rotation.y = PI; scene.add(hero.root);
+  const cr = car(0xd8d8d8); cr.position.set(3.4, 1.15, -3.9); cr.rotation.set(0.05, PI / 2 + 0.2, 0.10); scene.add(cr);
+  W.bounceRig(scene, cr, { intensity: 3.4, distance: 6 });
+  const man = person('seller'); man.root.position.set(3.40, 0.72, -2.62); man.root.rotation.y = PI * 0.5; scene.add(man.root);
+  const kid = person('kid1'); kid.root.position.set(3.05, 0.55, -1.95); kid.root.rotation.y = -0.25; scene.add(kid.root);
+  const c = cam(30);
+  return { scene, camera: c, update(t) {
+    // the hero has both arms round the pole and his feet off the ground
+    hero.root.position.set(0.5 + Math.sin(t * 0.9) * 0.02, 1.55 + Math.sin(t * 0.7) * 0.03, -4.55);
+    hero.root.rotation.set(0.10, PI, Math.sin(t * 0.6) * 0.05);
+    hero.setPose({ chest: [0.12, 0, 0], neck: [-0.15, 0.1, 0], head: [-0.1, 0.1, 0], lSh: [1.25, 0, 0.42], rSh: [1.25, 0, -0.42], lEl: [-1.5, 0, 0], rEl: [-1.5, 0, 0],
+      lHip: [0.25, 0, 0.16], rHip: [0.15, 0, -0.16], lKn: [0.55, 0, 0], rKn: [0.75, 0, 0] });
+    hero.setFace(1, 0.9, 1);
+    // the man hangs off the car door, the boy reaches up for him and cannot close the gap
+    man.root.position.set(3.40 + Math.sin(t * 0.8) * 0.03, 0.72 + Math.sin(t * 0.6) * 0.04, -2.62);
+    man.root.rotation.set(0.10, PI * 0.5, 0.10 * Math.sin(t * 0.7));
+    man.setPose({ chest: [0.10, 0.06, 0], neck: [-0.20, 0, 0], head: [-0.15, 0.05, 0], lSh: [-0.10, 0, 2.45], rSh: [0.55, 0, -0.30], lEl: [-0.15, 0, 0], rEl: [-0.75, 0, 0], lHip: [0.35, 0, 0.10], rHip: [0.15, 0, -0.10], lKn: [0.85, 0, 0], rKn: [0.55, 0, 0] });
+    man.setFace(1, 0.85, 1);
+    const reach = smooth(range(t, 0.6, 3.0));
+    kid.root.position.set(3.05, 0.55 + 0.16 * reach + Math.sin(t * 1.4) * 0.02, -1.95 - 0.10 * reach);
+    kid.root.rotation.set(-0.10, -0.25 + 0.15 * reach, 0.05);
+    kid.setPose({ chest: [-0.10, 0.05, 0], neck: [-0.25, 0, 0], head: [-0.20, 0, 0],
+      lSh: [1.55 * reach, 0, 0.30], rSh: [1.55 * reach, 0, -0.30], lEl: [-0.35 - 0.2 * reach, 0, 0], rEl: [-0.35 - 0.2 * reach, 0, 0],
+      lHip: [0.55, 0, 0.12], rHip: [0.35, 0, -0.12], lKn: [0.95, 0, 0], rKn: [1.15, 0, 0] });
+    kid.setFace(1, 1, 1);
+    scene.updateMatrixWorld(true);
+    const S0 = wp(hero, 'lSh');
+    ikArm(hero, 'l', V(0.42, 1.62, -4.86), V(0.9, 1.3, -4.4), V(0, 0, 1));
+    ikArm(hero, 'r', V(0.58, 1.40, -4.86), V(1.0, 1.1, -4.5), V(0, 0, 1));
+    camPath(c, t, 10, [2.30, 1.78, 0.55], [1.85, 1.62, 0.95], [1.70, 1.45, -3.50], [1.60, 1.35, -3.70]);
+    return D(3.0, 0.0012, 0.006);
+  } };
+}
+
+// ---------------------------------------------------------------- scene 7: gravity comes back
+function shE7({ makeStage }) {
+  const scene = makeStage(STG); S.street(scene, { trees: false });
+  const post = W.lampPost(4.4); post.position.set(1.0, 0.075, -5.0); scene.add(post);
+  const hero = person('hero'); hero.root.position.set(1.05, 0.15, -4.6); scene.add(hero.root);
+  const cr = car(0x7aa6e8); cr.position.set(-1.6, 2.2, -2.2); cr.rotation.set(0.12, PI / 2, 0.18); scene.add(cr);
+  W.bounceRig(scene, cr, { intensity: 3.6, distance: 7 });
+  // the things that were floating: a chair, crates, a sign board, a kettle
+  const floaters = [];
+  const ch = S.chair(0x8a5a36); ch.position.set(3.2, 2.4, -4.2); ch.rotation.set(0.4, 0.6, 0.2); scene.add(ch); floaters.push({ o: ch, y0: 2.4, y1: 0.12, spin: 0.9 });
+  for (let i = 0; i < 3; i++) { const bx = W.box(0.5, 0.36, 0.42, 0xa8764a, [2.2 + i * 0.5, 1.6 + i * 0.35, -4.6]); bx.rotation.set(0.3 * i, 0.4 * i, 0.2); scene.add(bx); floaters.push({ o: bx, y0: 1.6 + i * 0.35, y1: 0.12, spin: 0.6 + i * 0.2 }); }
+  const sign = W.box(0.9, 0.55, 0.06, 0x2f6fb0, [-0.4, 2.9, -4.0]); scene.add(sign); floaters.push({ o: sign, y0: 2.9, y1: 0.14, spin: 1.3 });
+  const man = person('seller'); man.root.position.set(2.7, 0.15, -3.5); man.root.rotation.y = -0.5; scene.add(man.root);
+  const d = dust(16); d.position.set(2.4, 0.12, -4.3); d.visible = false; scene.add(d);
+  const c = cam(32);
+  return { scene, camera: c, update(t) {
+    // the moment: everything that was up starts to come down, and it does not come down gently
+    const fall = smooth(range(t, 1.0, 3.2));
+    floaters.forEach(({ o, y0, y1, spin }, i) => {
+      const k = Math.pow(clamp((t - 1.0 - i * 0.10) / 2.0), 1.6);
+      o.position.y = lerp(y0, y1, k);
+      o.rotation.x += 0.0; o.rotation.z = 0.2 + spin * k * 0.9;
+    });
+    if (t > 3.0) { d.visible = true; const k = smooth(range(t, 3.0, 4.0)); d.userData.parts.forEach((m, i) => { const a = i * 0.4; m.position.set(Math.cos(a) * 0.35 * k, 0.06 + 0.25 * k * (1 - k) * 2, -4.3 + Math.sin(a) * 0.35 * k); m.material.opacity = 0.45 * (1 - k); m.scale.setScalar(0.6 + k); }); }
+    // he is back on his feet and grabs the pole as it lands
+    hero.root.position.set(1.05, 0.15 - 0.02 * (1 - fall), -4.6);
+    hero.setPose({ chest: [0.30 * (1 - fall) + 0.05, 0, 0], neck: [-0.1, 0, 0], head: [-0.05, 0, 0],
+      lSh: [1.15, 0, 0.35], rSh: [0.55 * (1 - fall), 0, -0.2], lEl: [-1.1, 0, 0], rEl: [-0.9, 0, 0],
+      lHip: [0.35 * (1 - fall), 0, 0.12], rHip: [0.15, 0, -0.12], lKn: [0.85 * (1 - fall) + 0.1, 0, 0], rKn: [0.55, 0, 0] });
+    hero.setFace(1, 0.9, 1);
+    scene.updateMatrixWorld(true);
+    ikArm(hero, 'l', V(1.02, 1.75, -4.9), V(1.6, 1.3, -4.4), V(0, 0, 1));
+    // the car comes down last and lands hard
+    const ck = smooth(range(t, 2.2, 3.6));
+    cr.position.y = lerp(2.2, 0.0, ck);
+    cr.rotation.z = 0.18 - 0.18 * ck;
+    cr.rotation.x = 0.12 - 0.12 * ck;
+    panic(man, t, 5.1, 0.55 * (1 - fall));
+    man.root.position.set(2.7, 0.15, -3.5 + 0.1 * (1 - fall));
+    man.setFace(1, 0.7, 1);
+    camPath(c, t, 9, [3.4, 1.35, 1.35], [2.6, 1.30, 0.75], [1.6, 1.60, -4.4], [1.5, 1.20, -4.4]);
+    return D(3.2, 0.0012, 0.006);
+  } };
+}
+
+// ---------------------------------------------------------------- scene 8: after the minute
+function shE8({ makeStage }) {
+  const scene = makeStage(STG); S.street(scene);
+  const cr = car(0xd8d8d8); cr.position.set(-1.2, 0, -2.4); cr.rotation.set(0.02, PI / 2 + 0.35, 0.04); scene.add(cr);
+  W.bounceRig(scene, cr, { intensity: 1.6, distance: 5 });
+  const cr2 = car(0x9ab0c8); cr2.position.set(2.4, 0, -2.9); cr2.rotation.set(0, PI / 2 - 0.12, 0); scene.add(cr2);
+  // debris and things that came down
+  const r = rnd(9);
+  for (let i = 0; i < 9; i++) { const b = W.box(0.4 + r() * 0.5, 0.12 + r() * 0.3, 0.3 + r() * 0.4, [0xa8764a, 0x9aa0a4, 0xcfc8b8][i % 3], [-3.4 + i * 0.95, 0.12, -4.15 - r() * 0.5]); b.rotation.set(r() * 0.4, r() * 3, r() * 0.3); scene.add(b); }
+  const sign = W.box(1.1, 0.7, 0.07, 0x2f6fb0, [1.9, 0.12, -5.05]); sign.rotation.set(-1.45, 0.3, 0.2); scene.add(sign);
+  const ch = S.chair(0x8a5a36); ch.position.set(-0.6, 0.1, -5.45); ch.rotation.set(0.5, 0.9, 0.3); scene.add(ch);
+  const P = [['hero', 0.2, -6.1, 0.3], ['seller', 2.9, -6.0, -0.4], ['woman1', -1.6, -6.2, 0.5]].map(([n, x, z, ry]) => { const p = person(n); p.root.position.set(x, 0.15, z); p.root.rotation.y = ry; scene.add(p.root); return { p, x, z, ry }; });
+  const c = cam(40);
+  return { scene, camera: c, update(t) {
+    const up = smooth(range(t, 0.6, 4.0));
+    P.forEach(({ p, x, z, ry }, i) => {
+      const k = smooth(range(t, 0.4 + i * 0.5, 2.4 + i * 0.5));
+      p.root.position.set(x, 0.15 + 0.10 * (1 - k), z);
+      p.root.rotation.set(-0.35 * (1 - k), ry, 0.10 * (1 - k) * Math.sin(i + t));
+      standP(p, t + i, { chest: [-0.2 * (1 - k), 0, 0], neck: [-0.1 * (1 - k), 0, 0], lSh: [0.4 * (1 - k), 0, 0.2], rSh: [0.4 * (1 - k), 0, -0.2], lEl: [-0.5 * (1 - k), 0, 0], rEl: [-0.5 * (1 - k), 0, 0] });
+      p.setFace(0.4 * (1 - up) + 0.1, 0.3, 0.2);
+    });
+    camPath(c, t, 9, [4.6, 2.9, 5.2], [3.9, 2.6, 4.4], [0.6, 0.9, -5.0], [0.4, 0.8, -5.0]);
+    return D(6.5, 0.0009, 0.005);
+  } };
+}
+
+// ---------------------------------------------------------------- scene 9: the ordinary things
+function shE9({ makeStage }) {
+  const scene = makeStage({ ...STG, sunDir: [-2, 6, 6], sun: 2.0 });
+  S.room(scene, { w: 6.4, d: 5.6, h: 3.1, wall: 0xf0e2c8, floorKey: 'wood' });
+  const bed = S.bed(0x4a78b8); bed.position.set(-1.2, 0, -1.4); scene.add(bed);
+  const side = S.table(0.55, 0.45, 0.55, 0xa8764a); side.position.set(0.45, 0, -1.7); scene.add(side);
+  const cup = W.cup(); cup.position.set(0.45, 0.56, -1.7); scene.add(cup);
+  const ch = S.chair(0x8a5a36); ch.position.set(2.0, 0, -0.9); ch.rotation.y = -0.7; scene.add(ch);
+  const man = person('hero'); man.root.position.set(0.05, 0.62, -1.1); man.root.rotation.y = 1.9; scene.add(man.root);
+  const c = cam(42);
+  return { scene, camera: c, update(t) {
+    // he sits on the edge of the bed, one foot pressing down on the floor: the whole idea of the scene
+    const down = smooth(range(t, 0.8, 3.2));
+    standP(man, t, { chest: [0.16, 0.05, 0], neck: [-0.10, 0.05, 0], head: [-0.06, 0, 0],
+      lHip: [1.05, 0, 0.10], rHip: [1.05, 0, -0.10], lKn: [0.95, 0, 0], rKn: [0.95, 0, 0],
+      lSh: [0.15, 0, 0.16], rSh: [0.15 + 0.35 * down, 0, -0.16], lEl: [-0.35, 0, 0], rEl: [-0.35 - 0.55 * down, 0, 0] });
+    man.root.position.set(0.05, 0.62 - 0.02 * down, -1.1);
+    man.setFace(0.15, 0.1, 0.05);
+    scene.updateMatrixWorld(true);
+    // the hand goes to the cup and lifts it a few centimetres — it has weight again
+    const grip = smooth(range(t, 2.2, 4.4));
+    const cupTarget = V(0.45, 0.62 + 0.10 * grip, -1.62);
+    ikArm(man, 'r', cupTarget, V(0.9, 0.5, -1.2), V(0, 0, 1));
+    cup.position.set(cupTarget.x, cupTarget.y - 0.02, cupTarget.z);
+    cup.rotation.z = 0.05 * grip;
+    camPath(c, t, 9, [2.35, 1.30, 2.15], [1.85, 1.22, 1.65], [0.35, 0.85, -1.55], [0.30, 0.80, -1.55]);
+    return D(2.0, 0.0012, 0.006);
+  } };
+}
+
+// ---------------------------------------------------------------- scene 10: the question, from space
+function shE10({ makeStage }) {
+  const scene = makeStage({ shadowSize: 6, sunDir: [7, 2, 4], sun: 3.2 });
+  scene.background = new THREE.Color(0x02040a); if (scene.userData.sky) scene.userData.sky.visible = false;
+  scene.add(W.stars(2400, 75, 3));
+  const e = W.earth(1.3); e.position.set(-0.25, -0.35, 0); scene.add(e);
+  const rim = new THREE.DirectionalLight(0xffd9a8, 3.6); rim.position.set(4.2, 0.6, -2.6); scene.add(rim);
+  const air = new THREE.Mesh(new THREE.SphereGeometry(1.3 * 1.05, 96, 64), new THREE.MeshBasicMaterial({ color: 0x7fc0ff, transparent: true, opacity: 0.18, side: THREE.BackSide, depthWrite: false }));
+  e.add(air);
+  const c = cam(36);
+  return { scene, camera: c, update(t) {
+    e.userData.body.rotation.y = 0.9 + t * 0.02;
+    e.userData.cloud.rotation.y = 0.9 + t * 0.03;
+    camPath(c, t, 10, [0.55, 0.75, 3.30], [0.10, 0.95, 4.75], [-0.25, -0.30, 0], [-0.25, -0.20, 0], easeOut);
+    return D(4.4, 0.0006, 0.004);
+  } };
+}
+
+const ALL = [shE0, shE1, shE2, shE3, shE4, shE5, shE6, shE7, shE8, shE9, shE10];
+// provisional boundaries: the narration timing pass replaces these numbers, the shots do not change
+const ST = [0, 9, 15, 25, 33, 42, 52, 62, 71, 80, 89];
+export const SHOTS = ALL.map((b, i) => ({ start: ST[i], end: i + 1 < ST.length ? ST[i + 1] : DURATION, build: b }));

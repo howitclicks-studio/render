@@ -329,7 +329,7 @@ function shE3({ makeStage }) {
   const bulge = new THREE.Mesh(new THREE.SphereGeometry(0.030, 32, 20), new THREE.MeshStandardMaterial({ color: 0xa9d5ec, transparent: true, opacity: 0.55, roughness: 0.08, envMapIntensity: 1.6 }));
   bulge.scale.set(1, 0.38, 1); bulge.position.y = 0.0560; glass.add(bulge);
   // two or three small irregular droplets hanging close to the lens, in front of his face
-  const drops = [[-0.030, 0.026, 0.000, 0.0125], [0.034, -0.014, -0.018, 0.0095]]
+  const drops = [[-0.020, 0.020, 0.000, 0.0130], [0.030, -0.026, -0.012, 0.0100]]
     .map(([dx, dy, dz, r], i) => { const m = water(r); m.scale.set(1.0 + i * 0.10, 0.78 + i * 0.06, 1.06); scene.add(m); return { m, dx, dy, dz, ph: i * 2.1 }; });
   const c = cam(42);
   const CAM = [-0.56, 1.44, 0.32];
@@ -345,8 +345,17 @@ function shE3({ makeStage }) {
     // the water rides with the glass and keeps its flat surface at the open mouth, which is now below
     const w = glass.userData.water; w.top.visible = true;
     // droplets: fixed in space in front of his face, drifting a hair
+    // placed off the live camera basis, so they cannot drift out of frame again
+    c.updateMatrixWorld(true);
+    const cRight = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 0);
+    const cUp = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1);
+    const cBack = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 2);
+    const cPos = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld);
     drops.forEach(({ m, dx, dy, dz, ph }) => {
-      m.position.set(CAM[0] + 0.13 + dx + Math.sin(t * 0.6 + ph) * 0.003, CAM[1] + 0.16 + dy + Math.sin(t * 0.8 + ph) * 0.003, CAM[2] - 0.26 + dz + Math.cos(t * 0.5 + ph) * 0.003);
+      m.position.copy(cPos)
+        .addScaledVector(cRight, 0.085 + dx * 1.6 + Math.sin(t * 0.6 + ph) * 0.003)
+        .addScaledVector(cUp, -0.015 + dy * 1.6 + Math.sin(t * 0.8 + ph) * 0.003)
+        .addScaledVector(cBack, -0.26 - dz * 0.5);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);

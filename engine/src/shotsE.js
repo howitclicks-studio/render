@@ -30,6 +30,37 @@ function atmo(radius, color = 0x5fa8ff, power = 2.8, strength = 0.9) {
   });
   return new THREE.Mesh(new THREE.SphereGeometry(radius, 96, 64), m);
 }
+
+// ---------------------------------------------------------------- ground contract
+// Every shot declares where the floor is for the things that are supposed to be standing on it.
+// The model's root origin sits at the contact point (feet, wheel contact, post base), so a root
+// that is not on its floor is a build bug, and it fails the render instead of shipping a frame.
+const G = { road: 0.0, pave: 0.15, floor: 0.0 };
+function assertGround(shot, list) {
+  for (const [o, y, label] of list) {
+    const d = Math.abs(o.position.y - y);
+    if (d > 0.02) throw new Error('[ground] ' + shot + ': ' + label + ' is at y=' + o.position.y.toFixed(3) + ', expected ' + y.toFixed(3));
+  }
+}
+// a plain drinking glass: thin tapered wall, water two thirds full with a flat top face
+function glassWithWater({ rTop = 0.040, rBot = 0.033, h = 0.110, fill = 0.66 } = {}) {
+  const g = new THREE.Group();
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xe6f2fa, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.0, side: THREE.DoubleSide, depthWrite: false });
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 32, 1, true), glassMat);
+  g.add(wall);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(rBot, rBot, 0.006, 32), glassMat);
+  base.position.y = -h / 2 + 0.003; g.add(base);
+  const wh = h * fill, rw = rBot * 0.93;
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0x9ecfe8, transparent: true, opacity: 0.60, roughness: 0.06, metalness: 0.0 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(rw, rw * 0.97, wh, 28), waterMat);
+  body.position.y = -h / 2 + wh / 2 + 0.005;
+  g.add(body);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(rw, 28), new THREE.MeshStandardMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.80, roughness: 0.02, metalness: 0.0, side: THREE.DoubleSide }));
+  top.rotation.x = -Math.PI / 2; top.position.y = -h / 2 + wh + 0.005;
+  g.add(top);
+  g.userData.water = { body, top };
+  return g;
+}
 function spaceClean(scene) {
   if (scene.userData.sky) scene.userData.sky.visible = false;
   scene.traverse(o => { if (o.isMesh && o.material && (o.material.type === 'ShadowMaterial' || o.material.isShadowMaterial)) o.visible = false; });
@@ -42,20 +73,22 @@ function dust(n = 14, color = 0xd8d2c4) { const g = new THREE.Group(); const par
 function shE0({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-3, 7, 5], sun: 2.2 });
   R.study(scene, { w: 7, d: 6, h: 3.2, wall: 0xe8ddc8 });
-  const gl = W.glass(); gl.position.set(0.10, 0.78, -1.45); scene.add(gl);
-  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.40, 0.785, -1.52]); pen.rotation.y = 0.4; scene.add(pen);
-  const paper = W.box(0.30, 0.004, 0.22, 0xf3efe2, [0.26, 0.782, -1.62]); paper.rotation.y = 0.2; scene.add(paper);
+  const gl = W.glass(); gl.position.set(0.10, 0.83, -1.45); scene.add(gl);
+  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.40, 0.78, -1.52]); pen.rotation.y = 0.4; scene.add(pen);
+  const paper = W.box(0.30, 0.004, 0.22, 0xf3efe2, [0.26, 0.78, -1.62]); paper.rotation.y = 0.2; scene.add(paper);
   const man = person('hero'); man.root.position.set(0.92, 0.15, -0.92); man.root.rotation.y = 0.42; scene.add(man.root);
   const c = cam(44);
   return { scene, camera: c, update(t) {
     const gone = smooth(range(t, 1.4, 2.6));
     // he is lifted off his heels a couple of centimetres and starts to rotate free of the floor
-    man.root.position.set(0.92 + 0.05 * gone, 0.15 + 0.10 * gone + Math.sin(t * 1.3) * 0.012 * gone, -0.92 + 0.10 * gone);
+    man.root.position.set(0.92 + 0.05 * gone, G.floor + 0.10 * gone + Math.sin(t * 1.3) * 0.012 * gone, -0.92 + 0.10 * gone);
     man.root.rotation.set(-0.06 * gone, 0.42 + 0.10 * gone, 0.05 * gone);
     standP(man, t, { lSh: [0.10 + 0.25 * gone, 0, 0.16 + 0.3 * gone], rSh: [0.10 + 0.25 * gone, 0, -0.16 - 0.3 * gone], lEl: [-0.3 - 0.5 * gone, 0, 0], rEl: [-0.3 - 0.5 * gone, 0, 0], head: [-0.10 * gone, 0.06 * gone, 0] });
     const r = smooth(range(t, 1.7, 2.5)); man.setFace(r * 0.7, 0.5 * r, r * 0.8);
     // the pen and the glass do not move at all — that is the point of the shot
     gl.position.y = 0.78 + Math.sin(t * 0.7) * 0.0008;
+    // E0 lifts him off the floor on purpose, so the check is on the ground line he starts from
+    if (gone < 0.05) assertGround('E0', [[man.root, G.floor, 'hero feet']]);
     camPath(c, t, 9, [2.10, 1.42, 1.45], [1.75, 1.34, 1.02], [0.15, 1.00, -1.40], [0.18, 1.04, -1.40]);
     return D(2.4);
   } };
@@ -65,30 +98,21 @@ function shE0({ makeStage }) {
 function shE1({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-2, 6, 6], sun: 2.4 });
   R.study(scene, { w: 6, d: 5.4, h: 3.0, wall: 0xe8ddc8 });
-  const gl = W.glass(); gl.position.set(0.10, 0.80, -1.50); scene.add(gl);
-  const wbody = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.028, 0.062, 28), new THREE.MeshStandardMaterial({ color: 0x8fc7e8, transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.0 }));
-  scene.add(wbody);
-  const meniscus = new THREE.Mesh(new THREE.CylinderGeometry(0.0315, 0.0315, 0.003, 28), new THREE.MeshStandardMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.85, roughness: 0.02, metalness: 0.0, emissive: 0x2a5a78, emissiveIntensity: 0.35 }));
-  scene.add(meniscus);
-  const drop = water(0.030); scene.add(drop);
-  const drop2 = water(0.024); scene.add(drop2);
-  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.36, 0.79, -1.55]); pen.rotation.y = 0.5; scene.add(pen);
+  const gl = glassWithWater(); gl.position.set(0.10, 0.835, -1.50); scene.add(gl);
+  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.36, 0.78, -1.55]); pen.rotation.y = 0.5; scene.add(pen);
   const c = cam(58);
   return { scene, camera: c, update(t) {
-    // the glass is tipped over and the water simply stays where it was, then a bead drifts out
-    const tip = smooth(range(t, 0.6, 2.6));
-    gl.rotation.z = -0.62 * tip;
-    // the water keeps its surface level while the glass tips around it
-    wbody.position.set(0.10 - 0.006 * tip, 0.795, -1.50);
-    meniscus.position.set(0.10 - 0.006 * tip, 0.826, -1.50);
-    wbody.rotation.z = 0; meniscus.rotation.z = 0;
-    wbody.visible = tip > 0.02; meniscus.visible = tip > 0.02;
-    const lift = smooth(range(t, 2.4, 5.2));
-    drop.position.set(0.10 + 0.05 * lift, 0.86 + 0.08 * lift, -1.50 + 0.06 * lift);
-    drop.scale.setScalar(1 + 0.15 * Math.sin(t * 2.1));
-    drop2.position.set(0.06 - 0.02 * lift, 0.89 + 0.03 * lift, -1.46 + 0.10 * lift);
-    camPath(c, t, 6, [0.36, 0.90, -1.14], [0.28, 0.89, -1.22], [0.10, 0.82, -1.50], [0.10, 0.84, -1.50]);
-    return D(0.42, 0.0018, 0.008);
+    const tip = smooth(range(t, 0.6, 2.8));
+    // the glass tips, the water surface stays world-horizontal: that is the whole point of the shot
+    gl.rotation.z = -0.52 * tip;
+    const w = gl.userData.water;
+    w.body.rotation.z = 0.52 * tip;
+    w.top.rotation.z = 0;
+    w.body.position.set(0, -0.055 * Math.cos(0.52 * tip) + 0.032, 0);
+    w.top.position.set(0.028 * Math.sin(0.52 * tip), -0.055 * Math.cos(0.52 * tip) + 0.032 + 0.040, 0);
+    assertGround('E1', [[{ position: { y: gl.position.y - 0.055 } }, 0.78, 'glass base']]);
+    camPath(c, t, 6, [0.34, 0.90, -1.20], [0.27, 0.89, -1.27], [0.10, 0.82, -1.50], [0.10, 0.83, -1.50]);
+    return D(0.30, 0.0018, 0.008);
   } };
 }
 
@@ -120,6 +144,7 @@ function shE2({ makeStage }) {
     man.setFace(g, 0.8 * g, g);
     // the car keeps its motion, it does not fly
     cr.position.x = -9.0 + t * 0.80;
+    assertGround('E2', [[post, G.pave, 'lamp post base']]);
     camPath(c, t, 10, [2.85, 1.58, 1.10], [2.30, 1.95, 0.35], [1.10, 1.45, -4.5], [1.30, 1.85, -4.5]);
     return D(3.2);
   } };
@@ -129,23 +154,33 @@ function shE2({ makeStage }) {
 function shE3({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-3, 6, 5], sun: 2.2 });
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xdfe6ea });
-  const glass = W.glass(); glass.position.set(0.02, 1.22, -1.02); scene.add(glass);
-  const drops = []; for (let i = 0; i < 11; i++) { const d = water(0.026 + (i % 3) * 0.012); scene.add(d); drops.push({ m: d, ph: i * 0.7, sp: 0.35 + (i % 4) * 0.12 }); }
-  const man = person('hero'); man.root.position.set(0.0, 0.15, -1.95); man.root.rotation.y = 0.0; scene.add(man.root);
-  const c = cam(52);
+  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(0.30, 1.16, -1.30); scene.add(glass);
+  // one lens-shaped blob of water hanging in the air, and a thin stream of small droplets under it
+  const blob = water(0.042); blob.scale.set(1.0, 0.52, 1.0); scene.add(blob);
+  const stream = []; for (let i = 0; i < 9; i++) { const d = water(0.008 + (i % 3) * 0.003); scene.add(d); stream.push({ m: d, i }); }
+  // counter props so the room reads as a kitchen
+  const board = W.box(0.34, 0.02, 0.24, 0xa8764a, [-1.30, 0.92, -2.34]); scene.add(board);
+  const bowl = W.cyl(0.13, 0.07, 0xe8e2d2, [-0.55, 0.92, -2.36], { r2: 0.16 }); scene.add(bowl);
+  for (let i = 0; i < 4; i++) scene.add(W.ball(0.045, 0xc0392b, [-0.55 + (i - 1.5) * 0.06, 1.00, -2.36], { roughness: 0.5 }));
+  const mug = W.cup(); mug.position.set(-2.05, 0.92, -2.30); scene.add(mug);
+  const man = person('hero'); man.root.position.set(1.15, G.floor, -1.55); man.root.rotation.y = -0.55; scene.add(man.root);
+  const c = cam(46);
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
-    standP(man, t, { neck: [0.16 * g, 0.06 * g, 0], head: [0.10 * g, 0.04 * g, 0], chest: [0.05 * g, 0, 0], lSh: [0.22, 0, 0.20], rSh: [0.22, 0, -0.20], lEl: [-0.55, 0, 0], rEl: [-0.55, 0, 0] });
+    standP(man, t, { neck: [0.14 * g, -0.20 * g, 0], head: [0.10 * g, -0.16 * g, 0], chest: [0.04 * g, -0.06 * g, 0],
+      lSh: [0.30, 0, 0.22], rSh: [0.30, 0, -0.22], lEl: [-0.60, 0, 0], rEl: [-0.60, 0, 0] });
     man.setFace(g * 0.9, 0.6 * g, g);
-    glass.rotation.z = 1.20 * g; glass.rotation.x = 0.20 * g;
-    glass.position.y = 1.22 + 0.04 * g;
-    drops.forEach(({ m, ph, sp }) => {
-      const k = smooth(range(t, 1.6 + ph * 0.10, 3.6 + ph * 0.10));
-      m.position.set(0.02 + Math.sin(t * sp + ph) * 0.10, 1.20 + k * 0.16 + Math.sin(t * 0.9 + ph) * 0.02, -0.96 + Math.cos(t * sp * 0.8 + ph) * 0.10 + 0.06 * g);
-      m.scale.setScalar(0.7 + 0.5 * k);
+    glass.rotation.z = 1.30 * g; glass.rotation.x = 0.15 * g;
+    const w = glass.userData.water; w.body.rotation.z = -1.30 * g; w.top.rotation.z = 0;
+    blob.position.set(0.30 - 0.10 * g, 1.16 + 0.10 * g + Math.sin(t * 0.9) * 0.006, -1.24 + 0.10 * g);
+    blob.rotation.z = Math.sin(t * 0.7) * 0.25 * g;
+    stream.forEach(({ m, i }) => {
+      const k = smooth(range(t, 1.4 + i * 0.12, 3.2 + i * 0.12));
+      m.position.set(0.30 - 0.10 * g + Math.sin(i * 1.7 + t * 0.4) * 0.035, 1.20 + 0.10 * g - i * 0.030 - k * 0.02, -1.24 + 0.10 * g + Math.cos(i * 2.1) * 0.030);
     });
-    camPath(c, t, 8, [0.30, 1.32, -0.28], [0.16, 1.28, -0.42], [0.0, 1.24, -1.05], [0.0, 1.26, -1.05]);
-    return D(0.95, 0.0016, 0.007);
+    assertGround('E3', [[man.root, G.floor, 'hero feet']]);
+    camPath(c, t, 8, [0.72, 1.44, 0.30], [0.58, 1.40, 0.10], [0.26, 1.14, -1.30], [0.24, 1.16, -1.30]);
+    return D(0.90, 0.0016, 0.007);
   } };
 }
 
@@ -199,39 +234,48 @@ function shE5({ makeStage }) {
 }
 
 // ---------------------------------------------------------------- scene 6: the last seconds, holding on
+// built from the ground up: one ground height per surface, everything that stands is planted,
+// then the hang, then the reach, then the camera.
 function shE6({ makeStage }) {
   const scene = makeStage(STG); S.street(scene, { trees: false });
-  const post = W.lampPost(4.4); post.position.set(0.40, 0.075, -5.20); scene.add(post);
-  const hero = person('hero'); hero.root.position.set(0.40, 1.20, -4.82); hero.root.rotation.y = PI; scene.add(hero.root);
-  const cr = car(0xd8d8d8); cr.position.set(2.35, 1.05, -4.55); cr.rotation.set(0.05, PI / 2 + 0.10, 0.10); scene.add(cr);
-  W.bounceRig(scene, cr, { intensity: 3.4, distance: 6 });
-  const man = person('seller'); man.root.position.set(2.35, 0.66, -3.25); man.root.rotation.y = PI * 0.5; scene.add(man.root);
-  const kid = person('kid1'); kid.root.position.set(2.25, 0.30, -2.30); kid.root.rotation.y = -0.10; scene.add(kid.root);
-  const c = cam(30);
+  const post = W.lampPost(4.4); post.position.set(0.35, G.pave, -4.70); scene.add(post);
+  const cr = car(0xd8d8d8); cr.position.set(2.55, G.road, -3.10); cr.rotation.set(0, PI / 2 + 0.10, 0); scene.add(cr);
+  W.bounceRig(scene, cr, { intensity: 2.6, distance: 6 });
+  const hero = person('hero'); hero.root.position.set(0.35, 1.15, -4.38); hero.root.rotation.y = PI; scene.add(hero.root);
+  const man = person('seller'); man.root.position.set(2.55, 0.62, -4.20); man.root.rotation.y = 0.0; scene.add(man.root);
+  const kid = person('kid1'); kid.root.position.set(2.02, G.pave, -4.98); kid.root.rotation.y = 0.30; scene.add(kid.root);
+  const c = cam(26);
   return { scene, camera: c, update(t) {
-    // the hero has both arms round the pole and his feet off the ground
-    hero.root.position.set(0.40 + Math.sin(t * 0.9) * 0.02, 1.20 + Math.sin(t * 0.7) * 0.03, -4.82);
+    // 1. the hero hangs on the post, feet off the ground
+    hero.root.position.set(0.35 + Math.sin(t * 0.9) * 0.02, 1.15 + Math.sin(t * 0.7) * 0.03, -4.38);
     hero.root.rotation.set(0.10, PI, Math.sin(t * 0.6) * 0.05);
     hero.setPose({ chest: [0.12, 0, 0], neck: [-0.15, 0.1, 0], head: [-0.1, 0.1, 0], lSh: [1.25, 0, 0.42], rSh: [1.25, 0, -0.42], lEl: [-1.5, 0, 0], rEl: [-1.5, 0, 0],
       lHip: [0.25, 0, 0.16], rHip: [0.15, 0, -0.16], lKn: [0.55, 0, 0], rKn: [0.75, 0, 0] });
     hero.setFace(1, 0.9, 1);
-    // the man hangs off the car door, the boy reaches up for him and cannot close the gap
-    man.root.position.set(2.35 + Math.sin(t * 0.8) * 0.03, 0.66 + Math.sin(t * 0.6) * 0.04, -3.25);
-    man.root.rotation.set(0.10, PI * 0.5, 0.10 * Math.sin(t * 0.7));
-    man.setPose({ chest: [0.10, 0.06, 0], neck: [-0.20, 0, 0], head: [-0.15, 0.05, 0], lSh: [-0.10, 0, 2.45], rSh: [0.55, 0, -0.30], lEl: [-0.15, 0, 0], rEl: [-0.75, 0, 0], lHip: [0.35, 0, 0.10], rHip: [0.15, 0, -0.10], lKn: [0.85, 0, 0], rKn: [0.55, 0, 0] });
+    // 2. the man hangs off the far door of the car, one hand on it, the other stretched down to the boy
+    man.root.position.set(2.55, 0.62 + Math.sin(t * 0.6) * 0.03, -4.20 + Math.sin(t * 0.8) * 0.02);
+    man.root.rotation.set(0.06, 0.0, 0.10 * Math.sin(t * 0.7));
+    man.setPose({ chest: [0.06, -0.10, 0], neck: [-0.22, -0.10, 0], head: [-0.18, -0.06, 0],
+      lSh: [2.35, 0, 0.30], rSh: [0.55, 0, -0.35], lEl: [-0.30, 0, 0], rEl: [-0.55, 0, 0],
+      lHip: [0.30, 0, 0.12], rHip: [0.10, 0, -0.12], lKn: [0.95, 0, 0], rKn: [0.60, 0, 0] });
     man.setFace(1, 0.85, 1);
-    const reach = smooth(range(t, 0.6, 3.0));
-    kid.root.position.set(2.25, 0.30 + 0.14 * reach + Math.sin(t * 1.4) * 0.02, -2.30 - 0.08 * reach);
-    kid.root.rotation.set(-0.12, -0.10 + 0.10 * reach, 0.05);
-    kid.setPose({ chest: [-0.10, 0.05, 0], neck: [-0.25, 0, 0], head: [-0.20, 0, 0],
-      lSh: [1.55 * reach, 0, 0.30], rSh: [1.55 * reach, 0, -0.30], lEl: [-0.35 - 0.2 * reach, 0, 0], rEl: [-0.35 - 0.2 * reach, 0, 0],
-      lHip: [0.55, 0, 0.12], rHip: [0.35, 0, -0.12], lKn: [0.95, 0, 0], rKn: [1.15, 0, 0] });
+    // 3. the boy is planted on the pavement and reaching up; the gap never closes
+    const reach = smooth(range(t, 0.5, 2.6));
+    kid.root.position.set(2.02, G.pave, -4.98);
+    kid.root.rotation.set(-0.10, 0.30, 0.04);
+    kid.setPose({ chest: [-0.08, 0.06, 0], neck: [-0.26, 0, 0], head: [-0.22, 0, 0],
+      lSh: [2.15 * reach, 0, 0.26], rSh: [2.15 * reach, 0, -0.26], lEl: [-0.25, 0, 0], rEl: [-0.25, 0, 0],
+      lHip: [0.08, 0, 0.10], rHip: [0.05, 0, -0.10], lKn: [0.10, 0, 0], rKn: [0.14, 0, 0] });
     kid.setFace(1, 1, 1);
     scene.updateMatrixWorld(true);
-    const S0 = wp(hero, 'lSh');
-    ikArm(hero, 'l', V(0.32, 1.28, -5.16), V(0.80, 1.05, -4.65), V(0, 0, 1));
-    ikArm(hero, 'r', V(0.48, 1.06, -5.16), V(0.90, 0.85, -4.75), V(0, 0, 1));
-    camPath(c, t, 10, [2.60, 1.62, 2.60], [2.35, 1.55, 2.25], [1.55, 1.60, -4.20], [1.50, 1.52, -4.35]);
+    // 4. hands where they belong
+    ikArm(hero, 'l', V(0.27, 1.22, -4.66), V(0.80, 1.00, -4.20), V(0, 0, 1));
+    ikArm(hero, 'r', V(0.43, 1.02, -4.66), V(0.90, 0.85, -4.30), V(0, 0, 1));
+    ikArm(man, 'l', V(2.55, 1.42, -4.05), V(2.10, 1.20, -3.90), V(0, 0, 1));
+    ikArm(man, 'r', V(2.30, 0.86, -4.36), V(2.00, 0.70, -4.20), V(0, 0, 1));
+    // 5. the ground contract, so a floating foot fails the run instead of shipping
+    assertGround('E6', [[kid.root, G.pave, 'boy feet'], [cr, G.road, 'car wheels'], [post, G.pave, 'lamp post base']]);
+    camPath(c, t, 10, [1.95, 1.58, 1.30], [1.72, 1.50, 1.00], [1.75, 1.12, -4.10], [1.72, 1.06, -4.20]);
     return D(3.0, 0.0012, 0.006);
   } };
 }
@@ -319,6 +363,7 @@ function shE8({ makeStage }) {
       if (crouch) p.root.position.set(1.6, -0.18, -5.0);
       p.setFace(0.4 * (1 - up) + 0.1, 0.3, 0.2);
     });
+    assertGround('E8', [[cr, G.road, 'car wheels'], [cr2, G.road, 'car wheels 2']]);
     camPath(c, t, 9, [3.9, 2.35, 3.4], [3.3, 2.15, 2.7], [0.2, 0.75, -4.6], [0.0, 0.70, -4.7]);
     return D(6.5, 0.0009, 0.005);
   } };
@@ -338,7 +383,7 @@ function shE9({ makeStage }) {
     standP(man, t, { chest: [0.10, -0.08, 0], neck: [-0.16, -0.06, 0], head: [-0.10, -0.04, 0],
       lHip: [0.10, 0, 0.10], rHip: [0.06, 0, -0.10], lKn: [0.06, 0, 0], rKn: [0.06, 0, 0],
       lSh: [0.12, 0, 0.16], rSh: [0.15 + 0.35 * down, 0, -0.16], lEl: [-0.35, 0, 0], rEl: [-0.35 - 0.55 * down, 0, 0] });
-    man.root.position.set(0.52, 0.15 - 0.01 * down, -1.15);
+    man.root.position.set(0.52, G.floor - 0.01 * down, -1.15);
     man.setFace(0.15, 0.1, 0.05);
     scene.updateMatrixWorld(true);
     // the hand goes to the cup and lifts it a few centimetres — it has weight again
@@ -347,6 +392,7 @@ function shE9({ makeStage }) {
     ikArm(man, 'r', cupTarget, V(0.9, 0.5, -1.2), V(0, 0, 1));
     cup.position.set(cupTarget.x, cupTarget.y - 0.02, cupTarget.z);
     cup.rotation.z = 0.05 * grip;
+    assertGround('E9', [[man.root, G.floor, 'hero feet']]);
     camPath(c, t, 9, [1.95, 1.20, 1.45], [1.55, 1.12, 1.05], [0.25, 0.78, -1.35], [0.22, 0.74, -1.35]);
     return D(2.0, 0.0012, 0.006);
   } };

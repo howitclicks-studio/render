@@ -119,7 +119,7 @@ function shE1({ makeStage }) {
 // ---------------------------------------------------------------- scene 3: the pole you cannot hold
 function shE2({ makeStage }) {
   const scene = makeStage(STG); S.street(scene);
-  const post = W.lampPost(4.4); post.position.set(1.1, 0.075, -4.55); scene.add(post);
+  const post = W.lampPost(4.4); post.position.set(1.1, G.pave, -4.55); scene.add(post);
   const hero = person('hero'); hero.root.position.set(1.15, 0.15, -4.15); hero.root.rotation.y = PI; scene.add(hero.root);
   const man = person('seller'); man.root.position.set(3.6, 0.15, -5.2); man.root.rotation.y = -0.7; scene.add(man.root);
   const cr = car(0x7aa6e8); cr.position.set(-9.0, 0, -1.1); cr.rotation.y = PI / 2; scene.add(cr);

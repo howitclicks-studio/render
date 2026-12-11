@@ -69,8 +69,12 @@ jobs:
           merge-multiple: true
           path: frames
       - run: |
-          ls frames | head -3; ls frames | wc -l
+          set -e
+          COUNT=$(find frames -maxdepth 1 -name 'f_*.png' | wc -l)
+          echo "frame count: $COUNT"
+          test "$COUNT" -gt 0
           ffmpeg -y -framerate ${{ inputs.fps }} -i frames/f_%04d.png -c:v libx264 -crf 17 -preset slow -pix_fmt yuv420p -movflags +faststart glass_water_blender.mp4
+          ls -l glass_water_blender.mp4
       - name: publish to repo
         run: |
           git clone --depth 1 https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git pub

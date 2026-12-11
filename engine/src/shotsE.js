@@ -83,7 +83,7 @@ function glassWithWater({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } =
   const base = new THREE.Mesh(new THREE.CylinderGeometry(rBot, rBot, 0.008, 72), glassMat);
   base.position.y = -h / 2 + 0.004; g.add(base);
   const wh = h * fill, rw = rBot - wallT * 1.4;
-  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0xeaf7fd, transparent: true, opacity: 0.97, transmission: 0.74, thickness: 0.07, ior: 1.333, roughness: 0.0, metalness: 0.0, attenuationColor: new THREE.Color(0xa8d8ee), attenuationDistance: 0.07 });
+  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.92, transmission: 0.9, thickness: 0.07, ior: 1.333, roughness: 0.0, metalness: 0.0, attenuationColor: new THREE.Color(0xbfe6f7), attenuationDistance: 0.09 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(rw, rw * 0.97, wh, 48), waterMat);
   body.position.y = -h / 2 + wh / 2 + 0.007;
   g.add(body);

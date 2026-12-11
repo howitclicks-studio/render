@@ -1,1 +1,1 @@
-export * from './shotsStill.js'
+export * from './shotsClip.js'

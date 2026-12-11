@@ -42,21 +42,34 @@ function assertGround(shot, list) {
     if (d > 0.02) throw new Error('[ground] ' + shot + ': ' + label + ' is at y=' + o.position.y.toFixed(3) + ', expected ' + y.toFixed(3));
   }
 }
+// Anything whose face matters has to be inside the frame. Project the head and fail the run if it is not.
+function assertInFrame(shot, camera, obj, margin = 0.92) {
+  camera.updateMatrixWorld(true);
+  const p = obj.getWorldPosition(new THREE.Vector3()).project(camera);
+  if (!isFinite(p.x) || Math.abs(p.x) > margin || Math.abs(p.y) > margin || p.z > 1) {
+    throw new Error('[frame] ' + shot + ': head outside the frame at ndc ' + p.x.toFixed(2) + ',' + p.y.toFixed(2));
+  }
+}
 // a plain drinking glass: thin tapered wall, water two thirds full with a flat top face
-function glassWithWater({ rTop = 0.040, rBot = 0.033, h = 0.110, fill = 0.66 } = {}) {
+function glassWithWater({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } = {}) {
   const g = new THREE.Group();
-  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdceef8, transparent: true, opacity: 0.13, roughness: 0.03, metalness: 0.0, side: THREE.DoubleSide, depthWrite: false });
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 32, 1, true), glassMat);
+  const wallT = 0.0026;
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xf2fbff, transparent: true, opacity: 1.0, transmission: 0.96, thickness: 0.010, ior: 1.46, roughness: 0.045, metalness: 0.0, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.4 });
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 72, 1, true), glassMat);
   g.add(wall);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(rBot, rBot, 0.006, 32), glassMat);
-  base.position.y = -h / 2 + 0.003; g.add(base);
-  const wh = h * fill, rw = rBot * 0.93;
-  const waterMat = new THREE.MeshStandardMaterial({ color: 0x5aa8cf, transparent: true, opacity: 0.80, roughness: 0.05, metalness: 0.0 });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(rw, rw * 0.97, wh, 28), waterMat);
-  body.position.y = -h / 2 + wh / 2 + 0.005;
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(rTop - wallT, rBot - wallT, h - 0.004, 72, 1, true), glassMat);
+  g.add(inner);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(rTop - wallT * 0.5, wallT * 0.85, 8, 72), glassMat);
+  rim.rotation.x = Math.PI / 2; rim.position.y = h / 2; g.add(rim);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(rBot, rBot, 0.008, 72), glassMat);
+  base.position.y = -h / 2 + 0.004; g.add(base);
+  const wh = h * fill, rw = rBot - wallT * 1.4;
+  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0xcfeaf6, transparent: true, opacity: 0.55, transmission: 0.55, thickness: 0.05, ior: 1.33, roughness: 0.02, metalness: 0.0 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(rw, rw * 0.97, wh, 48), waterMat);
+  body.position.y = -h / 2 + wh / 2 + 0.007;
   g.add(body);
-  const top = new THREE.Mesh(new THREE.CircleGeometry(rw, 28), new THREE.MeshStandardMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.80, roughness: 0.02, metalness: 0.0, side: THREE.DoubleSide }));
-  top.rotation.x = -Math.PI / 2; top.position.y = -h / 2 + wh + 0.005;
+  const top = new THREE.Mesh(new THREE.CircleGeometry(rw, 48), new THREE.MeshPhysicalMaterial({ color: 0xe8f7ff, transparent: true, opacity: 0.42, roughness: 0.01, metalness: 0.0, side: THREE.DoubleSide }));
+  top.rotation.x = -Math.PI / 2; top.position.y = -h / 2 + wh + 0.007;
   g.add(top);
   g.userData.water = { body, top };
   return g;
@@ -73,23 +86,24 @@ function dust(n = 14, color = 0xd8d2c4) { const g = new THREE.Group(); const par
 function shE0({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-3, 7, 5], sun: 2.2 });
   R.study(scene, { w: 7, d: 6, h: 3.2, wall: 0xe8ddc8 });
-  const gl = W.glass(); gl.position.set(0.10, 0.83, -1.45); scene.add(gl);
-  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.40, 0.78, -1.52]); pen.rotation.y = 0.4; scene.add(pen);
-  const paper = W.box(0.30, 0.004, 0.22, 0xf3efe2, [0.26, 0.78, -1.62]); paper.rotation.y = 0.2; scene.add(paper);
-  const man = person('hero'); man.root.position.set(0.92, 0.15, -0.92); man.root.rotation.y = 0.42; scene.add(man.root);
+  const gl = W.glass(); gl.position.set(0.34, 0.83, -1.28); scene.add(gl);
+  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [-0.22, 0.78, -1.34]); pen.rotation.y = 0.4; scene.add(pen);
+  const paper = W.box(0.30, 0.004, 0.22, 0xf3efe2, [-0.02, 0.78, -1.42]); paper.rotation.y = 0.2; scene.add(paper);
+  const man = person('hero'); man.root.position.set(0.10, G.floor, -2.35); man.root.rotation.y = 0.0; scene.add(man.root);
   const c = cam(44);
   return { scene, camera: c, update(t) {
     const gone = smooth(range(t, 1.4, 2.6));
     // he is lifted off his heels a couple of centimetres and starts to rotate free of the floor
-    man.root.position.set(0.92 + 0.05 * gone, G.floor + 0.10 * gone + Math.sin(t * 1.3) * 0.012 * gone, -0.92 + 0.10 * gone);
-    man.root.rotation.set(-0.06 * gone, 0.42 + 0.10 * gone, 0.05 * gone);
+    man.root.position.set(0.10 + 0.04 * gone, G.floor + 0.10 * gone + Math.sin(t * 1.3) * 0.012 * gone, -2.35 + 0.12 * gone);
+    man.root.rotation.set(-0.06 * gone, 0.0 + 0.08 * gone, 0.05 * gone);
     standP(man, t, { lSh: [0.10 + 0.25 * gone, 0, 0.16 + 0.3 * gone], rSh: [0.10 + 0.25 * gone, 0, -0.16 - 0.3 * gone], lEl: [-0.3 - 0.5 * gone, 0, 0], rEl: [-0.3 - 0.5 * gone, 0, 0], head: [-0.10 * gone, 0.06 * gone, 0] });
     const r = smooth(range(t, 1.7, 2.5)); man.setFace(r * 0.7, 0.5 * r, r * 0.8);
     // the pen and the glass do not move at all — that is the point of the shot
     gl.position.y = 0.78 + Math.sin(t * 0.7) * 0.0008;
     // E0 lifts him off the floor on purpose, so the check is on the ground line he starts from
     if (gone < 0.05) assertGround('E0', [[man.root, G.floor, 'hero feet']]);
-    camPath(c, t, 9, [2.10, 1.42, 1.45], [1.75, 1.34, 1.02], [0.15, 1.00, -1.40], [0.18, 1.04, -1.40]);
+    camPath(c, t, 9, [0.52, 1.34, 0.62], [0.30, 1.28, 0.28], [0.10, 1.06, -1.70], [0.12, 1.09, -1.70]);
+    assertInFrame('E0', c, wp(man, 'head'));
     return D(2.4);
   } };
 }
@@ -104,14 +118,14 @@ function shE1({ makeStage }) {
   return { scene, camera: c, update(t) {
     const tip = smooth(range(t, 0.6, 2.8));
     // the glass tips, the water surface stays world-horizontal: that is the whole point of the shot
-    gl.rotation.z = -0.52 * tip;
+    gl.rotation.z = -0.38 * tip;
     const w = gl.userData.water;
-    w.body.rotation.z = 0.52 * tip;
+    w.body.rotation.z = 0.38 * tip;
     w.top.rotation.z = 0;
-    w.body.position.set(0, -0.055 * Math.cos(0.52 * tip) + 0.032, 0);
-    w.top.position.set(0.028 * Math.sin(0.52 * tip), -0.055 * Math.cos(0.52 * tip) + 0.032 + 0.040, 0);
+    w.body.position.set(0, -0.030 * Math.cos(0.38 * tip) + 0.014, 0);
+    w.top.position.set(0.030 * Math.sin(0.38 * tip), -0.030 * Math.cos(0.38 * tip) + 0.014 + 0.038, 0);
     assertGround('E1', [[{ position: { y: gl.position.y - 0.055 } }, 0.78, 'glass base']]);
-    camPath(c, t, 6, [0.32, 0.98, -1.16], [0.25, 0.96, -1.24], [0.10, 0.83, -1.50], [0.10, 0.84, -1.50]);
+    camPath(c, t, 6, [0.30, 0.97, -1.10], [0.24, 0.95, -1.18], [0.09, 0.84, -1.50], [0.09, 0.85, -1.50]);
     return D(0.30, 0.0018, 0.008);
   } };
 }
@@ -156,14 +170,14 @@ function shE3({ makeStage }) {
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xdfe6ea });
   const glass = glassWithWater({ fill: 0.55 }); glass.position.set(0.30, 1.14, -1.34); scene.add(glass);
   // one lens-shaped blob of water hanging in the air, and a thin stream of small droplets under it
-  const blob = water(0.042); blob.scale.set(1.0, 0.52, 1.0); scene.add(blob);
-  const stream = []; for (let i = 0; i < 9; i++) { const d = water(0.008 + (i % 3) * 0.003); scene.add(d); stream.push({ m: d, i }); }
+  const blob = water(0.105); blob.scale.set(1.0, 0.58, 1.0); scene.add(blob);
+  const stream = []; for (let i = 0; i < 12; i++) { const d = water(0.012 + (i % 3) * 0.005); scene.add(d); stream.push({ m: d, i }); }
   // counter props so the room reads as a kitchen
   const board = W.box(0.34, 0.02, 0.24, 0xa8764a, [-1.30, 0.92, -2.34]); scene.add(board);
   const bowl = W.cyl(0.13, 0.07, 0xe8e2d2, [-0.55, 0.92, -2.36], { r2: 0.16 }); scene.add(bowl);
   for (let i = 0; i < 4; i++) scene.add(W.ball(0.045, 0xc0392b, [-0.55 + (i - 1.5) * 0.06, 1.00, -2.36], { roughness: 0.5 }));
   const mug = W.cup(); mug.position.set(-2.05, 0.92, -2.30); scene.add(mug);
-  const man = person('hero'); man.root.position.set(1.30, G.floor, -1.30); man.root.rotation.y = -0.70; scene.add(man.root);
+  const man = person('hero'); man.root.position.set(0.62, G.floor, -2.05); man.root.rotation.y = 0.10; scene.add(man.root);
   const c = cam(46);
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
@@ -172,14 +186,15 @@ function shE3({ makeStage }) {
     man.setFace(g * 0.9, 0.6 * g, g);
     glass.rotation.z = 1.30 * g; glass.rotation.x = 0.15 * g;
     const w = glass.userData.water; w.body.rotation.z = -1.30 * g; w.top.rotation.z = 0;
-    blob.position.set(0.30 - 0.10 * g, 1.16 + 0.10 * g + Math.sin(t * 0.9) * 0.006, -1.24 + 0.10 * g);
+    blob.position.set(0.30 - 0.04 * g, 1.44 + 0.03 * g + Math.sin(t * 0.9) * 0.008, -1.02 + 0.06 * g);
     blob.rotation.z = Math.sin(t * 0.7) * 0.25 * g;
     stream.forEach(({ m, i }) => {
       const k = smooth(range(t, 1.4 + i * 0.12, 3.2 + i * 0.12));
-      m.position.set(0.30 - 0.10 * g + Math.sin(i * 1.7 + t * 0.4) * 0.035, 1.20 + 0.10 * g - i * 0.030 - k * 0.02, -1.24 + 0.10 * g + Math.cos(i * 2.1) * 0.030);
+      m.position.set(0.30 - 0.04 * g + Math.sin(i * 1.7 + t * 0.4) * 0.055, 1.36 + 0.03 * g - i * 0.026 - k * 0.02, -1.02 + 0.06 * g + Math.cos(i * 2.1) * 0.045);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
-    camPath(c, t, 8, [0.80, 1.40, 0.42], [0.68, 1.36, 0.22], [0.42, 1.12, -1.30], [0.40, 1.14, -1.30]);
+    camPath(c, t, 8, [0.42, 1.30, 0.10], [0.36, 1.32, -0.02], [0.30, 1.42, -1.05], [0.30, 1.44, -1.05]);
+    assertInFrame('E3', c, wp(man, 'head'));
     return D(0.90, 0.0016, 0.007);
   } };
 }

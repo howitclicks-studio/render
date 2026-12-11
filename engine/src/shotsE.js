@@ -139,7 +139,7 @@ function shE1({ makeStage }) {
   R.study(scene, { w: 6, d: 5.4, h: 3.0, wall: 0xe8ddc8 });
   const gl = glassWithWater(); gl.position.set(0.10, 0.835, -1.50); scene.add(gl);
   // the pen sits on the sightline straight through the glass, so the shaft bends in the glass
-  const pen = W.box(0.011, 0.011, 0.17, 0x22262c, [0.01, 0.786, -1.66]); pen.rotation.y = 0.9; scene.add(pen);
+  const pen = W.box(0.014, 0.014, 0.17, 0x22262c, [0.03, 0.787, -1.57]); pen.rotation.y = 0.9; scene.add(pen);
   const c = cam(44);
   return { scene, camera: c, update(t) {
     const tip = smooth(range(t, 0.3, 2.2));
@@ -195,10 +195,11 @@ function shE2({ makeStage }) {
 function shE3({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-3, 6, 5], sun: 2.2 });
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xdfe6ea });
-  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(0.66, 1.14, -1.34); scene.add(glass);
+  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(1.30, 1.14, -1.45); scene.add(glass);
+  const sink2 = S.sink(); sink2.position.set(1.30, 0.92, -2.37); sink2.scale.setScalar(0.9); scene.add(sink2);
   // one lens-shaped blob of water hanging in the air, and a thin stream of small droplets under it
   // one coherent mass of water hanging where the glass mouth was, and three droplets near it
-  const blob = water(0.086); blob.scale.set(1.06, 0.80, 1.06); scene.add(blob);
+  const blob = water(0.125); blob.scale.set(1.06, 0.80, 1.06); scene.add(blob);
   const drops = [[0.075, -0.055, 0.030, 0.024], [-0.082, -0.038, -0.020, 0.018], [0.030, 0.075, -0.045, 0.013]]
     .map(([dx, dy, dz, r]) => { const m = water(r); scene.add(m); return { m, dx, dy, dz, ph: Math.random() * 6 }; });
   // counter props so the room reads as a kitchen
@@ -206,11 +207,11 @@ function shE3({ makeStage }) {
   const bowl = W.cyl(0.13, 0.07, 0xe8e2d2, [-0.55, 0.92, -2.36], { r2: 0.16 }); scene.add(bowl);
   for (let i = 0; i < 4; i++) scene.add(W.ball(0.045, 0xc0392b, [-0.55 + (i - 1.5) * 0.06, 1.00, -2.36], { roughness: 0.5 }));
   const mug = W.cup(); mug.position.set(-2.05, 0.92, -2.30); scene.add(mug);
-  const man = person('hero'); man.root.position.set(0.62, G.floor, -2.05); man.root.rotation.y = 0.10; scene.add(man.root);
-  const c = cam(46);
+  const man = person('hero'); man.root.position.set(-0.45, G.floor, -1.95); man.root.rotation.y = -0.55; scene.add(man.root);
+  const c = cam(48);
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
-    standP(man, t, { neck: [0.14 * g, -0.20 * g, 0], head: [0.10 * g, -0.16 * g, 0], chest: [0.04 * g, -0.06 * g, 0],
+    standP(man, t, { neck: [0.10 * g, -0.34 * g, 0], head: [0.06 * g, -0.26 * g, 0], chest: [0.04 * g, -0.10 * g, 0],
       lSh: [0.18, 0, 0.16], rSh: [0.18, 0, -0.16], lEl: [-0.24, 0, 0], rEl: [-0.24, 0, 0] });
     man.setFace(g * 0.9, 0.6 * g, g);
     glass.rotation.z = 0.85 * g; glass.rotation.x = 0.12 * g;
@@ -218,15 +219,15 @@ function shE3({ makeStage }) {
     const w = glass.userData.water, qinv = glass.getWorldQuaternion(new Q()).invert();
     w.body.quaternion.copy(qinv); w.top.quaternion.copy(qinv).multiply(FLAT);
     // the water does not follow the glass: it stays where it was, drifting and wobbling a little
-    blob.position.set(0.63 + Math.sin(t * 0.7) * 0.004, 1.245 + Math.sin(t * 0.9) * 0.006, -1.34 + Math.cos(t * 0.6) * 0.004);
+    blob.position.set(1.27 + Math.sin(t * 0.7) * 0.005, 1.255 + Math.sin(t * 0.9) * 0.007, -1.42 + Math.cos(t * 0.6) * 0.005);
     blob.rotation.set(0.10 * Math.sin(t * 0.8), 0.12 * Math.sin(t * 0.5), 0.10 * Math.cos(t * 0.7));
     drops.forEach(({ m, dx, dy, dz, ph }) => {
-      m.position.set(0.63 + dx + Math.sin(t * 0.9 + ph) * 0.005, 1.245 + dy + Math.sin(t * 1.1 + ph) * 0.006, -1.34 + dz + Math.cos(t * 0.8 + ph) * 0.005);
+      m.position.set(1.27 + dx * 1.5 + Math.sin(t * 0.9 + ph) * 0.006, 1.255 + dy * 1.5 + Math.sin(t * 1.1 + ph) * 0.007, -1.42 + dz * 1.5 + Math.cos(t * 0.8 + ph) * 0.006);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
     // the counter, the sink and the hob all read in the frame, with the water mass between them
-    camPath(c, t, 8, [0.80, 1.25, 1.15], [0.72, 1.24, 1.02], [0.12, 1.12, -1.65], [0.10, 1.13, -1.63]);
+    camPath(c, t, 8, [0.05, 0.98, 1.30], [0.02, 1.00, 1.15], [0.52, 1.11, -2.05], [0.50, 1.13, -2.02]);
     assertInFrame('E3', c, wp(man, 'head'));
     assertInFrame('E3', c, blob.position.clone());
     return D(0.90, 0.0016, 0.007);
@@ -320,8 +321,11 @@ function shE6({ makeStage }) {
     // 4. hands where they belong
     ikArm(hero, 'l', V(0.54, 0.99, -1.82), V(1.05, 0.78, -1.56), V(0, 0, 1));
     ikArm(hero, 'r', V(0.70, 0.80, -1.82), V(1.15, 0.62, -1.62), V(0, 0, 1));
-    ikArm(man, 'l', V(2.36, 3.72, -2.56), V(1.94, 3.42, -2.46), V(0, 0, 1));
-    ikArm(man, 'r', V(2.74, 3.72, -2.56), V(3.16, 3.42, -2.46), V(0, 0, 1));
+    ikArm(man, 'l', V(2.36, 3.75, -2.58), V(1.94, 3.44, -2.46), V(0, 0, 1));
+    ikArm(man, 'r', V(2.74, 3.75, -2.58), V(3.16, 3.44, -2.46), V(0, 0, 1));
+    // curl both hands over the roof rail so the knuckles sit on it instead of floating under it
+    man.j.lWr.rotation.set(-1.35, 0, 0.25); man.j.rWr.rotation.set(-1.35, 0, -0.25);
+    man.root.updateMatrixWorld(true);
     // the boy's hands stop short of the shoes: the gap is the point of the shot, so assert it
     ikArm(kid, 'l', V(2.50, 1.44, -2.34), V(2.26, 1.10, -2.44), V(0, 0, 1));
     ikArm(kid, 'r', V(2.60, 1.40, -2.28), V(2.36, 1.06, -2.38), V(0, 0, 1));

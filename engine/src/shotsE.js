@@ -388,7 +388,7 @@ function shE8({ makeStage }) {
   for (let i = 0; i < 9; i++) {
     const w = 0.10 + r() * 0.16, h = 0.06 + r() * 0.10;
     const b = W.box(w, h, w * (0.7 + r() * 0.6), 0x9a9a92, [-1.3 + r() * 2.9, 0.15 + h / 2, -4.6 + r() * 1.9]);
-    b.rotation.set(r() * 0.5, r() * 3.1, r() * 0.5); scene.add(b); rubble.push(b);
+    b.rotation.set(r() * 0.5, r() * 3.1, r() * 0.5); scene.add(b); rubble.push([b, G.pave + h / 2, 'rubble ' + i]);
   }
   const c = cam(40);
   return { scene, camera: c, update(t) {
@@ -404,7 +404,7 @@ function shE8({ makeStage }) {
       if (crouch) p.root.position.set(1.6, -0.18, -5.0);
       p.setFace(0.4 * (1 - up) + 0.1, 0.3, 0.2);
     });
-    assertGround('E8', [[cr, G.road, 'car wheels'], [cr2, G.road, 'car wheels 2']].concat(rubble.map((b, i) => [b, G.pave, 'rubble ' + i])));
+    assertGround('E8', [[cr, G.road, 'car wheels'], [cr2, G.road, 'car wheels 2']].concat(rubble));
     camPath(c, t, 9, [3.9, 2.35, 3.4], [3.3, 2.15, 2.7], [0.2, 0.75, -4.6], [0.0, 0.70, -4.7]);
     return D(6.5, 0.0009, 0.005);
   } };

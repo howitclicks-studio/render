@@ -45,7 +45,8 @@ function assertGround(shot, list) {
 // Anything whose face matters has to be inside the frame. Project the head and fail the run if it is not.
 function assertInFrame(shot, camera, obj, margin = 0.92) {
   camera.updateMatrixWorld(true);
-  const p = obj.getWorldPosition(new THREE.Vector3()).project(camera);
+  const v = (obj && obj.isVector3) ? obj.clone() : obj.getWorldPosition(new THREE.Vector3());
+  const p = v.project(camera);
   if (!isFinite(p.x) || Math.abs(p.x) > margin || Math.abs(p.y) > margin || p.z > 1) {
     throw new Error('[frame] ' + shot + ': head outside the frame at ndc ' + p.x.toFixed(2) + ',' + p.y.toFixed(2));
   }

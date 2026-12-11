@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { lerp, smooth, easeOut, easeIn, easeInOut, range, clamp, V, cam, place, ikArm, shake } from './anim.js';
 import * as W from './world.js';
 import * as S from './sets.js';
+import * as R from './rooms.js';
 import { inst } from './propglb.js';
 import { person, standP, floatP, rnd, camPath } from './scenes.js';
 import { weightlessPanic } from './fable/weightlessPanic.js';
@@ -36,25 +37,22 @@ function dust(n = 14, color = 0xd8d2c4) { const g = new THREE.Group(); const par
 // the weight goes first: he is standing at his desk, the pen and the glass stay exactly where they are
 function shE0({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-3, 7, 5], sun: 2.2 });
-  S.room(scene, { w: 7, d: 6, h: 3.2, wall: 0xe8ddc8, floorKey: 'wood' });
-  const desk = S.table(1.7, 0.8, 0.78, 0xa8764a); desk.position.set(-0.4, 0, -1.5); scene.add(desk);
-  const ch = S.chair(0x8a5a36); ch.position.set(-0.4, 0, -0.6); ch.rotation.y = PI; scene.add(ch);
-  const gl = W.glass(); gl.position.set(0.05, 0.78, -1.35); scene.add(gl);
-  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.42, 0.79, -1.5]); pen.rotation.y = 0.4; scene.add(pen);
-  const paper = W.box(0.3, 0.004, 0.22, 0xf3efe2, [0.34, 0.782, -1.6]); paper.rotation.y = 0.2; scene.add(paper);
-  const rug = S.rug(0x9a6a52, 2.6, 1.7); rug.position.set(-0.2, 0.012, -1.1); scene.add(rug);
-  const man = person('seller'); man.root.position.set(0.35, 0.15, -1.2); man.root.rotation.y = -0.5; scene.add(man.root);
+  R.study(scene, { w: 7, d: 6, h: 3.2, wall: 0xe8ddc8 });
+  const gl = W.glass(); gl.position.set(0.10, 0.78, -1.45); scene.add(gl);
+  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.40, 0.785, -1.52]); pen.rotation.y = 0.4; scene.add(pen);
+  const paper = W.box(0.30, 0.004, 0.22, 0xf3efe2, [0.26, 0.782, -1.62]); paper.rotation.y = 0.2; scene.add(paper);
+  const man = person('hero'); man.root.position.set(0.92, 0.15, -0.92); man.root.rotation.y = 0.42; scene.add(man.root);
   const c = cam(44);
   return { scene, camera: c, update(t) {
     const gone = smooth(range(t, 1.4, 2.6));
     // he is lifted off his heels a couple of centimetres and starts to rotate free of the floor
-    man.root.position.set(0.35 + 0.05 * gone, 0.15 + 0.10 * gone + Math.sin(t * 1.3) * 0.012 * gone, -1.2 + 0.10 * gone);
-    man.root.rotation.set(-0.06 * gone, -0.5 + 0.10 * gone, 0.05 * gone);
+    man.root.position.set(0.92 + 0.05 * gone, 0.15 + 0.10 * gone + Math.sin(t * 1.3) * 0.012 * gone, -0.92 + 0.10 * gone);
+    man.root.rotation.set(-0.06 * gone, 0.42 + 0.10 * gone, 0.05 * gone);
     standP(man, t, { lSh: [0.10 + 0.25 * gone, 0, 0.16 + 0.3 * gone], rSh: [0.10 + 0.25 * gone, 0, -0.16 - 0.3 * gone], lEl: [-0.3 - 0.5 * gone, 0, 0], rEl: [-0.3 - 0.5 * gone, 0, 0], head: [-0.10 * gone, 0.06 * gone, 0] });
     const r = smooth(range(t, 1.7, 2.5)); man.setFace(r * 0.7, 0.5 * r, r * 0.8);
     // the pen and the glass do not move at all — that is the point of the shot
     gl.position.y = 0.78 + Math.sin(t * 0.7) * 0.0008;
-    camPath(c, t, 9, [1.95, 1.42, 1.55], [1.62, 1.34, 1.10], [0.05, 1.02, -1.35], [0.08, 1.06, -1.35]);
+    camPath(c, t, 9, [2.10, 1.42, 1.45], [1.75, 1.34, 1.02], [0.15, 1.00, -1.40], [0.18, 1.04, -1.40]);
     return D(2.4);
   } };
 }
@@ -62,22 +60,21 @@ function shE0({ makeStage }) {
 // ---------------------------------------------------------------- scene 2b: insert, the glass that does not pour
 function shE1({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-2, 6, 6], sun: 2.4 });
-  S.room(scene, { w: 5, d: 5, h: 3.0, wall: 0xe8ddc8, floorKey: 'wood', window: false });
-  const desk = S.table(1.6, 0.8, 0.78, 0xa8764a); desk.position.set(0, 0, -0.9); scene.add(desk);
-  const gl = W.glass(); gl.position.set(0, 0.78, -0.9); scene.add(gl);
+  R.study(scene, { w: 6, d: 5.4, h: 3.0, wall: 0xe8ddc8 });
+  const gl = W.glass(); gl.position.set(0.10, 0.78, -1.50); scene.add(gl);
   const drop = water(0.035); scene.add(drop);
   const drop2 = water(0.028); scene.add(drop2);
-  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.34, 0.79, -0.95]); pen.rotation.y = 0.5; scene.add(pen);
+  const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.36, 0.79, -1.55]); pen.rotation.y = 0.5; scene.add(pen);
   const c = cam(58);
   return { scene, camera: c, update(t) {
     // the glass is tipped over and the water simply stays where it was, then a bead drifts out
     const tip = smooth(range(t, 0.6, 2.6));
     gl.rotation.z = -1.15 * tip;
     const lift = smooth(range(t, 2.4, 5.2));
-    drop.position.set(0.02 - 0.05 * lift, 0.80 + 0.06 * lift, -0.9 + 0.10 * lift);
+    drop.position.set(0.12 - 0.05 * lift, 0.80 + 0.06 * lift, -1.50 + 0.10 * lift);
     drop.scale.setScalar(1 + 0.15 * Math.sin(t * 2.1));
-    drop2.position.set(-0.05 - 0.02 * lift, 0.83 + 0.02 * lift, -0.9 + 0.16 * lift);
-    camPath(c, t, 6, [0.40, 0.94, -0.30], [0.26, 0.92, -0.42], [0.0, 0.80, -0.92], [0.0, 0.84, -0.92]);
+    drop2.position.set(0.05 - 0.02 * lift, 0.83 + 0.02 * lift, -1.50 + 0.16 * lift);
+    camPath(c, t, 6, [0.52, 0.94, -1.02], [0.38, 0.92, -1.14], [0.10, 0.80, -1.52], [0.10, 0.84, -1.52]);
     return D(0.75, 0.0016, 0.007);
   } };
 }
@@ -118,24 +115,23 @@ function shE2({ makeStage }) {
 // ---------------------------------------------------------------- scene 3b: the water that will not pour
 function shE3({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-3, 6, 5], sun: 2.2 });
-  S.room(scene, { w: 5.4, d: 5, h: 3.0, wall: 0xdfe6ea, floorKey: 'tiles', window: false });
-  const cn = S.counter(3.0); cn.position.set(0, 0, -1.4); scene.add(cn);
-  const glass = W.glass(); glass.position.set(0, 0.95, -1.25); scene.add(glass);
-  const drops = []; for (let i = 0; i < 9; i++) { const d = water(0.030 + (i % 3) * 0.010); scene.add(d); drops.push({ m: d, ph: i * 0.7, sp: 0.35 + (i % 4) * 0.12 }); }
-  const man = person('hero'); man.root.position.set(1.05, 0.15, -2.35); man.root.rotation.y = PI + 0.25; scene.add(man.root);
-  const c = cam(62);
+  R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xdfe6ea });
+  const glass = W.glass(); glass.position.set(0.02, 1.22, -1.02); scene.add(glass);
+  const drops = []; for (let i = 0; i < 11; i++) { const d = water(0.026 + (i % 3) * 0.012); scene.add(d); drops.push({ m: d, ph: i * 0.7, sp: 0.35 + (i % 4) * 0.12 }); }
+  const man = person('hero'); man.root.position.set(0.0, 0.15, -1.95); man.root.rotation.y = 0.0; scene.add(man.root);
+  const c = cam(52);
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
-    standP(man, t, { neck: [-0.30 * g, 0.20 * g, 0], head: [-0.22 * g, 0.15 * g, 0], chest: [0.10 * g, 0.10 * g, 0] });
+    standP(man, t, { neck: [0.16 * g, 0.06 * g, 0], head: [0.10 * g, 0.04 * g, 0], chest: [0.05 * g, 0, 0], lSh: [0.22, 0, 0.20], rSh: [0.22, 0, -0.20], lEl: [-0.55, 0, 0], rEl: [-0.55, 0, 0] });
     man.setFace(g * 0.9, 0.6 * g, g);
-    glass.rotation.z = 1.35 * g; glass.rotation.x = 0.25 * g;
-    glass.position.y = 0.95 + 0.10 * g;
+    glass.rotation.z = 1.20 * g; glass.rotation.x = 0.20 * g;
+    glass.position.y = 1.22 + 0.04 * g;
     drops.forEach(({ m, ph, sp }) => {
       const k = smooth(range(t, 1.6 + ph * 0.10, 3.6 + ph * 0.10));
-      m.position.set(Math.sin(t * sp + ph) * 0.13, 1.00 + 0.05 * g + k * 0.30 + Math.sin(t * 0.9 + ph) * 0.03, -1.22 + Math.cos(t * sp * 0.8 + ph) * 0.13 + 0.10 * g);
+      m.position.set(0.02 + Math.sin(t * sp + ph) * 0.10, 1.20 + k * 0.16 + Math.sin(t * 0.9 + ph) * 0.02, -0.96 + Math.cos(t * sp * 0.8 + ph) * 0.10 + 0.06 * g);
       m.scale.setScalar(0.7 + 0.5 * k);
     });
-    camPath(c, t, 8, [0.95, 1.30, 0.55], [0.72, 1.26, 0.28], [0.0, 1.02, -1.25], [0.0, 1.10, -1.25]);
+    camPath(c, t, 8, [0.30, 1.32, -0.28], [0.16, 1.28, -0.42], [0.0, 1.24, -1.05], [0.0, 1.26, -1.05]);
     return D(0.95, 0.0016, 0.007);
   } };
 }
@@ -173,13 +169,18 @@ function shE5({ makeStage }) {
   const dot = new THREE.Mesh(new THREE.SphereGeometry(0.028, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffd166 })); pin.add(dot);
   const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.10, 10), new THREE.MeshBasicMaterial({ color: 0xffd166 })); stem.position.y = 0.05; pin.add(stem);
   pin.position.set(0.62, 0.90, 0.60); scene.add(pin);
-  const arc = new THREE.Mesh(new THREE.TorusGeometry(1.285, 0.005, 6, 120, 0.75), new THREE.MeshBasicMaterial({ color: 0x9fe0ff, transparent: true, opacity: 0.75, depthWrite: false }));
-  arc.rotation.set(PI / 2, 0, 0.35); scene.add(arc);
+  const dots = new THREE.Group();
+  for (let i = 0; i < 22; i++) {
+    const a = 0.35 + i * 0.045;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), new THREE.MeshBasicMaterial({ color: 0x9fe0ff, transparent: true, opacity: 0.35 + 0.55 * (i / 21) }));
+    m.position.set(Math.cos(a) * 1.262, 0, Math.sin(a) * 1.262); dots.add(m);
+  }
+  scene.add(dots);
   const c = cam(36);
   return { scene, camera: c, update(t) {
     e.userData.body.rotation.y = 0.4 + t * 0.10;
     e.userData.cloud.rotation.y = 0.4 + t * 0.13;
-    arc.rotation.z = 0.35 + t * 0.10;
+    dots.rotation.y = 0.4 + t * 0.10;
     pin.rotation.y = -t * 0.10;
     camPath(c, t, 10, [-2.45, 1.15, 3.05], [-1.75, 1.00, 3.45], [0, 0.10, 0], [0, 0.05, 0]);
     return D(3.4, 0.0008, 0.005);
@@ -189,37 +190,37 @@ function shE5({ makeStage }) {
 // ---------------------------------------------------------------- scene 6: the last seconds, holding on
 function shE6({ makeStage }) {
   const scene = makeStage(STG); S.street(scene, { trees: false });
-  const post = W.lampPost(4.4); post.position.set(0.5, 0.075, -4.9); scene.add(post);
-  const hero = person('hero'); hero.root.position.set(0.5, 1.55, -4.55); hero.root.rotation.y = PI; scene.add(hero.root);
-  const cr = car(0xd8d8d8); cr.position.set(3.4, 1.15, -3.9); cr.rotation.set(0.05, PI / 2 + 0.2, 0.10); scene.add(cr);
+  const post = W.lampPost(4.4); post.position.set(0.55, 0.075, -4.70); scene.add(post);
+  const hero = person('hero'); hero.root.position.set(0.55, 1.45, -4.32); hero.root.rotation.y = PI; scene.add(hero.root);
+  const cr = car(0xd8d8d8); cr.position.set(3.15, 1.05, -3.65); cr.rotation.set(0.05, PI / 2 + 0.15, 0.10); scene.add(cr);
   W.bounceRig(scene, cr, { intensity: 3.4, distance: 6 });
-  const man = person('seller'); man.root.position.set(3.40, 0.72, -2.62); man.root.rotation.y = PI * 0.5; scene.add(man.root);
-  const kid = person('kid1'); kid.root.position.set(3.05, 0.55, -1.95); kid.root.rotation.y = -0.25; scene.add(kid.root);
+  const man = person('seller'); man.root.position.set(3.15, 0.70, -2.32); man.root.rotation.y = PI * 0.5; scene.add(man.root);
+  const kid = person('kid1'); kid.root.position.set(2.95, 0.35, -1.50); kid.root.rotation.y = -0.15; scene.add(kid.root);
   const c = cam(27);
   return { scene, camera: c, update(t) {
     // the hero has both arms round the pole and his feet off the ground
-    hero.root.position.set(0.5 + Math.sin(t * 0.9) * 0.02, 1.55 + Math.sin(t * 0.7) * 0.03, -4.55);
+    hero.root.position.set(0.55 + Math.sin(t * 0.9) * 0.02, 1.45 + Math.sin(t * 0.7) * 0.03, -4.32);
     hero.root.rotation.set(0.10, PI, Math.sin(t * 0.6) * 0.05);
     hero.setPose({ chest: [0.12, 0, 0], neck: [-0.15, 0.1, 0], head: [-0.1, 0.1, 0], lSh: [1.25, 0, 0.42], rSh: [1.25, 0, -0.42], lEl: [-1.5, 0, 0], rEl: [-1.5, 0, 0],
       lHip: [0.25, 0, 0.16], rHip: [0.15, 0, -0.16], lKn: [0.55, 0, 0], rKn: [0.75, 0, 0] });
     hero.setFace(1, 0.9, 1);
     // the man hangs off the car door, the boy reaches up for him and cannot close the gap
-    man.root.position.set(3.40 + Math.sin(t * 0.8) * 0.03, 0.72 + Math.sin(t * 0.6) * 0.04, -2.62);
+    man.root.position.set(3.15 + Math.sin(t * 0.8) * 0.03, 0.70 + Math.sin(t * 0.6) * 0.04, -2.32);
     man.root.rotation.set(0.10, PI * 0.5, 0.10 * Math.sin(t * 0.7));
     man.setPose({ chest: [0.10, 0.06, 0], neck: [-0.20, 0, 0], head: [-0.15, 0.05, 0], lSh: [-0.10, 0, 2.45], rSh: [0.55, 0, -0.30], lEl: [-0.15, 0, 0], rEl: [-0.75, 0, 0], lHip: [0.35, 0, 0.10], rHip: [0.15, 0, -0.10], lKn: [0.85, 0, 0], rKn: [0.55, 0, 0] });
     man.setFace(1, 0.85, 1);
     const reach = smooth(range(t, 0.6, 3.0));
-    kid.root.position.set(3.05, 0.55 + 0.16 * reach + Math.sin(t * 1.4) * 0.02, -1.95 - 0.10 * reach);
-    kid.root.rotation.set(-0.10, -0.25 + 0.15 * reach, 0.05);
+    kid.root.position.set(2.95, 0.35 + 0.14 * reach + Math.sin(t * 1.4) * 0.02, -1.50 - 0.08 * reach);
+    kid.root.rotation.set(-0.12, -0.15 + 0.10 * reach, 0.05);
     kid.setPose({ chest: [-0.10, 0.05, 0], neck: [-0.25, 0, 0], head: [-0.20, 0, 0],
       lSh: [1.55 * reach, 0, 0.30], rSh: [1.55 * reach, 0, -0.30], lEl: [-0.35 - 0.2 * reach, 0, 0], rEl: [-0.35 - 0.2 * reach, 0, 0],
       lHip: [0.55, 0, 0.12], rHip: [0.35, 0, -0.12], lKn: [0.95, 0, 0], rKn: [1.15, 0, 0] });
     kid.setFace(1, 1, 1);
     scene.updateMatrixWorld(true);
     const S0 = wp(hero, 'lSh');
-    ikArm(hero, 'l', V(0.42, 1.62, -4.86), V(0.9, 1.3, -4.4), V(0, 0, 1));
-    ikArm(hero, 'r', V(0.58, 1.40, -4.86), V(1.0, 1.1, -4.5), V(0, 0, 1));
-    camPath(c, t, 10, [2.55, 1.80, 1.35], [2.05, 1.66, 1.05], [1.85, 1.45, -3.30], [1.75, 1.35, -3.50]);
+    ikArm(hero, 'l', V(0.47, 1.52, -4.66), V(0.95, 1.25, -4.15), V(0, 0, 1));
+    ikArm(hero, 'r', V(0.63, 1.30, -4.66), V(1.05, 1.05, -4.25), V(0, 0, 1));
+    camPath(c, t, 10, [1.95, 1.55, 1.15], [1.72, 1.46, 0.85], [1.85, 1.30, -3.20], [1.80, 1.24, -3.35]);
     return D(3.0, 0.0012, 0.006);
   } };
 }
@@ -245,7 +246,8 @@ function shE7({ makeStage }) {
     floaters.forEach(({ o, y0, y1, spin }, i) => {
       const k = Math.pow(clamp((t - 0.8 - i * 0.08) / 5.0), 1.7);
       o.position.y = lerp(y0, y1, k);
-      o.rotation.x += 0.0; o.rotation.z = 0.2 + spin * k * 0.9;
+      o.rotation.x = 0.15 + spin * k * 2.4;
+      o.rotation.z = 0.2 + spin * k * 1.9;
     });
     if (t > 5.6) { d.visible = true; const k = smooth(range(t, 5.6, 7.0)); d.userData.parts.forEach((m, i) => { const a = i * 0.4; m.position.set(Math.cos(a) * 0.35 * k, 0.06 + 0.25 * k * (1 - k) * 2, -4.3 + Math.sin(a) * 0.35 * k); m.material.opacity = 0.45 * (1 - k); m.scale.setScalar(0.6 + k); }); }
     // he is back on his feet and grabs the pole as it lands
@@ -264,7 +266,9 @@ function shE7({ makeStage }) {
     panic(man, t, 5.1, 0.55 * (1 - fall));
     man.root.position.set(2.7, 0.15, -3.5 + 0.1 * (1 - fall));
     man.setFace(1, 0.7, 1);
-    camPath(c, t, 9, [3.4, 1.35, 1.35], [2.6, 1.30, 0.75], [1.6, 1.60, -4.4], [1.5, 1.20, -4.4]);
+    const hit = smooth(range(t, 5.4, 6.4)) * (1 - smooth(range(t, 6.4, 7.6)));
+    const sh2 = shake(t, 1.6 + 3.4 * hit, 3);
+    place(c, [lerp(3.4, 2.6, smooth(clamp(t / 9))) + sh2[0] * 2.2, lerp(1.35, 1.30, smooth(clamp(t / 9))) + sh2[1] * 2.2, lerp(1.35, 0.75, smooth(clamp(t / 9)))], [1.55, lerp(1.60, 1.18, smooth(clamp(t / 9))), -4.4]);
     return D(3.2, 0.0012, 0.006);
   } };
 }
@@ -281,9 +285,15 @@ function shE8({ makeStage }) {
   const sign = W.box(1.1, 0.7, 0.07, 0x2f6fb0, [1.9, 0.12, -5.05]); sign.rotation.set(-1.45, 0.3, 0.2); scene.add(sign);
   const ch = S.chair(0x8a5a36); ch.position.set(-0.6, 0.1, -5.45); ch.rotation.set(0.5, 0.9, 0.3); scene.add(ch);
   const fallen = W.lampPost(4.2); fallen.position.set(1.1, 0.10, -3.6); fallen.rotation.set(0, 0.35, 1.50); scene.add(fallen);
+  const crack = W.tex().cracks.clone(); crack.needsUpdate = true;
+  const pane = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.6), new THREE.MeshStandardMaterial({ map: crack, transparent: true, opacity: 0.85, roughness: 0.4, metalness: 0.1, side: THREE.DoubleSide }));
+  pane.position.set(-2.2, 1.55, -7.9); scene.add(pane);
+  const cw = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.5), new THREE.MeshStandardMaterial({ map: crack, transparent: true, opacity: 0.75, roughness: 0.2, metalness: 0.2, side: THREE.DoubleSide }));
+  cw.position.set(-2.35, 1.02, -2.4); cw.rotation.set(-0.35, PI / 2, 0); scene.add(cw);
+  for (let i = 0; i < 7; i++) { const b = W.box(0.22, 0.16, 0.2, 0xa8764a, [-1.9 + i * 0.42, 0.10, -3.9 - (i % 3) * 0.3]); b.rotation.set(0.2 * i, i * 0.7, 0.15 * i); scene.add(b); }
   const stall = W.stall({ w: 1.8, awn: 'stripe2', goods: 'orange', seed: 7 }); stall.position.set(-2.6, 0.10, -4.3); stall.rotation.set(0.25, 0.6, 1.30); scene.add(stall);
   for (let i = 0; i < 10; i++) { const o = i % 2 ? W.orange(0.06) : W.box(0.3, 0.2, 0.25, 0xb08a5c, [0, 0, 0]); o.position.set(-2.0 + r() * 2.6, 0.10 + r() * 0.12, -3.2 - r() * 1.4); scene.add(o); }
-  const P = [['hero', 0.2, -6.1, 0.3], ['seller', 2.9, -6.0, -0.4], ['woman1', -1.6, -6.2, 0.5]].map(([n, x, z, ry]) => { const p = person(n); p.root.position.set(x, 0.15, z); p.root.rotation.y = ry; scene.add(p.root); return { p, x, z, ry }; });
+  const P = [['hero', 0.2, -6.1, 0.3], ['seller', 2.9, -6.0, -0.4], ['woman1', -1.6, -6.2, 0.5], ['bro', 1.6, -5.0, -1.2]].map(([n, x, z, ry]) => { const p = person(n); p.root.position.set(x, 0.15, z); p.root.rotation.y = ry; scene.add(p.root); return { p, x, z, ry }; });
   const c = cam(40);
   return { scene, camera: c, update(t) {
     const up = smooth(range(t, 0.6, 4.0));
@@ -291,7 +301,11 @@ function shE8({ makeStage }) {
       const k = smooth(range(t, 0.4 + i * 0.5, 2.4 + i * 0.5));
       p.root.position.set(x, 0.15 + 0.10 * (1 - k), z);
       p.root.rotation.set(-0.35 * (1 - k), ry, 0.10 * (1 - k) * Math.sin(i + t));
-      standP(p, t + i, { chest: [-0.2 * (1 - k), 0, 0], neck: [-0.1 * (1 - k), 0, 0], lSh: [0.4 * (1 - k), 0, 0.2], rSh: [0.4 * (1 - k), 0, -0.2], lEl: [-0.5 * (1 - k), 0, 0], rEl: [-0.5 * (1 - k), 0, 0] });
+      const crouch = i === 3 ? 1 : 0;
+      standP(p, t + i, { chest: [-0.2 * (1 - k) - 0.55 * crouch, 0, 0], neck: [-0.1 * (1 - k) + 0.30 * crouch, 0, 0], head: [0.10 * crouch, 0, 0],
+        lSh: [0.4 * (1 - k) + 0.85 * crouch, 0, 0.2], rSh: [0.4 * (1 - k) + 0.85 * crouch, 0, -0.2], lEl: [-0.5 * (1 - k) - 0.7 * crouch, 0, 0], rEl: [-0.5 * (1 - k) - 0.7 * crouch, 0, 0],
+        lHip: [1.15 * crouch, 0, 0.16 * crouch], rHip: [1.15 * crouch, 0, -0.16 * crouch], lKn: [1.55 * crouch, 0, 0], rKn: [1.55 * crouch, 0, 0] });
+      if (crouch) p.root.position.set(1.6, -0.18, -5.0);
       p.setFace(0.4 * (1 - up) + 0.1, 0.3, 0.2);
     });
     camPath(c, t, 9, [3.9, 2.35, 3.4], [3.3, 2.15, 2.7], [0.2, 0.75, -4.6], [0.0, 0.70, -4.7]);
@@ -302,10 +316,8 @@ function shE8({ makeStage }) {
 // ---------------------------------------------------------------- scene 9: the ordinary things
 function shE9({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-2, 6, 6], sun: 2.0 });
-  S.room(scene, { w: 6.4, d: 5.6, h: 3.1, wall: 0xf0e2c8, floorKey: 'wood' });
-  const bed = S.bed(0x4a78b8); bed.position.set(-1.2, 0, -1.4); scene.add(bed);
-  const side = S.table(0.55, 0.45, 0.55, 0xa8764a); side.position.set(0.45, 0, -1.7); scene.add(side);
-  const cup = W.cup(); cup.position.set(0.45, 0.56, -1.7); scene.add(cup);
+  R.bedroom(scene, { w: 6.4, d: 5.6, h: 3.1, wall: 0xf0e2c8 });
+  const cup = W.cup(); cup.position.set(0.55, 0.49, -1.65); scene.add(cup);
   const ch = S.chair(0x8a5a36); ch.position.set(2.0, 0, -0.9); ch.rotation.y = -0.7; scene.add(ch);
   const man = person('hero'); man.root.position.set(0.05, 0.62, -1.1); man.root.rotation.y = 1.9; scene.add(man.root);
   const c = cam(42);
@@ -315,16 +327,16 @@ function shE9({ makeStage }) {
     standP(man, t, { chest: [0.10, -0.08, 0], neck: [-0.16, -0.06, 0], head: [-0.10, -0.04, 0],
       lHip: [0.10, 0, 0.10], rHip: [0.06, 0, -0.10], lKn: [0.06, 0, 0], rKn: [0.06, 0, 0],
       lSh: [0.12, 0, 0.16], rSh: [0.15 + 0.35 * down, 0, -0.16], lEl: [-0.35, 0, 0], rEl: [-0.35 - 0.55 * down, 0, 0] });
-    man.root.position.set(0.30, 0.15 - 0.01 * down, -0.95);
+    man.root.position.set(0.52, 0.15 - 0.01 * down, -1.15);
     man.setFace(0.15, 0.1, 0.05);
     scene.updateMatrixWorld(true);
     // the hand goes to the cup and lifts it a few centimetres — it has weight again
     const grip = smooth(range(t, 2.2, 4.4));
-    const cupTarget = V(0.44, 0.60 + 0.12 * grip, -1.60);
+    const cupTarget = V(0.55, 0.52 + 0.12 * grip, -1.62);
     ikArm(man, 'r', cupTarget, V(0.9, 0.5, -1.2), V(0, 0, 1));
     cup.position.set(cupTarget.x, cupTarget.y - 0.02, cupTarget.z);
     cup.rotation.z = 0.05 * grip;
-    camPath(c, t, 9, [1.85, 1.15, 1.35], [1.50, 1.08, 0.95], [0.30, 0.75, -1.45], [0.28, 0.72, -1.45]);
+    camPath(c, t, 9, [1.95, 1.20, 1.45], [1.55, 1.12, 1.05], [0.25, 0.78, -1.35], [0.22, 0.74, -1.35]);
     return D(2.0, 0.0012, 0.006);
   } };
 }

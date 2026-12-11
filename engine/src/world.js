@@ -65,6 +65,19 @@ export function tex() {
       for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) { const t = 0.84 + ((r * 2 + c) % 3) * 0.07; g.fillStyle = 'rgb(' + Math.round(146 * t) + ',' + Math.round(140 * t) + ',' + Math.round(129 * t) + ')'; g.fillRect(c * w / 2 + 2, r * h / 2 + 2, w / 2 - 4, h / 2 - 4); }
       for (let i = 0; i < 1200; i++) { g.fillStyle = Math.random() > .5 ? 'rgba(104,100,92,0.40)' : 'rgba(186,182,172,0.30)'; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
     }, [1, 1]),
+    cracks: canvasTex(256, 256, (g, w, h) => {
+      g.clearRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 2.2; g.lineCap = 'round';
+      const cx = w * 0.42, cy = h * 0.55;
+      for (let i = 0; i < 14; i++) {
+        const a = i * 0.45 + 0.2; let x = cx, y = cy;
+        g.beginPath(); g.moveTo(x, y);
+        for (let k = 0; k < 5; k++) { const r = 12 + k * 16; x = cx + Math.cos(a + k * 0.22) * r; y = cy + Math.sin(a + k * 0.22) * r * 0.85; g.lineTo(x, y); }
+        g.stroke();
+      }
+      for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(cx, cy, 8 + i * 13, 0, 7); g.stroke(); }
+      g.fillStyle = 'rgba(235,245,255,0.22)'; g.beginPath(); g.arc(cx, cy, 26, 0, 7); g.fill();
+    }, [1, 1]),
     lock: canvasTex(180, 390, (g, w, h) => {
       const sky = g.createLinearGradient(0, 0, w * 0.6, h);
       sky.addColorStop(0, '#1b3b6b'); sky.addColorStop(0.45, '#2f6fa8'); sky.addColorStop(1, '#7fc3e0');

@@ -276,10 +276,10 @@ function shE3({ makeStage }) {
   for (let i = 0; i < 5; i++) scene.add(W.box(0.02, 0.72, 0.01, 0x24403c, [-2.2 + i * 0.75, 0.06, -2.08]));
   // the window the key comes through, on the right wall
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.55), new THREE.MeshBasicMaterial({ color: 0xffe3b8 }));
-  glow.rotation.y = -Math.PI / 2; glow.position.set(2.98, 1.42, -1.00); scene.add(glow);
-  scene.add(W.box(0.05, 1.66, 0.06, 0xf7f2e8, [2.96, 1.42, -1.00]));
-  scene.add(W.box(0.05, 0.06, 1.36, 0xf7f2e8, [2.96, 1.42, -1.00]));
-  scene.add(W.box(0.14, 0.07, 1.42, 0xf7f2e8, [2.94, 0.62, -1.00]));
+  glow.rotation.y = -Math.PI / 2; glow.position.set(2.98, 1.42, -1.645); scene.add(glow);
+  scene.add(W.box(0.05, 1.66, 0.06, 0xf7f2e8, [2.96, 1.42, -1.645]));
+  scene.add(W.box(0.05, 0.06, 1.36, 0xf7f2e8, [2.96, 1.42, -1.645]));
+  scene.add(W.box(0.14, 0.07, 1.42, 0xf7f2e8, [2.94, 0.62, -1.645]));
   // the mass of water that stayed behind when the glass tipped, chest height, right half of frame
   const MX = 0.85, MY = 1.43, MZ = 0.43;
   const blob = waterLens(0.14); blob.scale.set(1.08, 0.90, 1.08); scene.add(blob);

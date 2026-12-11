@@ -24,9 +24,9 @@ export function room(scene, { w = 7, d = 6, h = 3.2, wall = 0xf0e2c8, floorKey =
   if (win) {
     const wx = w * 0.18, wy = 1.75, ww = 1.50, wh = 1.20, rev = 0.16;
     // an actual outside: sky gradient, a warm band at the horizon, and the building opposite
-    const sky = new THREE.Mesh(new THREE.PlaneGeometry(ww * 1.4, wh * 1.4), new THREE.MeshBasicMaterial({ color: 0xa9cdf0 }));
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ color: 0xa9cdf0 }));
     sky.position.set(wx, wy + 0.10, -d / 2 + 0.020); g.add(sky);
-    const horizon = new THREE.Mesh(new THREE.PlaneGeometry(ww * 1.4, 0.26), new THREE.MeshBasicMaterial({ color: 0xe8dcc4 }));
+    const horizon = new THREE.Mesh(new THREE.PlaneGeometry(ww, 0.26), new THREE.MeshBasicMaterial({ color: 0xe8dcc4 }));
     horizon.position.set(wx, wy - 0.34, -d / 2 + 0.022); g.add(horizon);
     const tower = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.62), new THREE.MeshBasicMaterial({ color: 0x9fb0be }));
     tower.position.set(wx + 0.42, wy - 0.20, -d / 2 + 0.024); g.add(tower);

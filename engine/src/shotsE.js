@@ -61,7 +61,7 @@ function assertGap(shot, a, b, lo, hi, label) {
   if (!isFinite(d) || d < lo || d > hi) throw new Error('[gap] ' + shot + ': ' + label + ' is ' + d.toFixed(3) + ' m, expected ' + lo + '-' + hi);
 }
 // Anything whose face matters has to be inside the frame. Project the head and fail the run if it is not.
-function assertInFrame(shot, camera, obj, margin = 1.35) {
+function assertInFrame(shot, camera, obj, margin = 0.94) {
   camera.updateMatrixWorld(true);
   const v = (obj && obj.isVector3) ? obj.clone() : obj.getWorldPosition(new THREE.Vector3());
   const p = v.project(camera);
@@ -91,6 +91,9 @@ function glassWithWater({ rTop = 0.042, rBot = 0.035, h = 0.115, fill = 0.66 } =
   top.rotation.x = -Math.PI / 2; top.position.y = -h / 2 + wh + 0.007;
   g.add(top);
   top.visible = false;
+  const men = new THREE.Mesh(new THREE.TorusGeometry(rw, 0.0016, 8, 64),
+    new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0.0, transmission: 0.6, thickness: 0.002, ior: 1.33, emissive: 0x2a3a44, emissiveIntensity: 0.35 }));
+  men.rotation.x = Math.PI / 2; men.position.y = -h / 2 + wh + 0.007; g.add(men);
   g.userData.water = { body, top };
   return g;
 }
@@ -139,7 +142,7 @@ function shE1({ makeStage }) {
   R.study(scene, { w: 6, d: 5.4, h: 3.0, wall: 0xe8ddc8 });
   const gl = glassWithWater(); gl.position.set(0.10, 0.835, -1.50); scene.add(gl);
   // the pen sits on the sightline straight through the glass, so the shaft bends in the glass
-  const pen = W.box(0.014, 0.014, 0.17, 0x22262c, [0.03, 0.787, -1.57]); pen.rotation.y = 0.9; scene.add(pen);
+  const pen = W.box(0.014, 0.014, 0.19, 0x22262c, [0.02, 0.787, -1.60]); pen.rotation.y = 0.62; scene.add(pen);
   const c = cam(44);
   return { scene, camera: c, update(t) {
     const tip = smooth(range(t, 0.3, 2.2));
@@ -195,7 +198,7 @@ function shE2({ makeStage }) {
 function shE3({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-3, 6, 5], sun: 2.2 });
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xdfe6ea });
-  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(1.30, 1.14, -1.45); scene.add(glass);
+  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(1.05, 1.16, -0.55); scene.add(glass);
   const sink2 = S.sink(); sink2.position.set(1.30, 0.92, -2.37); sink2.scale.setScalar(0.9); scene.add(sink2);
   // one lens-shaped blob of water hanging in the air, and a thin stream of small droplets under it
   // one coherent mass of water hanging where the glass mouth was, and three droplets near it
@@ -219,15 +222,15 @@ function shE3({ makeStage }) {
     const w = glass.userData.water, qinv = glass.getWorldQuaternion(new Q()).invert();
     w.body.quaternion.copy(qinv); w.top.quaternion.copy(qinv).multiply(FLAT);
     // the water does not follow the glass: it stays where it was, drifting and wobbling a little
-    blob.position.set(1.27 + Math.sin(t * 0.7) * 0.005, 1.255 + Math.sin(t * 0.9) * 0.007, -1.42 + Math.cos(t * 0.6) * 0.005);
+    blob.position.set(1.02 + Math.sin(t * 0.7) * 0.006, 1.275 + Math.sin(t * 0.9) * 0.008, -0.52 + Math.cos(t * 0.6) * 0.006);
     blob.rotation.set(0.10 * Math.sin(t * 0.8), 0.12 * Math.sin(t * 0.5), 0.10 * Math.cos(t * 0.7));
     drops.forEach(({ m, dx, dy, dz, ph }) => {
-      m.position.set(1.27 + dx * 1.5 + Math.sin(t * 0.9 + ph) * 0.006, 1.255 + dy * 1.5 + Math.sin(t * 1.1 + ph) * 0.007, -1.42 + dz * 1.5 + Math.cos(t * 0.8 + ph) * 0.006);
+      m.position.set(1.02 + dx * 1.6 + Math.sin(t * 0.9 + ph) * 0.006, 1.275 + dy * 1.6 + Math.sin(t * 1.1 + ph) * 0.007, -0.52 + dz * 1.6 + Math.cos(t * 0.8 + ph) * 0.006);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
     // the counter, the sink and the hob all read in the frame, with the water mass between them
-    camPath(c, t, 8, [0.05, 0.98, 1.30], [0.02, 1.00, 1.15], [0.52, 1.11, -2.05], [0.50, 1.13, -2.02]);
+    camPath(c, t, 8, [0.10, 1.05, 1.35], [0.06, 1.07, 1.20], [0.75, 1.15, -1.90], [0.72, 1.17, -1.88]);
     assertInFrame('E3', c, wp(man, 'head'));
     assertInFrame('E3', c, blob.position.clone());
     return D(0.90, 0.0016, 0.007);
@@ -321,10 +324,9 @@ function shE6({ makeStage }) {
     // 4. hands where they belong
     ikArm(hero, 'l', V(0.54, 0.99, -1.82), V(1.05, 0.78, -1.56), V(0, 0, 1));
     ikArm(hero, 'r', V(0.70, 0.80, -1.82), V(1.15, 0.62, -1.62), V(0, 0, 1));
-    ikArm(man, 'l', V(2.36, 3.75, -2.58), V(1.94, 3.44, -2.46), V(0, 0, 1));
-    ikArm(man, 'r', V(2.74, 3.75, -2.58), V(3.16, 3.44, -2.46), V(0, 0, 1));
-    // curl both hands over the roof rail so the knuckles sit on it instead of floating under it
-    man.j.lWr.rotation.set(-1.35, 0, 0.25); man.j.rWr.rotation.set(-1.35, 0, -0.25);
+    ikArm(man, 'l', V(2.40, 3.77, -2.80), V(1.98, 3.46, -2.58), V(0, 0, 1));
+    ikArm(man, 'r', V(2.70, 3.77, -2.80), V(3.12, 3.46, -2.58), V(0, 0, 1));
+    man.j.lWr.rotation.set(-0.55, 0, 0); man.j.rWr.rotation.set(-0.55, 0, 0);
     man.root.updateMatrixWorld(true);
     // the boy's hands stop short of the shoes: the gap is the point of the shot, so assert it
     ikArm(kid, 'l', V(2.50, 1.44, -2.34), V(2.26, 1.10, -2.44), V(0, 0, 1));

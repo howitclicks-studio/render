@@ -67,7 +67,7 @@ export function tex() {
     }, [1, 1]),
     cracks: canvasTex(256, 256, (g, w, h) => {
       g.clearRect(0, 0, w, h);
-      g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 2.2; g.lineCap = 'round';
+      g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 7.5; g.lineCap = 'round';
       const cx = w * 0.42, cy = h * 0.55;
       for (let i = 0; i < 14; i++) {
         const a = i * 0.45 + 0.2; let x = cx, y = cy;
@@ -75,6 +75,13 @@ export function tex() {
         for (let k = 0; k < 5; k++) { const r = 12 + k * 16; x = cx + Math.cos(a + k * 0.22) * r; y = cy + Math.sin(a + k * 0.22) * r * 0.85; g.lineTo(x, y); }
         g.stroke();
       }
+      g.strokeStyle = 'rgba(20,26,32,0.55)'; g.lineWidth = 2.4;
+      for (let i = 0; i < 14; i++) { const a = i * 0.45 + 0.2; let x = cx, y = cy;
+        g.beginPath(); g.moveTo(x, y);
+        for (let k = 0; k < 5; k++) { const r = 12 + k * 16; x = cx + Math.cos(a + k * 0.22) * r; y = cy + Math.sin(a + k * 0.22) * r * 0.85; g.lineTo(x, y); }
+        g.stroke();
+      }
+      g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 5.0;
       for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(cx, cy, 8 + i * 13, 0, 7); g.stroke(); }
       g.fillStyle = 'rgba(235,245,255,0.22)'; g.beginPath(); g.arc(cx, cy, 26, 0, 7); g.fill();
     }, [1, 1]),

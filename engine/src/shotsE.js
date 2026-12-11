@@ -30,6 +30,10 @@ function atmo(radius, color = 0x5fa8ff, power = 2.8, strength = 0.9) {
   });
   return new THREE.Mesh(new THREE.SphereGeometry(radius, 96, 64), m);
 }
+function spaceClean(scene) {
+  if (scene.userData.sky) scene.userData.sky.visible = false;
+  scene.traverse(o => { if (o.isMesh && o.material && (o.material.type === 'ShadowMaterial' || o.material.isShadowMaterial)) o.visible = false; });
+}
 function water(r = 0.055) { return new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), new THREE.MeshStandardMaterial({ color: 0xcfe8f6, transparent: true, opacity: 0.42, roughness: 0.05, metalness: 0.0 })); }
 function dust(n = 14, color = 0xd8d2c4) { const g = new THREE.Group(); const parts = []; for (let i = 0; i < n; i++) { const m = W.ball(0.05 + (i % 3) * 0.02, color, [0, 0, 0], { roughness: 1, transparent: true, opacity: 0.5 }); g.add(m); parts.push(m); } g.userData.parts = parts; return g; }
 
@@ -61,21 +65,30 @@ function shE0({ makeStage }) {
 function shE1({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-2, 6, 6], sun: 2.4 });
   R.study(scene, { w: 6, d: 5.4, h: 3.0, wall: 0xe8ddc8 });
-  const gl = W.glass(); gl.position.set(0.10, 0.78, -1.50); scene.add(gl);
-  const drop = water(0.035); scene.add(drop);
-  const drop2 = water(0.028); scene.add(drop2);
+  const gl = W.glass(); gl.position.set(0.10, 0.80, -1.50); scene.add(gl);
+  const wbody = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.028, 0.062, 28), new THREE.MeshStandardMaterial({ color: 0x8fc7e8, transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.0 }));
+  scene.add(wbody);
+  const meniscus = new THREE.Mesh(new THREE.CylinderGeometry(0.0315, 0.0315, 0.003, 28), new THREE.MeshStandardMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.85, roughness: 0.02, metalness: 0.0, emissive: 0x2a5a78, emissiveIntensity: 0.35 }));
+  scene.add(meniscus);
+  const drop = water(0.030); scene.add(drop);
+  const drop2 = water(0.024); scene.add(drop2);
   const pen = W.box(0.012, 0.012, 0.16, 0x22262c, [0.36, 0.79, -1.55]); pen.rotation.y = 0.5; scene.add(pen);
   const c = cam(58);
   return { scene, camera: c, update(t) {
     // the glass is tipped over and the water simply stays where it was, then a bead drifts out
     const tip = smooth(range(t, 0.6, 2.6));
-    gl.rotation.z = -1.15 * tip;
+    gl.rotation.z = -0.62 * tip;
+    // the water keeps its surface level while the glass tips around it
+    wbody.position.set(0.10 - 0.006 * tip, 0.795, -1.50);
+    meniscus.position.set(0.10 - 0.006 * tip, 0.826, -1.50);
+    wbody.rotation.z = 0; meniscus.rotation.z = 0;
+    wbody.visible = tip > 0.02; meniscus.visible = tip > 0.02;
     const lift = smooth(range(t, 2.4, 5.2));
-    drop.position.set(0.12 - 0.05 * lift, 0.80 + 0.06 * lift, -1.50 + 0.10 * lift);
+    drop.position.set(0.10 + 0.05 * lift, 0.86 + 0.08 * lift, -1.50 + 0.06 * lift);
     drop.scale.setScalar(1 + 0.15 * Math.sin(t * 2.1));
-    drop2.position.set(0.05 - 0.02 * lift, 0.83 + 0.02 * lift, -1.50 + 0.16 * lift);
-    camPath(c, t, 6, [0.52, 0.94, -1.02], [0.38, 0.92, -1.14], [0.10, 0.80, -1.52], [0.10, 0.84, -1.52]);
-    return D(0.75, 0.0016, 0.007);
+    drop2.position.set(0.06 - 0.02 * lift, 0.89 + 0.03 * lift, -1.46 + 0.10 * lift);
+    camPath(c, t, 6, [0.36, 0.90, -1.14], [0.28, 0.89, -1.22], [0.10, 0.82, -1.50], [0.10, 0.84, -1.50]);
+    return D(0.42, 0.0018, 0.008);
   } };
 }
 
@@ -139,12 +152,11 @@ function shE3({ makeStage }) {
 // ---------------------------------------------------------------- scene 4: the ocean planet and its air
 function shE4({ makeStage }) {
   const scene = makeStage({ shadowSize: 6, sunDir: [6, 3, 5], sun: 3.4 });
-  scene.background = new THREE.Color(0x03060f); if (scene.userData.sky) scene.userData.sky.visible = false;
+  scene.background = new THREE.Color(0x03060f); spaceClean(scene);
   scene.add(W.stars(2200, 70, 11));
   const e = W.earth(1.35); scene.add(e);
   // the air: a thin shell that only reads at the limb
-  const air = atmo(1.35 * 1.035, 0x8cc8ff, 2.6, 1.15); scene.add(air);
-  const air2 = atmo(1.35 * 1.085, 0x3f86d8, 3.4, 0.65); scene.add(air2);
+  scene.add(atmo(1.35 * 1.045, 0x8cc8ff, 3.6, 0.95));
   const sun = new THREE.DirectionalLight(0xfff0dc, 3.0); sun.position.set(5, 2.2, 3.4); scene.add(sun);
   const c = cam(38);
   return { scene, camera: c, update(t) {
@@ -159,10 +171,10 @@ function shE4({ makeStage }) {
 // ---------------------------------------------------------------- scene 5: the ground is moving under you
 function shE5({ makeStage }) {
   const scene = makeStage({ shadowSize: 6, sunDir: [5, 3, 5], sun: 3.0 });
-  scene.background = new THREE.Color(0x04060e); if (scene.userData.sky) scene.userData.sky.visible = false;
+  scene.background = new THREE.Color(0x04060e); spaceClean(scene);
   scene.add(W.stars(1600, 70, 7));
   const e = W.earth(1.25); scene.add(e);
-  e.add(atmo(1.25 * 1.04, 0x8cc8ff, 2.8, 1.0));
+  e.add(atmo(1.25 * 1.042, 0x8cc8ff, 3.6, 0.85));
   const sun = new THREE.DirectionalLight(0xfff0dc, 2.8); sun.position.set(4.5, 2.0, 3.6); scene.add(sun);
   // a pin on the surface where he stands, and the arc the surface carries it along
   const pin = new THREE.Group();
@@ -172,8 +184,8 @@ function shE5({ makeStage }) {
   const dots = new THREE.Group();
   for (let i = 0; i < 22; i++) {
     const a = 0.35 + i * 0.045;
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), new THREE.MeshBasicMaterial({ color: 0x9fe0ff, transparent: true, opacity: 0.35 + 0.55 * (i / 21) }));
-    m.position.set(Math.cos(a) * 1.262, 0, Math.sin(a) * 1.262); dots.add(m);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.010, 10, 8), new THREE.MeshBasicMaterial({ color: 0x9fe0ff, transparent: true, opacity: 0.35 + 0.55 * (i / 21) }));
+    m.position.set(Math.cos(a) * 1.252, 0, Math.sin(a) * 1.252); dots.add(m);
   }
   scene.add(dots);
   const c = cam(36);
@@ -190,37 +202,37 @@ function shE5({ makeStage }) {
 // ---------------------------------------------------------------- scene 6: the last seconds, holding on
 function shE6({ makeStage }) {
   const scene = makeStage(STG); S.street(scene, { trees: false });
-  const post = W.lampPost(4.4); post.position.set(0.55, 0.075, -4.70); scene.add(post);
-  const hero = person('hero'); hero.root.position.set(0.55, 1.22, -4.32); hero.root.rotation.y = PI; scene.add(hero.root);
-  const cr = car(0xd8d8d8); cr.position.set(3.15, 1.05, -3.65); cr.rotation.set(0.05, PI / 2 + 0.15, 0.10); scene.add(cr);
+  const post = W.lampPost(4.4); post.position.set(0.40, 0.075, -5.20); scene.add(post);
+  const hero = person('hero'); hero.root.position.set(0.40, 1.20, -4.82); hero.root.rotation.y = PI; scene.add(hero.root);
+  const cr = car(0xd8d8d8); cr.position.set(2.35, 1.05, -4.55); cr.rotation.set(0.05, PI / 2 + 0.10, 0.10); scene.add(cr);
   W.bounceRig(scene, cr, { intensity: 3.4, distance: 6 });
-  const man = person('seller'); man.root.position.set(3.15, 0.70, -2.32); man.root.rotation.y = PI * 0.5; scene.add(man.root);
-  const kid = person('kid1'); kid.root.position.set(2.95, 0.35, -1.50); kid.root.rotation.y = -0.15; scene.add(kid.root);
-  const c = cam(24);
+  const man = person('seller'); man.root.position.set(2.35, 0.66, -3.25); man.root.rotation.y = PI * 0.5; scene.add(man.root);
+  const kid = person('kid1'); kid.root.position.set(2.25, 0.30, -2.30); kid.root.rotation.y = -0.10; scene.add(kid.root);
+  const c = cam(30);
   return { scene, camera: c, update(t) {
     // the hero has both arms round the pole and his feet off the ground
-    hero.root.position.set(0.55 + Math.sin(t * 0.9) * 0.02, 1.22 + Math.sin(t * 0.7) * 0.03, -4.32);
+    hero.root.position.set(0.40 + Math.sin(t * 0.9) * 0.02, 1.20 + Math.sin(t * 0.7) * 0.03, -4.82);
     hero.root.rotation.set(0.10, PI, Math.sin(t * 0.6) * 0.05);
     hero.setPose({ chest: [0.12, 0, 0], neck: [-0.15, 0.1, 0], head: [-0.1, 0.1, 0], lSh: [1.25, 0, 0.42], rSh: [1.25, 0, -0.42], lEl: [-1.5, 0, 0], rEl: [-1.5, 0, 0],
       lHip: [0.25, 0, 0.16], rHip: [0.15, 0, -0.16], lKn: [0.55, 0, 0], rKn: [0.75, 0, 0] });
     hero.setFace(1, 0.9, 1);
     // the man hangs off the car door, the boy reaches up for him and cannot close the gap
-    man.root.position.set(3.15 + Math.sin(t * 0.8) * 0.03, 0.70 + Math.sin(t * 0.6) * 0.04, -2.32);
+    man.root.position.set(2.35 + Math.sin(t * 0.8) * 0.03, 0.66 + Math.sin(t * 0.6) * 0.04, -3.25);
     man.root.rotation.set(0.10, PI * 0.5, 0.10 * Math.sin(t * 0.7));
     man.setPose({ chest: [0.10, 0.06, 0], neck: [-0.20, 0, 0], head: [-0.15, 0.05, 0], lSh: [-0.10, 0, 2.45], rSh: [0.55, 0, -0.30], lEl: [-0.15, 0, 0], rEl: [-0.75, 0, 0], lHip: [0.35, 0, 0.10], rHip: [0.15, 0, -0.10], lKn: [0.85, 0, 0], rKn: [0.55, 0, 0] });
     man.setFace(1, 0.85, 1);
     const reach = smooth(range(t, 0.6, 3.0));
-    kid.root.position.set(2.95, 0.35 + 0.14 * reach + Math.sin(t * 1.4) * 0.02, -1.50 - 0.08 * reach);
-    kid.root.rotation.set(-0.12, -0.15 + 0.10 * reach, 0.05);
+    kid.root.position.set(2.25, 0.30 + 0.14 * reach + Math.sin(t * 1.4) * 0.02, -2.30 - 0.08 * reach);
+    kid.root.rotation.set(-0.12, -0.10 + 0.10 * reach, 0.05);
     kid.setPose({ chest: [-0.10, 0.05, 0], neck: [-0.25, 0, 0], head: [-0.20, 0, 0],
       lSh: [1.55 * reach, 0, 0.30], rSh: [1.55 * reach, 0, -0.30], lEl: [-0.35 - 0.2 * reach, 0, 0], rEl: [-0.35 - 0.2 * reach, 0, 0],
       lHip: [0.55, 0, 0.12], rHip: [0.35, 0, -0.12], lKn: [0.95, 0, 0], rKn: [1.15, 0, 0] });
     kid.setFace(1, 1, 1);
     scene.updateMatrixWorld(true);
     const S0 = wp(hero, 'lSh');
-    ikArm(hero, 'l', V(0.47, 1.30, -4.66), V(0.95, 1.05, -4.15), V(0, 0, 1));
-    ikArm(hero, 'r', V(0.63, 1.08, -4.66), V(1.05, 0.85, -4.25), V(0, 0, 1));
-    camPath(c, t, 10, [1.95, 1.62, 2.25], [1.70, 1.55, 1.95], [1.22, 1.98, -3.70], [1.18, 1.90, -3.80]);
+    ikArm(hero, 'l', V(0.32, 1.28, -5.16), V(0.80, 1.05, -4.65), V(0, 0, 1));
+    ikArm(hero, 'r', V(0.48, 1.06, -5.16), V(0.90, 0.85, -4.75), V(0, 0, 1));
+    camPath(c, t, 10, [2.60, 1.62, 2.60], [2.35, 1.55, 2.25], [1.55, 1.60, -4.20], [1.50, 1.52, -4.35]);
     return D(3.0, 0.0012, 0.006);
   } };
 }
@@ -344,12 +356,11 @@ function shE9({ makeStage }) {
 // ---------------------------------------------------------------- scene 10: the question, from space
 function shE10({ makeStage }) {
   const scene = makeStage({ shadowSize: 6, sunDir: [7, 2, 4], sun: 3.2 });
-  scene.background = new THREE.Color(0x02040a); if (scene.userData.sky) scene.userData.sky.visible = false;
+  scene.background = new THREE.Color(0x02040a); spaceClean(scene);
   scene.add(W.stars(2400, 75, 3));
   const e = W.earth(1.3); e.position.set(-0.25, -0.35, 0); scene.add(e);
   const rim = new THREE.DirectionalLight(0xffd9a8, 3.6); rim.position.set(4.2, 0.6, -2.6); scene.add(rim);
-  e.add(atmo(1.3 * 1.04, 0x8cc8ff, 2.6, 1.1));
-  e.add(atmo(1.3 * 1.10, 0x3f86d8, 3.4, 0.6));
+  e.add(atmo(1.3 * 1.045, 0x8cc8ff, 3.6, 0.9));
   const c = cam(36);
   return { scene, camera: c, update(t) {
     e.userData.body.rotation.y = 0.9 + t * 0.02;

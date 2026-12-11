@@ -80,7 +80,7 @@ export function makeStage({ shadowSize = 3, sunDir = [-3, 6, 4], sun = 2.3,
   const c = key.shadow.camera; c.left = c.bottom = -shadowSize; c.right = c.top = shadowSize; c.near = 0.5; c.far = 30;
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = shadowRadius;
   scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight(rimColor, rim); rim.position.set(...rimDir); scene.add(rim);
+  const rimLight = new THREE.DirectionalLight(rimColor, rim); rimLight.position.set(...rimDir); scene.add(rimLight);
   scene.userData.key = key;
   return scene;
 }

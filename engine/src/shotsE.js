@@ -264,59 +264,54 @@ function shE2({ makeStage }) {
 function shE3({ makeStage }) {
   // one warm key through the window on the right wall, a cool rim from behind, and the ambient
   // pulled right down so the corners and undersides actually go dark
-  const scene = makeStage({ ...STG, shadowSize: 7, sunDir: [5.6, 4.4, 1.4], sun: 6.2,
+  const scene = makeStage({ ...STG, shadowSize: 7, sunDir: [6.0, 4.2, 0.8], sun: 6.4,
     keyColor: 0xffd7a4, shadowMap: 2048, shadowRadius: 2,
     env: 0.26, hemiI: 0.16, hemiSky: 0xcfe0f2, hemiGround: 0x2c3138,
     rim: 2.3, rimColor: 0x9dc2ff, rimDir: [-4.5, 3.2, -4.5] });
-  R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xe3d7c2 });
-  // the room builder's own window glow and its curtains would double up with the window this shot builds
-  scene.traverse(o => { if (o.isMesh && o.material && o.material.color) { const hx = o.material.color.getHex(); if (hx === 0xbfe2ff || hx === 0xe9a8a0 || hx === 0xd8b7a8) o.visible = false; } });
-  // the window the key comes through, so the light has a source in frame
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.10, 1.70), new THREE.MeshBasicMaterial({ color: 0xffe3b8 }));
-  glow.position.set(2.45, 1.30, -2.685); scene.add(glow);
-  scene.add(W.box(0.055, 1.78, 0.05, 0xf7f2e8, [2.45, 1.30, -2.66]));
-  scene.add(W.box(1.19, 0.055, 0.05, 0xf7f2e8, [2.45, 1.30, -2.66]));
-  scene.add(W.box(1.27, 0.06, 0.12, 0xf7f2e8, [2.45, 0.44, -2.64]));
-  const MX = 0.13, MY = 1.15, MZ = -0.35;
-  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(MX, 0.78, MZ); scene.add(glass);
-  const sink2 = S.sink(); sink2.position.set(-0.55, 0.92, -2.37); sink2.scale.setScalar(0.9); scene.add(sink2);
-  // the mass of water that stayed behind when the glass tipped, and the droplets coming off it
-  const blob = waterLens(0.12); blob.scale.set(1.10, 0.86, 1.10); scene.add(blob);
-  const drops = [[0.10, -0.09, 0.04, 0.019], [-0.11, -0.07, -0.03, 0.014], [0.05, 0.11, -0.05, 0.010]]
+  // the room is deliberately bare: walls, floor, one counter run, one window, one table
+  S.room(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xe3d7c2, floorKey: 'tiles', window: false });
+  scene.add(W.box(3.8, 0.86, 0.60, 0x2e4a46, [-0.70, 0, -2.39]));
+  scene.add(W.box(3.9, 0.06, 0.64, 0x24262b, [-0.70, 0.86, -2.39]));
+  scene.add(W.box(3.8, 0.62, 0.02, 0x9fb6c2, [-0.70, 1.22, -2.07]));
+  for (let i = 0; i < 5; i++) scene.add(W.box(0.02, 0.72, 0.01, 0x24403c, [-2.2 + i * 0.75, 0.06, -2.08]));
+  // the window the key comes through, on the right wall
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.55), new THREE.MeshBasicMaterial({ color: 0xffe3b8 }));
+  glow.rotation.y = -Math.PI / 2; glow.position.set(2.98, 1.42, -1.00); scene.add(glow);
+  scene.add(W.box(0.05, 1.66, 0.06, 0xf7f2e8, [2.96, 1.42, -1.00]));
+  scene.add(W.box(0.05, 0.06, 1.36, 0xf7f2e8, [2.96, 1.42, -1.00]));
+  scene.add(W.box(0.14, 0.07, 1.42, 0xf7f2e8, [2.94, 0.62, -1.00]));
+  // the mass of water that stayed behind when the glass tipped, chest height, right half of frame
+  const MX = 0.85, MY = 1.43, MZ = 0.43;
+  const blob = waterLens(0.14); blob.scale.set(1.08, 0.90, 1.08); scene.add(blob);
+  const drops = [[0.13, -0.16, 0.05, 0.019], [-0.14, -0.12, -0.04, 0.014], [0.06, 0.17, -0.06, 0.010]]
     .map(([dx, dy, dz, r]) => { const m = water(r); scene.add(m); return { m, dx, dy, dz, ph: Math.random() * 6 }; });
-  // counter props so the room reads as a kitchen
-  const board = W.box(0.34, 0.02, 0.24, 0xa8764a, [-1.30, 0.92, -2.34]); scene.add(board);
-  const bowl = W.cyl(0.13, 0.07, 0xe8e2d2, [-1.95, 0.92, -2.36], { r2: 0.16 }); scene.add(bowl);
-  for (let i = 0; i < 4; i++) scene.add(W.ball(0.045, 0xc0392b, [-1.95 + (i - 1.5) * 0.06, 1.00, -2.36], { roughness: 0.5 }));
-  const mug = W.cup(); mug.position.set(-2.55, 0.92, -2.30); scene.add(mug);
-  // the table moved under the mass, so its near edge sits at the bottom of frame and not across it
-  const tbl = S.table(1.15, 0.80, 0.75, 0x6b4a2e); tbl.position.set(0.55, 0, -0.30); scene.add(tbl);
-  // he is stopped at the left third, turned toward the mass
-  const man = person('hero'); man.root.position.set(-0.20, G.floor, -0.55); man.root.rotation.y = 1.15; scene.add(man.root);
+  const tbl = S.table(1.10, 0.75, 0.75, 0x6b4a2e); tbl.position.set(0.35, 0, 0.0); scene.add(tbl);
+  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(0.45, 0.78, 0.10); scene.add(glass);
+  // he is stopped, turned to the mass, staring at it
+  const man = person('hero'); man.root.position.set(-0.10, G.floor, -0.75); man.root.rotation.y = 0.68; scene.add(man.root);
   const c = cam(42);
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
-    standP(man, t, { neck: [0.05 * g, 0.10 * g, 0], head: [0.04 * g, 0.08 * g, 0], chest: [0.03 * g, 0.04 * g, 0],
-      lSh: [0.14, 0, 0.16], rSh: [0.14, 0, -0.16], lEl: [-0.20, 0, 0], rEl: [-0.20, 0, 0] });
+    standP(man, t, { neck: [0.03 * g, 0.06 * g, 0], head: [0.02 * g, 0.05 * g, 0], chest: [0.02 * g, 0.03 * g, 0],
+      lSh: [0.12, 0, 0.16], rSh: [0.12, 0, -0.16], lEl: [-0.18, 0, 0], rEl: [-0.18, 0, 0] });
     man.setFace(g * 0.9, 0.6 * g, g);
     glass.rotation.z = 0.85 * g; glass.rotation.x = 0.12 * g;
     glass.updateMatrixWorld(true);
     const w = glass.userData.water, qinv = glass.getWorldQuaternion(new Q()).invert();
     w.body.quaternion.copy(qinv); w.top.quaternion.copy(qinv).multiply(FLAT);
-    // the water does not follow the glass: it stays where it was, drifting and wobbling a little
-    blob.position.set(MX + Math.sin(t * 0.7) * 0.006, MY + Math.sin(t * 0.9) * 0.008, MZ + Math.cos(t * 0.6) * 0.006);
+    blob.position.set(MX + Math.sin(t * 0.7) * 0.008, MY + Math.sin(t * 0.9) * 0.010, MZ + Math.cos(t * 0.6) * 0.008);
     blob.material.uniforms.uTime.value = t;
     scene.updateMatrixWorld(true); blob.userData.refresh(scene);
     blob.rotation.set(0.10 * Math.sin(t * 0.8), 0.12 * Math.sin(t * 0.5), 0.10 * Math.cos(t * 0.7));
     drops.forEach(({ m, dx, dy, dz, ph }) => {
-      m.position.set(MX + dx * 1.1 + Math.sin(t * 0.9 + ph) * 0.005, MY + dy * 1.1 + Math.sin(t * 1.1 + ph) * 0.006, MZ + dz * 1.1 + Math.cos(t * 0.8 + ph) * 0.005);
+      m.position.set(MX + dx + Math.sin(t * 0.9 + ph) * 0.006, MY + dy + Math.sin(t * 1.1 + ph) * 0.007, MZ + dz + Math.cos(t * 0.8 + ph) * 0.006);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
-    camPath(c, t, 8, [-0.95, 1.32, 1.78], [-0.88, 1.31, 1.70], [0.55, 1.15, -0.90], [0.58, 1.16, -0.88]);
+    camPath(c, t, 8, [-0.90, 1.50, 1.60], [-0.84, 1.49, 1.52], [1.30, 1.35, -1.20], [1.33, 1.36, -1.18]);
     assertInFrame('E3', c, wp(man, 'head'));
     assertInFrame('E3', c, blob.position.clone());
-    return D(2.80, 0.0060, 0.016);
+    return D(2.10, 0.0060, 0.016);
   } };
 }
 

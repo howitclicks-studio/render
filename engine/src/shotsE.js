@@ -113,8 +113,12 @@ void main(){
   vec3 r2 = refract(r1, -n, 1.333);
   if (dot(r2, r2) < 0.001) r2 = reflect(r1, -n);          // total internal reflection at the far side
   if (dot(r1, r1) < 0.001) r1 = I;
+  // never look straight down into the void under the room
+  r2 = normalize(vec3(r2.x, clamp(r2.y, -0.10, 1.0), r2.z));
+  r1 = normalize(vec3(r1.x, clamp(r1.y, -0.10, 1.0), r1.z));
   vec3 col = textureCube(envMap, r2).rgb;
   col = mix(col, textureCube(envMap, r1).rgb, 0.35);
+  col = mix(col, vec3(0.80, 0.88, 0.94), 0.18);
   float f = pow(1.0 - abs(dot(I, n)), 2.4);
   col = mix(col, vec3(0.88, 0.95, 1.0), f * 0.45);
   gl_FragColor = vec4(col * 0.96 + 0.02, 1.0);

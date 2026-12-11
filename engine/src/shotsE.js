@@ -288,7 +288,7 @@ function shE6({ makeStage }) {
   const cr = car(0xd8d8d8); cr.position.set(2.55, 2.32, -3.45); cr.rotation.set(0.03, PI / 2 + 0.06, 0.05); scene.add(cr);
   W.bounceRig(scene, cr, { intensity: 2.6, distance: 6 });
   const hero = person('hero'); hero.root.position.set(0.40, 1.15, -1.86); hero.root.rotation.y = PI; scene.add(hero.root);
-  const man = person('seller'); man.root.position.set(2.55, 2.59, -2.40); man.root.rotation.y = PI; scene.add(man.root);
+  const man = person('seller'); man.root.position.set(2.55, 1.64, -2.40); man.root.rotation.y = PI; scene.add(man.root);
   const kid = person('kid1'); kid.root.position.set(2.45, G.road, -2.15); kid.root.rotation.y = 0.06; scene.add(kid.root);
   const c = cam(44);
   return { scene, camera: c, update(t) {
@@ -299,7 +299,7 @@ function shE6({ makeStage }) {
       lHip: [0.25, 0, 0.16], rHip: [0.15, 0, -0.16], lKn: [0.55, 0, 0], rKn: [0.75, 0, 0] });
     hero.setFace(1, 0.9, 1);
     // 2. the man hangs off the far door of the car, one hand on it, the other stretched down to the boy
-    man.root.position.set(2.55, 2.59 + Math.sin(t * 0.6) * 0.03, -2.40 + Math.sin(t * 0.8) * 0.02);
+    man.root.position.set(2.55, 1.64 + Math.sin(t * 0.6) * 0.03, -2.40 + Math.sin(t * 0.8) * 0.02);
     man.root.rotation.set(0.03, PI, 0.07 * Math.sin(t * 0.7));
     man.setPose({ chest: [0.04, -0.05, 0], neck: [-0.24, -0.06, 0], head: [-0.16, -0.04, 0],
       lSh: [2.62, 0, 0.30], rSh: [2.62, 0, -0.30], lEl: [-0.06, 0, 0], rEl: [-0.06, 0, 0],

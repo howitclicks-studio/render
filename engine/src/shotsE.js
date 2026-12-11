@@ -133,6 +133,11 @@ void main(){
   col = mix(col, textureCube(envMap, r1).rgb, 0.35);
   col = mix(col, vec3(0.80, 0.88, 0.94), 0.30);
   col = mix(col, vec3(0.74, 0.84, 0.92), 0.35 * (1.0 - smoothstep(0.02, 0.30, dot(col, vec3(0.33)))));
+  vec3 hA = normalize(vec3(sin(uTime * 0.70), 0.55, cos(uTime * 0.90)));
+  vec3 hB = normalize(vec3(cos(uTime * 0.50 + 2.0), 0.42, sin(uTime * 0.60 + 1.0)));
+  float sA = pow(max(dot(n, hA), 0.0), 90.0);
+  float sB = pow(max(dot(n, hB), 0.0), 140.0);
+  col += vec3(1.0, 0.99, 0.96) * (sA * 1.7 + sB * 1.2);
   float f = pow(1.0 - abs(dot(I, n)), 2.4);
   col = mix(col, vec3(0.88, 0.95, 1.0), f * 0.45);
   gl_FragColor = vec4(col * 0.96 + 0.02, 1.0);
@@ -146,10 +151,14 @@ function waterLens(r = 0.07) {
   mesh.userData.lens = { cam, rt };
   mesh.userData.refresh = (scene) => {
     if (!RENDERER) return;
+    const fill = new THREE.PointLight(0xfff4e8, 6.0, 6.0, 2.0);
+    fill.position.copy(mesh.position).add(new THREE.Vector3(-0.6, 0.7, 1.1));
+    scene.add(fill);
     mesh.visible = false;
     cam.position.copy(mesh.position);
     cam.update(RENDERER, scene);
     mesh.visible = true;
+    scene.remove(fill);
   };
   return mesh;
 }
@@ -254,7 +263,7 @@ function shE2({ makeStage }) {
 function shE3({ makeStage }) {
   const scene = makeStage({ ...STG, sunDir: [-3, 6, 5], sun: 2.2 });
   R.kitchen(scene, { w: 6.0, d: 5.4, h: 3.0, wall: 0xdfe6ea });
-  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(1.05, 1.16, -0.55); scene.add(glass);
+  const glass = glassWithWater({ fill: 0.55 }); glass.position.set(-0.11, 0.95, -0.50); scene.add(glass);
   const sink2 = S.sink(); sink2.position.set(1.30, 0.92, -2.37); sink2.scale.setScalar(0.9); scene.add(sink2);
   // one lens-shaped blob of water hanging in the air, and a thin stream of small droplets under it
   // one coherent mass of water hanging where the glass mouth was, and three droplets near it
@@ -278,12 +287,12 @@ function shE3({ makeStage }) {
     const w = glass.userData.water, qinv = glass.getWorldQuaternion(new Q()).invert();
     w.body.quaternion.copy(qinv); w.top.quaternion.copy(qinv).multiply(FLAT);
     // the water does not follow the glass: it stays where it was, drifting and wobbling a little
-    blob.position.set(1.02 + Math.sin(t * 0.7) * 0.006, 1.255 + Math.sin(t * 0.9) * 0.008, -0.50 + Math.cos(t * 0.6) * 0.006);
+    blob.position.set(-0.11 + Math.sin(t * 0.7) * 0.006, 1.055 + Math.sin(t * 0.9) * 0.008, -0.50 + Math.cos(t * 0.6) * 0.006);
     blob.material.uniforms.uTime.value = t;
     scene.updateMatrixWorld(true); blob.userData.refresh(scene);
     blob.rotation.set(0.10 * Math.sin(t * 0.8), 0.12 * Math.sin(t * 0.5), 0.10 * Math.cos(t * 0.7));
     drops.forEach(({ m, dx, dy, dz, ph }) => {
-      m.position.set(1.02 + dx * 1.1 + Math.sin(t * 0.9 + ph) * 0.005, 1.255 + dy * 1.1 + Math.sin(t * 1.1 + ph) * 0.006, -0.50 + dz * 1.1 + Math.cos(t * 0.8 + ph) * 0.005);
+      m.position.set(-0.11 + dx * 1.1 + Math.sin(t * 0.9 + ph) * 0.005, 1.055 + dy * 1.1 + Math.sin(t * 1.1 + ph) * 0.006, -0.50 + dz * 1.1 + Math.cos(t * 0.8 + ph) * 0.005);
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);

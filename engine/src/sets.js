@@ -43,9 +43,9 @@ export function room(scene, { w = 7, d = 6, h = 3.2, wall = 0xf0e2c8, floorKey =
     jamb(ww + 0.24, 0.11, 0, -wh / 2 - 0.055);
     jamb(0.11, wh + 0.24, -ww / 2 - 0.055, 0);
     jamb(0.11, wh + 0.24, ww / 2 + 0.055, 0);
-    const shade = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.02, 0.07, 0.02), new THREE.MeshBasicMaterial({ color: 0xa39a8d }));
+    const shade = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.02, 0.07, 0.02), new THREE.MeshBasicMaterial({ color: 0xc6bdae }));
     shade.position.set(wx, wy + wh / 2 - 0.05, -d / 2 + 0.012); g.add(shade);
-    const shadeL = new THREE.Mesh(new THREE.BoxGeometry(0.02, wh, 0.02), new THREE.MeshBasicMaterial({ color: 0xb0a89b }));
+    const shadeL = new THREE.Mesh(new THREE.BoxGeometry(0.02, wh, 0.02), new THREE.MeshBasicMaterial({ color: 0xd0c8ba }));
     shadeL.position.set(wx - ww / 2 + 0.01, wy, -d / 2 + 0.012); g.add(shadeL);
     // a crisp white sash at the front of the reveal, one mullion, nothing doubled
     const fm = M(0xffffff, { roughness: 0.45 });

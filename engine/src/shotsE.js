@@ -212,30 +212,37 @@ function shE1({ makeStage }) {
   R.study(scene, { w: 6, d: 5.4, h: 3.0, wall: 0xe8ddc8 });
   scene.traverse(o => { if (o.isMesh && o.material && o.material.color) { const hx = o.material.color.getHex(); if (hx === 0xe9a8a0 || hx === 0xd8b7a8) o.visible = false; } });
   const gl = glassWithWater({ fill: 0.78 }); gl.position.set(0.10, 0.835, -1.50); scene.add(gl);
+  // the water rides with the glass and is cut by a world-horizontal plane, so it always fits
+  // inside the tilted wall and its surface stays level: a wedge of water, not a floating cylinder
+  if (RENDERER) RENDERER.localClippingEnabled = true;
+  const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+  const w = gl.userData.water;
+  w.body.material.clippingPlanes = [clip];
+  w.top.material.clippingPlanes = [clip];
+  w.top.visible = true;
   // the pen lies flat on the table beside the glass, in contact, with its own contact shadow
-  const pen = W.box(0.014, 0.014, 0.26, 0x22262c, [0.28, 0.787, -1.24]); pen.rotation.y = 0.62; scene.add(pen);
-  const psh = new THREE.Mesh(new THREE.CircleGeometry(0.075, 40), new THREE.MeshBasicMaterial({ color: 0x2a2118, transparent: true, opacity: 0.30, depthWrite: false }));
-  psh.rotation.x = -Math.PI / 2; psh.scale.set(0.26, 1.7, 1); psh.position.set(0.28, 0.7805, -1.24); psh.rotation.z = 0.62; scene.add(psh);
-  // a real baseboard where the wall meets the floor, so the corner reads as a room
+  const pen = W.box(0.014, 0.014, 0.26, 0x22262c, [0.26, 0.787, -1.18]); pen.rotation.y = 0.70; scene.add(pen);
+  const psh = new THREE.Mesh(new THREE.CircleGeometry(0.070, 40), new THREE.MeshBasicMaterial({ color: 0x2a2118, transparent: true, opacity: 0.30, depthWrite: false }));
+  psh.rotation.x = -Math.PI / 2; psh.scale.set(0.24, 1.7, 1); psh.rotation.z = 0.70; psh.position.set(0.26, 0.7805, -1.18); scene.add(psh);
   scene.add(W.box(6.0, 0.11, 0.03, 0xf2ece0, [0, 0.055, -1.665]));
   const c = cam(44);
+  const LVL = new THREE.Vector3(0, 0.0392, 0);
   return { scene, camera: c, update(t) {
     const tip = smooth(range(t, 0.3, 2.2));
-    // the glass tips; the water keeps its world-horizontal surface, which is the whole point of the shot
     gl.rotation.z = -0.42 * tip;
     gl.updateMatrixWorld(true);
-    const w = gl.userData.water, qinv = gl.getWorldQuaternion(new Q()).invert();
-    w.body.quaternion.copy(qinv);
+    const qinv = gl.getWorldQuaternion(new Q()).invert();
+    w.body.quaternion.identity();
+    w.body.position.set(0, -0.0057, 0);
+    const lvl = gl.localToWorld(LVL.clone());
+    clip.constant = lvl.y;                       // keep the water below the level
     w.top.quaternion.copy(qinv).multiply(FLAT);
-    w.body.position.set(-0.005 * tip, -0.030 * Math.cos(0.42 * tip) + 0.014, 0);
-    w.top.position.set(-0.005 * tip, -0.030 * Math.cos(0.42 * tip) + 0.014 + 0.038, 0);
+    w.top.position.copy(gl.worldToLocal(lvl.clone()));
     assertGround('E1', [[{ position: { y: gl.position.y - 0.055 } }, 0.78, 'glass base']]);
-    camPath(c, t, 6, [0.34, 0.905, -1.10], [0.30, 0.910, -1.18], [0.10, 0.858, -1.50], [0.10, 0.860, -1.50]);
-    return D(0.30, 0.0018, 0.008);
+    camPath(c, t, 6, [0.36, 0.915, -1.02], [0.32, 0.920, -1.10], [0.10, 0.862, -1.50], [0.10, 0.864, -1.50]);
+    return D(0.34, 0.0018, 0.008);
   } };
 }
-
-// ---------------------------------------------------------------- scene 3: the pole you cannot hold
 function shE2({ makeStage }) {
   const scene = makeStage(STG); S.street(scene);
   const post = W.lampPost(4.4); post.position.set(1.1, G.pave, -4.55); scene.add(post);
@@ -301,7 +308,7 @@ function shE3({ makeStage }) {
   const CAM = [-0.30, 1.44, 0.06];
   return { scene, camera: c, update(t) {
     const g = smooth(range(t, 0.8, 2.4));
-    standP(man, t, { rSh: [1.22, 0, -0.16], rEl: [-1.30, 0, 0], lSh: [0.10, 0, 0.16], lEl: [-0.22, 0, 0],
+    standP(man, t, { rSh: [1.58, 0, -0.22], rEl: [-1.50, 0, 0], lSh: [0.10, 0, 0.16], lEl: [-0.22, 0, 0],
       neck: [0.10 * g, 0.06 * g, 0], head: [0.10 * g, 0.04 * g, 0], chest: [0.02 * g, 0.03 * g, 0] });
     man.setFace(g * 0.85, 0.55 * g, g);
     scene.updateMatrixWorld(true);
@@ -317,10 +324,10 @@ function shE3({ makeStage }) {
     });
     assertGround('E3', [[man.root, G.floor, 'hero feet']]);
     assertSkin('E3', man);
-    camPath(c, t, 8, [-0.32, 1.46, 0.10], [-0.29, 1.45, 0.04], [-0.55, 1.28, -1.30], [-0.56, 1.29, -1.28]);
+    camPath(c, t, 8, [-0.34, 1.50, 1.02], [-0.31, 1.49, 0.94], [-0.58, 1.34, -1.28], [-0.59, 1.35, -1.26]);
     assertInFrame('E3', c, wp(man, 'head'));
     assertInFrame('E3', c, glass.position.clone(), 0.90);
-    return D(1.30, 0.0038, 0.012);
+    return D(2.10, 0.0034, 0.011);
   } };
 }
 

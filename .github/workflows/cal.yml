@@ -1,0 +1,38 @@
+name: cal
+on:
+  workflow_dispatch:
+    inputs:
+      first: {description: first frame, default: "1"}
+      last: {description: last frame, default: "24"}
+      samples: {description: cycles samples, default: "8"}
+      resx: {default: "1080"}
+      resy: {default: "1920"}
+      scene: {description: scene script in repo, default: "sub_cal.py"}
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: cores
+        run: nproc && free -m | head -2
+      - name: install blender
+        run: |
+          curl -sL -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir -p /opt/bl && tar -xf /tmp/b.tar.xz -C /opt/bl --strip-components=1
+          /opt/bl/blender --version | head -2
+      - name: render
+        run: |
+          mkdir -p frames
+          T0=$(date +%s)
+          /opt/bl/blender -b -P "${{ inputs.scene }}" -- resx=${{ inputs.resx }} resy=${{ inputs.resy }} samples=${{ inputs.samples }} first=${{ inputs.first }} last=${{ inputs.last }} out=$PWD/frames/f_
+          T1=$(date +%s)
+          N=$(( ${{ inputs.last }} - ${{ inputs.first }} + 1 ))
+          echo "SHARD_SECONDS=$((T1-T0)) FRAMES=$N SEC_PER_FRAME_INCL_STARTUP=$(( (T1-T0) / N ))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cal-frame
+          path: frames/f_0001.png
+          retention-days: 1

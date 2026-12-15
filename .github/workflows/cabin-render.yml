@@ -1,0 +1,39 @@
+name: cabin-render
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [1, 13, 25, 37, 49, 61, 73, 85, 97, 109, 121, 133, 145, 157]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Blender
+        run: |
+          curl -fLsS --retry 2 -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          mkdir /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Render and seal shard
+        env:
+          FIRST: ${{ matrix.first }}
+        run: |
+          set -euo pipefail
+          LAST=$((FIRST + 11))
+          /tmp/blender/blender -b --python-exit-code 1 -P render/cabin_render.py -- first="$FIRST" last="$LAST" out=frames
+          for n in $(seq "$FIRST" "$LAST"); do test -s "$(printf 'frames/f%04d.png' "$n")"; done
+          tar -cf - frames | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "cabin-$FIRST.cms" render/receive.pem
+      - name: Upload sealed frames only
+        uses: actions/upload-artifact@v4
+        with:
+          name: cabin-${{ matrix.first }}
+          path: cabin-${{ matrix.first }}.cms
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0

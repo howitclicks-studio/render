@@ -68,14 +68,14 @@ TRUNK = [
 # head stations: (x, half width, crest narrowing, jaw bulge, n up, n down)
 HEAD = [
     (2.000, 0.062, 0.15, 0.00, 2.4, 2.2),
-    (1.860, 0.150, 0.22, 0.04, 2.4, 2.2),
-    (1.620, 0.232, 0.26, 0.20, 2.3, 2.2),
-    (1.380, 0.268, 0.34, 0.26, 2.2, 2.2),
-    (1.240, 0.252, 0.55, 0.16, 2.1, 2.1),
-    (0.900, 0.280, 0.06, 0.00, 2.2, 2.2),
+    (1.860, 0.175, 0.20, 0.04, 2.4, 2.2),
+    (1.620, 0.268, 0.18, 0.20, 2.4, 2.3),
+    (1.380, 0.300, 0.20, 0.26, 2.4, 2.3),
+    (1.240, 0.285, 0.42, 0.16, 2.3, 2.2),
+    (0.900, 0.300, 0.06, 0.00, 2.3, 2.3),
 ]
 
-EYE_X, EYE_Z, EYE_R = 1.500, 1.235, 0.170
+EYE_X, EYE_Z, EYE_R = 1.470, 1.235, 0.185
 HEAD_FROM, HEAD_TO = 0.90, 2.00
 BODY_FROM, BODY_TO = -1.02, 0.92
 
@@ -253,7 +253,7 @@ for (hx, w, crest, jaw, nu, nd) in HEAD:
     st = dict(x=hx, top=t["top"] * CAGE_SCALE, bottom=t["bottom"] * CAGE_SCALE,
               w=w * CAGE_SCALE, crest=crest, jaw=jaw, nUp=nu, nDn=nd)
     rings.append(ring(st, 16))
-head = loft(rings, False, True, "head")
+head = loft(rings, True, True, "head")
 head.data.materials.append(M_BONE)
 smooth(head, 3)
 parts.append(head)

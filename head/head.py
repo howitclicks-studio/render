@@ -89,7 +89,7 @@ last = (len(SECT) - 1) * N
 faces.append(tuple(last + i for i in range(N)))
 
 # ---- lower jaw: extruded wedge under the front half
-jverts = [(0.34, 0.190, 0.44), (0.99, 0.078, 0.58), (0.99, 0.078, 0.80), (0.34, 0.190, 0.76)]
+jverts = [(0.30, 0.165, 0.40), (0.99, 0.070, 0.56), (0.99, 0.070, 0.80), (0.30, 0.165, 0.74)]
 jverts += [(x, -y, z) for (x, y, z) in jverts]
 off2 = len(verts)
 verts.extend(jverts)
@@ -131,14 +131,14 @@ def sphere(loc, scale, m):
     return o
 
 for s_ in (1, -1):
-    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.150, radius2=0.115, depth=0.17,
-                                    location=(0.40, s_ * 0.215, 0.90),
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.120, radius2=0.092, depth=0.10,
+                                    location=(0.40, s_ * 0.175, 0.93),
                                     rotation=(math.radians(90 * s_), 0, 0))
     t = bpy.context.object
     t.data.materials.append(M_BONE)
     for p in t.data.polygons:
         p.use_smooth = True
-    sphere((0.40, s_ * 0.272, 0.90), (0.078, 0.078, 0.078), M_EYE)
+    sphere((0.40, s_ * 0.212, 0.93), (0.062, 0.062, 0.062), M_EYE)
 
 # ---- camera
 cam_d = bpy.data.cameras.new("C"); cam_d.lens = 85

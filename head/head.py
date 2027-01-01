@@ -170,9 +170,9 @@ if VIEW == "side":
 elif VIEW == "quarter":
     cam.location = (1.75, -3.6, 1.45)
 elif VIEW == "top":
-    cam.location = (0.35, -0.35, 4.0)
+    cam.location = (0.35, 0.0, 5.4)
 else:
-    cam.location = (4.2, -0.6, 0.95)
+    cam.location = (4.6, 0.0, 0.95)
 d = target - cam.location
 cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
 

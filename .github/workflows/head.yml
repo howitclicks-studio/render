@@ -35,7 +35,11 @@ jobs:
           mkdir -p out && rm -f out/*.png
           IFS=',' read -ra V <<< "${{ inputs.views }}"
           for v in "${V[@]}"; do
-            $HOME/bl/blender -b -noaudio -P head/head.py -- "$v" "$PWD/out/head_$v.png"
+            if [ "$v" = "side_alpha" ]; then
+              $HOME/bl/blender -b -noaudio -P head/head.py -- side "$PWD/out/head_side_alpha.png" alpha
+            else
+              $HOME/bl/blender -b -noaudio -P head/head.py -- "$v" "$PWD/out/head_$v.png"
+            fi
           done
           ls -la out
       - uses: actions/upload-artifact@v4

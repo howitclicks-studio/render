@@ -12,7 +12,8 @@ sc.cycles.device = 'CPU'
 sc.cycles.samples = 64
 sc.render.resolution_x = 1080
 sc.render.resolution_y = 1080
-sc.render.film_transparent = False
+sc.render.image_settings.color_mode = "RGBA"
+sc.render.film_transparent = (len(argv) > 2 and argv[2] == 'alpha')
 
 # ---- grey studio
 w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True

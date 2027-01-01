@@ -153,13 +153,13 @@ def sphere(loc, scale, m):
 
 for s_ in (1, -1):
     bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.190, radius2=0.130, depth=0.20,
-                                    location=(0.42, s_ * 0.200, 0.97),
+                                    location=(0.42, s_ * 0.290, 0.97),
                                     rotation=(math.radians(90 * s_), 0, math.radians(-38 * s_)))
     t = bpy.context.object
     t.data.materials.append(M_BONE)
     for p in t.data.polygons:
         p.use_smooth = True
-    sphere((0.48, s_ * 0.290, 0.97), (0.110, 0.110, 0.110), M_EYE)
+    sphere((0.48, s_ * 0.400, 0.97), (0.110, 0.110, 0.110), M_EYE)
 
 # ---- mouth line: carved as a groove in the cage (see the vertex pass above), not as added geometry
 

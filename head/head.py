@@ -39,39 +39,42 @@ def mat(name, col, rough):
 M_BONE = mat("bone", (0.72, 0.66, 0.50), 0.72)
 M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.15)
 
-# ---- head cage: rounded-rectangle loops along x, quad tube, closed ends
-# (x, half width, z top, z bottom)
+# ---- head cage: narrow tall loops along x, ridge along the top edge (the casque)
+# (x, half width, z top, z bottom, crest extra)
 SECT = [
-    (0.00, 0.285, 1.02, 0.60),
-    (0.16, 0.335, 1.12, 0.55),
-    (0.34, 0.355, 1.19, 0.52),   # eye station
-    (0.52, 0.315, 1.17, 0.53),
-    (0.70, 0.245, 1.13, 0.60),
-    (0.86, 0.170, 1.09, 0.68),
-    (0.97, 0.115, 1.06, 0.74),
-    (1.05, 0.045, 1.03, 0.83),
+    (-0.13, 0.105, 0.92, 0.62, 0.02),   # neck end, drops away
+    (0.00, 0.150, 1.02, 0.58, 0.30),
+    (0.16, 0.180, 1.10, 0.53, 0.26),
+    (0.34, 0.195, 1.16, 0.50, 0.16),    # eye station
+    (0.52, 0.170, 1.14, 0.51, 0.07),
+    (0.70, 0.130, 1.11, 0.58, 0.02),
+    (0.86, 0.090, 1.08, 0.67, 0.00),
+    (0.97, 0.062, 1.06, 0.73, 0.00),
+    (1.05, 0.025, 1.02, 0.82, 0.00),
 ]
-N = 16  # points around a loop
+N = 16
 
 
-def loop_pts(x, w, zt, zb):
+def loop_pts(x, w, zt, zb, crest):
     zc = (zt + zb) * 0.5
     h = (zt - zb) * 0.5
     pts = []
     for i in range(N):
         a = 2.0 * math.pi * i / N
         c, s_ = math.cos(a), math.sin(a)
-        # superellipse-ish: squarer at the sides, rounded at the top
         e = 0.62
         px = math.copysign(abs(c) ** e, c) * w
         pz = math.copysign(abs(s_) ** e, s_) * h
+        r = max(0.0, (zc + pz - zc) / h) if h else 0.0   # 0 at mid height, 1 at the top
+        px *= (1.0 - 0.88 * r)                            # pinch the top into a ridge
+        pz += crest * r * r
         pts.append((x, px, zc + pz))
     return pts
 
 
 verts = []
-for (x, wd, zt, zb) in SECT:
-    verts.extend(loop_pts(x, wd, zt, zb))
+for (x, wd, zt, zb, cr) in SECT:
+    verts.extend(loop_pts(x, wd, zt, zb, cr))
 faces = []
 for k in range(len(SECT) - 1):
     for i in range(N):
@@ -80,23 +83,12 @@ for k in range(len(SECT) - 1):
         c = (k + 1) * N + (i + 1) % N
         d = (k + 1) * N + i
         faces.append((a, b, c, d))
-# caps
 faces.append(tuple(range(N - 1, -1, -1)))
 last = (len(SECT) - 1) * N
 faces.append(tuple(last + i for i in range(N)))
 
-# ---- casque: extruded blade, joined as its own closed shape
-cverts = [(0.00, 0.0, 0.88), (0.50, 0.0, 1.10), (0.10, 0.0, 1.58)]
-cverts += [(x, 0.075 if z < 1.2 else 0.030, z) for (x, _, z) in cverts]
-cverts += [(x, -(0.075 if z < 1.2 else 0.030), z) for (x, _, z) in cverts]
-off = len(verts)
-verts.extend(cverts)
-faces += [(off + 3, off + 4, off + 5), (off + 8, off + 7, off + 6),
-          (off + 0, off + 3, off + 5, off + 2), (off + 0, off + 1, off + 4, off + 3),
-          (off + 1, off + 2, off + 5, off + 4)]
-
 # ---- lower jaw: extruded wedge under the front half
-jverts = [(0.38, 0.215, 0.46), (1.02, 0.080, 0.62), (1.02, 0.080, 0.80), (0.38, 0.215, 0.74)]
+jverts = [(0.38, 0.185, 0.46), (1.03, 0.070, 0.62), (1.03, 0.070, 0.78), (0.38, 0.185, 0.72)]
 jverts += [(x, -y, z) for (x, y, z) in jverts]
 off2 = len(verts)
 verts.extend(jverts)
@@ -119,7 +111,7 @@ bm = bmesh.new(); bm.from_mesh(me)
 cl = bm.edges.layers.float.new("crease_edge")
 for e in bm.edges:
     v0, v1 = e.verts[0].co, e.verts[1].co
-    if v0.z > 1.0 and v1.z > 1.0 and abs(v0.y) > 0.03 and abs(v1.y) > 0.03:
+    if abs(v0.y) < 0.02 and abs(v1.y) < 0.02 and v0.z > 1.0 and v1.z > 1.0:
         e[cl] = 0.9
 bm.to_mesh(me); bm.free()
 
@@ -138,14 +130,14 @@ def sphere(loc, scale, m):
     return o
 
 for s_ in (1, -1):
-    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.135, radius2=0.105, depth=0.14,
-                                    location=(0.34, s_ * 0.33, 0.90),
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.115, radius2=0.095, depth=0.11,
+                                    location=(0.34, s_ * 0.185, 0.90),
                                     rotation=(math.radians(90 * s_), 0, 0))
     t = bpy.context.object
     t.data.materials.append(M_BONE)
     for p in t.data.polygons:
         p.use_smooth = True
-    sphere((0.34, s_ * 0.362, 0.90), (0.068, 0.068, 0.068), M_EYE)
+    sphere((0.34, s_ * 0.215, 0.90), (0.062, 0.062, 0.062), M_EYE)
 
 # ---- camera
 cam_d = bpy.data.cameras.new("C"); cam_d.lens = 85

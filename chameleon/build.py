@@ -502,40 +502,39 @@ _lb = M_LEAF.node_tree.nodes["Principled BSDF"]
 _lb.inputs["Base Color"].default_value = (0.055, 0.16, 0.045, 1)
 _lb.inputs["Roughness"].default_value = 0.85
 import random
-random.seed(7)
+random.seed(11)
 env_objs = []
-for i in range(26):
-    depth = -3.2 - random.random() * 5.5
-    ang = random.uniform(-0.9, 0.9)
-    rad = 2.2 + random.random() * 3.0
-    px = 0.5 + math.cos(ang) * rad
-    pz = 0.9 + math.sin(ang) * rad * 0.9
-    sz = 0.7 + random.random() * 1.5
-    bpy.ops.mesh.primitive_plane_add(size=sz, location=(px, depth, pz))
+for i in range(22):
+    az = random.uniform(-1.25, 1.25)
+    dist = 1.9 + random.random() * 2.6
+    cx = 0.5 + math.sin(az) * dist
+    cy = 0.2 + math.cos(az) * dist * 0.55
+    cz = 0.4 + random.uniform(-1.1, 2.4)
+    sz = 1.6 + random.random() * 2.6
+    bpy.ops.mesh.primitive_plane_add(size=sz, location=(cx, cy, cz))
     pl = bpy.context.object
     pl.name = "leafplane"
-    pl.rotation_euler = (random.uniform(-0.5, 0.5), random.uniform(0.6, 1.3), random.uniform(0, 3.14))
+    pl.rotation_euler = (random.uniform(-0.9, 0.9), random.uniform(-0.9, 0.9), random.uniform(0, 6.28))
     pl.data.materials.append(M_LEAF)
     env_objs.append(pl)
-
-M_GROUND = bpy.data.materials.new("ground")
-M_GROUND.use_nodes = True
-_gb = M_GROUND.node_tree.nodes["Principled BSDF"]
-_gb.inputs["Base Color"].default_value = (0.035, 0.055, 0.025, 1)
-_gb.inputs["Roughness"].default_value = 0.95
-bpy.ops.mesh.primitive_plane_add(size=26, location=(0.5, 0, -1.35))
-ground = bpy.context.object
-ground.name = "ground"
-ground.data.materials.append(M_GROUND)
-env_objs.append(ground)
 
 # ---------------------------------------------------------------- lights / world
 world = bpy.data.worlds.new("W")
 scene.world = world
 world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
-bg.inputs[0].default_value = (0.62, 0.66, 0.60, 1.0) if not FLAT else (1, 1, 1, 1)
-bg.inputs[1].default_value = 0.35 if not FLAT else 1.0
+if FLAT:
+    bg.inputs[0].default_value = (1, 1, 1, 1)
+    bg.inputs[1].default_value = 1.0
+else:
+    sky = world.node_tree.nodes.new("ShaderNodeTexSky")
+    sky.sky_type = 'NISHITA'
+    sky.sun_elevation = math.radians(38)
+    sky.sun_rotation = math.radians(200)
+    sky.sun_intensity = 0.6
+    sky.altitude = 200
+    world.node_tree.links.new(sky.outputs["Color"], bg.inputs["Color"])
+    bg.inputs[1].default_value = 0.9
 
 
 def add_light(kind, loc, energy, size=2.0, color=(1, 1, 1)):

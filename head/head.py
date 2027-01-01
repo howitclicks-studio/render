@@ -44,12 +44,12 @@ M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.15)
 # (x, half width, z top, z bottom, crest extra)
 SECT = [
     (-0.33, 0.085, 1.36, 1.16, 0.00),   # rear tip of the casque blade
-    (-0.22, 0.100, 1.33, 1.00, 0.21),
-    (-0.12, 0.125, 1.28, 0.80, 0.41),
-    (-0.05, 0.160, 1.20, 0.64, 0.56),
-    (0.00, 0.190, 1.14, 0.58, 0.66),    # casque peak
-    (0.20, 0.220, 1.16, 0.53, 0.58),
-    (0.30, 0.235, 1.18, 0.52, 0.34),    # casque rising just behind the eye
+    (-0.22, 0.100, 1.33, 1.00, 0.15),
+    (-0.12, 0.125, 1.28, 0.80, 0.35),
+    (-0.05, 0.160, 1.20, 0.64, 0.50),
+    (0.00, 0.190, 1.14, 0.58, 0.60),    # casque peak
+    (0.20, 0.220, 1.16, 0.53, 0.52),
+    (0.30, 0.235, 1.18, 0.52, 0.28),    # casque rising just behind the eye
     (0.40, 0.240, 1.16, 0.47, 0.12),    # eye station
     (0.58, 0.205, 1.14, 0.45, 0.02),
     (0.74, 0.150, 1.10, 0.47, 0.00),
@@ -70,8 +70,8 @@ def loop_pts(x, w, zt, zb, crest):
         px = math.copysign(abs(c) ** e, c) * w
         pz = math.copysign(abs(s_) ** e, s_) * h
         # pinch only the top third into a ridge, and keep it gentle
-        r = min(1.0, max(0.0, (pz / h - 0.75) / 0.25)) if h else 0.0
-        px = px * (1.0 - r) + 0.075 * r          # the crest is a thin plate, not a razor
+        r = max(0.0, (pz / h - 0.50) / 0.50) if h else 0.0
+        px = px * (1.0 - r) + 0.030 * r          # the crest is a thin blade at every station
         pz += crest * r * r
         pts.append((x, px, zc + pz))
     return pts

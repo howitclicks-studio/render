@@ -1,0 +1,436 @@
+"""Veiled chameleon built from measured cross-sections (Blender, headless).
+
+Geometry is generated procedurally from six head stations and a body profile
+traced off a reference photograph (1 model unit = 248 px in the photo).
+
+Run:  blender -b -P build.py -- --out /path/out --views side,quarter,ortho
+"""
+import bpy
+import bmesh
+import math
+import sys
+import os
+
+# ---------------------------------------------------------------- args
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+
+def arg(name, default=None):
+    for i, a in enumerate(argv):
+        if a == name and i + 1 < len(argv):
+            return argv[i + 1]
+        if a.startswith(name + "="):
+            return a.split("=", 1)[1]
+    return default
+
+
+OUT = arg("--out", "/tmp/out")
+SAMPLES = int(arg("--samples", "64"))
+VIEWS = arg("--views", "side,quarter,ortho").split(",")
+FLAT = arg("--flat", "0") == "1"
+
+# ---------------------------------------------------------------- proportions
+# x = along the body (snout +x), y = lateral, z = up
+# body: (x, top, bottom, half width, superellipse n, crest narrowing, jaw bulge)
+TRUNK = [
+    (2.00, 1.000, 1.000, 0.022, 2.0, 0.22, 0.00),
+    (1.94, 1.070, 0.920, 0.092, 2.0, 0.24, 0.00),
+    (1.88, 1.140, 0.845, 0.142, 2.0, 0.26, 0.00),
+    (1.82, 1.210, 0.765, 0.180, 2.0, 0.26, 0.04),
+    (1.74, 1.290, 0.690, 0.205, 2.0, 0.24, 0.10),
+    (1.66, 1.360, 0.640, 0.232, 2.0, 0.20, 0.18),
+    (1.58, 1.420, 0.608, 0.255, 2.0, 0.16, 0.24),
+    (1.50, 1.500, 0.596, 0.268, 2.0, 0.13, 0.28),
+    (1.42, 1.590, 0.590, 0.276, 2.0, 0.11, 0.26),
+    (1.34, 1.686, 0.586, 0.282, 2.0, 0.15, 0.20),
+    (1.28, 1.755, 0.570, 0.284, 2.0, 0.19, 0.14),
+    (1.20, 1.848, 0.560, 0.282, 2.0, 0.21, 0.10),
+    (1.12, 1.940, 0.600, 0.258, 2.0, 0.21, 0.06),
+    (1.06, 2.000, 0.615, 0.248, 2.0, 0.20, 0.00),
+    (1.02, 1.950, 0.520, 0.250, 2.1, 0.10, 0.00),
+    (0.96, 1.560, 0.400, 0.258, 2.2, 0.00, 0.00),
+    (0.86, 1.440, 0.250, 0.292, 2.3, 0.00, 0.00),
+    (0.74, 1.560, 0.180, 0.340, 2.3, 0.00, 0.06),
+    (0.60, 1.640, 0.150, 0.372, 2.2, 0.00, 0.10),
+    (0.44, 1.690, 0.140, 0.405, 2.2, 0.00, 0.13),
+    (0.24, 1.670, 0.140, 0.390, 2.2, 0.00, 0.15),
+    (0.04, 1.600, 0.160, 0.400, 2.2, 0.00, 0.15),
+    (-0.16, 1.520, 0.210, 0.412, 2.2, 0.00, 0.14),
+    (-0.36, 1.420, 0.360, 0.400, 2.2, 0.00, 0.12),
+    (-0.52, 1.330, 0.500, 0.355, 2.2, 0.00, 0.08),
+    (-0.66, 1.240, 0.580, 0.330, 2.2, 0.00, 0.05),
+    (-0.78, 1.100, 0.620, 0.310, 2.2, 0.00, 0.00),
+    (-0.88, 1.000, 0.620, 0.300, 2.2, 0.00, 0.00),
+    (-0.96, 0.900, 0.630, 0.272, 2.2, 0.00, 0.00),
+    (-1.02, 0.780, 0.645, 0.216, 2.2, 0.00, 0.00),
+]
+
+# head stations: (x, half width, crest narrowing, jaw bulge, n up, n down)
+HEAD = [
+    (2.000, 0.024, 0.15, 0.00, 2.2, 2.0),
+    (1.860, 0.135, 0.22, 0.04, 2.3, 2.1),
+    (1.620, 0.232, 0.26, 0.20, 2.3, 2.2),
+    (1.380, 0.268, 0.34, 0.26, 2.2, 2.2),
+    (1.240, 0.252, 0.55, 0.16, 2.1, 2.1),
+    (0.900, 0.280, 0.06, 0.00, 2.2, 2.2),
+]
+
+EYE_X, EYE_Z, EYE_R = 1.500, 1.235, 0.170
+HEAD_FROM, HEAD_TO = 0.90, 2.00
+BODY_FROM, BODY_TO = -1.02, 0.92
+
+
+def lerp_table(tab, x):
+    """linear interpolation over a table sorted by descending x"""
+    if x >= tab[0][0]:
+        return tab[0]
+    if x <= tab[-1][0]:
+        return tab[-1]
+    for i in range(1, len(tab)):
+        if x >= tab[i][0]:
+            a, b = tab[i - 1], tab[i]
+            t = (a[0] - x) / (a[0] - b[0])
+            return tuple(a[k] + (b[k] - a[k]) * t for k in range(len(a)))
+    return tab[-1]
+
+
+def trunk_at(x):
+    x_, top, bot, w, n, crest, jaw = lerp_table(TRUNK, x)
+    return dict(x=x, top=top, bottom=bot, w=w, n=n, crest=crest, jaw=jaw)
+
+
+def head_at(x):
+    hx, w, crest, jaw, nu, nd = lerp_table(HEAD, x)
+    t = trunk_at(x)
+    return dict(x=x, top=t["top"], bottom=t["bottom"], w=w, crest=crest, jaw=jaw,
+                nUp=nu, nDn=nd)
+
+
+def ring(st, M):
+    top, bottom, w = st["top"], st["bottom"], st["w"]
+    cz = (top + bottom) / 2.0
+    hu = top - cz
+    hd = cz - bottom
+    nu = st.get("nUp", st.get("n", 2.0))
+    nd = st.get("nDn", st.get("n", 2.0))
+    crest = st.get("crest", 0.0)
+    jaw = st.get("jaw", 0.0)
+    pts = []
+    for j in range(M):
+        a = 2.0 * math.pi * j / M
+        c = math.cos(a)
+        s = math.sin(a)
+        p = 2.0 / (nu if s >= 0 else nd)
+        up = max(0.0, s)
+        dn = max(0.0, -s)
+        f_crest = 1.0 - crest * (up ** 2.4)
+        f_jaw = 1.0 + jaw * (dn ** 1.2) * (1.0 - dn ** 5)
+        y = math.copysign(abs(c) ** p, c) * w * f_crest * f_jaw
+        z = cz + math.copysign(abs(s) ** p, s) * (hu if s >= 0 else hd)
+        pts.append((st["x"], y, z))
+    return pts
+
+
+def loft(rings, cap_start=True, cap_end=True, name="part"):
+    bm = bmesh.new()
+    layers = []
+    for r in rings:
+        layers.append([bm.verts.new(p) for p in r])
+    M = len(rings[0])
+    for i in range(len(rings) - 1):
+        A, B = layers[i], layers[i + 1]
+        for j in range(M):
+            j2 = (j + 1) % M
+            try:
+                bm.faces.new((A[j], A[j2], B[j2], B[j]))
+            except ValueError:
+                pass
+    if cap_start:
+        try:
+            bm.faces.new(layers[0][::-1])
+        except ValueError:
+            pass
+    if cap_end:
+        try:
+            bm.faces.new(layers[-1])
+        except ValueError:
+            pass
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    return ob
+
+
+def tube_along(points, radii, radial=20, name="tube"):
+    """points: list of Vector, radii: list of float"""
+    from mathutils import Vector
+    rings = []
+    for i, (p, r) in enumerate(zip(points, radii)):
+        if i == 0:
+            d = (points[1] - points[0])
+        elif i == len(points) - 1:
+            d = (points[-1] - points[-2])
+        else:
+            d = (points[i + 1] - points[i - 1])
+        d = d.normalized()
+        ref = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))
+        e1 = d.cross(ref).normalized()
+        e2 = d.cross(e1).normalized()
+        ring_pts = []
+        for j in range(radial):
+            a = 2 * math.pi * j / radial
+            q = p + e1 * (r * math.cos(a)) + e2 * (r * math.sin(a))
+            ring_pts.append((q.x, q.y, q.z))
+        rings.append(ring_pts)
+    return loft(rings, True, True, name)
+
+
+def bone(p1, p2, r_end, r_mid, segs=16, radial=18, name="bone"):
+    from mathutils import Vector
+    p1, p2 = Vector(p1), Vector(p2)
+    pts, radii = [], []
+    for i in range(segs + 1):
+        t = i / segs
+        pts.append(p1.lerp(p2, t))
+        radii.append(r_mid + (r_end - r_mid) * (abs(2 * t - 1) ** 1.4))
+    return tube_along(pts, radii, radial, name)
+
+
+def smooth(ob, levels=2):
+    m = ob.modifiers.new("subsurf", "SUBSURF")
+    m.levels = levels
+    m.render_levels = levels
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    return ob
+
+
+# ---------------------------------------------------------------- scene
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
+
+def mat(name, color, rough=0.8, spec=0.35):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*color, 1.0)
+    b.inputs["Roughness"].default_value = rough
+    if "Specular IOR Level" in b.inputs:
+        b.inputs["Specular IOR Level"].default_value = spec
+    return m
+
+
+M_MUSCLE = mat("muscle", (0.26, 0.030, 0.028), 0.88, 0.25)
+M_DEEP = mat("muscle_deep", (0.16, 0.020, 0.020), 0.90, 0.20)
+M_BONE = mat("bone", (0.86, 0.80, 0.66), 0.70, 0.35)
+M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.22, 0.50)
+
+parts = []
+
+# body
+rings = []
+N = 90
+for i in range(N + 1):
+    x = BODY_FROM + (BODY_TO - BODY_FROM) * i / N
+    rings.append(ring(trunk_at(x), 48))
+body = loft(rings, True, False, "body")
+body.data.materials.append(M_MUSCLE)
+smooth(body, 2)
+parts.append(body)
+
+# head
+rings = []
+N = 100
+for i in range(N + 1):
+    x = HEAD_FROM + (HEAD_TO - HEAD_FROM) * i / N
+    rings.append(ring(head_at(x), 48))
+head = loft(rings, False, True, "head")
+head.data.materials.append(M_BONE)
+smooth(head, 2)
+parts.append(head)
+
+# eyes: turret cone + ball + pupil
+for s in (1, -1):
+    cone_pts, cone_r = [], []
+    for i in range(13):
+        t = i / 12
+        cone_pts.append((EYE_X + 0.006 * t, s * (0.235 + 0.165 * t), EYE_Z + 0.004 * t))
+        cone_r.append(EYE_R * (1 - t) + 0.055 * t)
+    cone = tube_along(cone_pts, cone_r, 28, "eyecone")
+    cone.data.materials.append(M_BONE)
+    smooth(cone, 1)
+    parts.append(cone)
+
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.055, segments=24, ring_count=16,
+                                         location=(EYE_X + 0.006, s * 0.396, EYE_Z + 0.004))
+    ball = bpy.context.object
+    ball.name = "eyeball"
+    ball.data.materials.append(M_EYE)
+    for p in ball.data.polygons:
+        p.use_smooth = True
+    parts.append(ball)
+
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.017, segments=16, ring_count=10,
+                                         location=(EYE_X + 0.007, s * 0.440, EYE_Z + 0.005))
+    pupil = bpy.context.object
+    pupil.name = "pupil"
+    pupil.data.materials.append(M_EYE)
+    for p in pupil.data.polygons:
+        p.use_smooth = True
+    parts.append(pupil)
+
+# legs: hip -> knee -> ankle, thick at the joints, thin in the middle
+LEGS = [(0.68, 1, -1), (0.68, -1, -1), (-0.45, 1, 1), (-0.45, -1, 1)]
+for (lx, sgn, knee_dir) in LEGS:
+    w = trunk_at(lx)["w"]
+    hip = (lx, sgn * w * 0.52, 0.50)
+    knee = (lx + knee_dir * 0.09, sgn * (w + 0.10), 0.27)
+    ankle = (lx + knee_dir * 0.01, sgn * (w + 0.06), -0.01)
+    parts.append(smooth(bone(hip, knee, 0.185, 0.112, 16, 18, "thigh"), 1))
+    parts[-1].data.materials.append(M_DEEP)
+    parts.append(smooth(bone(knee, ankle, 0.150, 0.092, 16, 18, "shin"), 1))
+    parts[-1].data.materials.append(M_DEEP)
+
+    # foot pad + toes (same material as the leg)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.074, segments=20, ring_count=14,
+                                         location=ankle)
+    pad = bpy.context.object
+    pad.name = "pad"
+    pad.scale = (1.15, 1.05, 0.95)
+    pad.data.materials.append(M_DEEP)
+    for p in pad.data.polygons:
+        p.use_smooth = True
+    parts.append(pad)
+
+    for dz in (-0.045, 0.045, -0.07, 0.0, 0.07):
+        ax = ankle[0] - 0.04 if abs(dz) > 0.06 else ankle[0]
+        tip = ankle[0] + (0.10 if abs(dz) < 0.06 else 0.04)
+        pts = [(ankle[0], ankle[1] + dz, ankle[2] - 0.02),
+               (ax + 0.10, ankle[1] + dz * 1.1, -0.10),
+               (tip + 0.02, ankle[1] + dz * 1.2, -0.26),
+               (tip - 0.02, ankle[1] + dz * 1.2, -0.37)]
+        from mathutils import Vector
+        pv = [Vector(p) for p in pts]
+        toe = tube_along(pv, [0.070, 0.062, 0.052, 0.040], 14, "toe")
+        toe.data.materials.append(M_DEEP)
+        smooth(toe, 1)
+        parts.append(toe)
+
+# tail: root -> arch -> spiral
+from mathutils import Vector
+C = Vector((-1.02, 0.0, 0.10))
+a0, R0, R1, turns, NT = math.pi * 0.62, 0.42, 0.13, 1.45, 60
+tail_pts = [Vector((-0.68, 0.0, 0.86)), Vector((-0.90, 0.0, 0.74)), Vector((-1.06, 0.0, 0.60))]
+tail_pts.append(Vector((C.x + math.cos(a0) * R0, 0.0, C.y + math.sin(a0) * R0)))
+for i in range(1, NT + 1):
+    t = i / NT
+    a = a0 - t * math.pi * 2 * turns
+    r = R0 + (R1 - R0) * t
+    tail_pts.append(Vector((C.x + math.cos(a) * r, -0.07 * t, C.y + math.sin(a) * r)))
+tail_r = [0.170 * (1 - (i / len(tail_pts)) ** 1.4) + 0.020 for i in range(len(tail_pts))]
+tail = tube_along(tail_pts, tail_r, 22, "tail")
+tail.data.materials.append(M_MUSCLE)
+smooth(tail, 2)
+parts.append(tail)
+
+# ---------------------------------------------------------------- lights / world
+world = bpy.data.worlds.new("W")
+scene.world = world
+world.use_nodes = True
+bg = world.node_tree.nodes["Background"]
+bg.inputs[0].default_value = (0.55, 0.62, 0.68, 1.0) if not FLAT else (1, 1, 1, 1)
+bg.inputs[1].default_value = 0.55 if not FLAT else 1.0
+
+
+def add_light(kind, loc, energy, size=2.0, color=(1, 1, 1)):
+    d = bpy.data.lights.new("L", kind)
+    d.energy = energy
+    d.color = color
+    if kind == "AREA":
+        d.size = size
+    if kind == "SUN":
+        d.angle = math.radians(4)
+    o = bpy.data.objects.new("L", d)
+    o.location = loc
+    bpy.context.collection.objects.link(o)
+    return o
+
+
+def look_at(ob, target):
+    from mathutils import Vector
+    d = Vector(target) - ob.location
+    ob.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+
+
+key = add_light("SUN", (-3.0, -4.0, 6.0), 3.2, color=(1.0, 0.97, 0.92))
+look_at(key, (0.4, 0, 0.8))
+fill = add_light("AREA", (3.0, -5.0, 2.0), 120, size=6)
+look_at(fill, (0.4, 0, 0.8))
+rim = add_light("AREA", (-2.0, 5.0, 3.5), 90, size=5)
+look_at(rim, (0.4, 0, 0.8))
+
+if FLAT:
+    flat = bpy.data.materials.new("flat")
+    flat.use_nodes = True
+    nt = flat.node_tree
+    for n in list(nt.nodes):
+        if n.type != 'OUTPUT_MATERIAL':
+            nt.nodes.remove(n)
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs[0].default_value = (0, 0, 0, 1)
+    em.inputs[1].default_value = 1.0
+    nt.links.new(em.outputs[0], nt.nodes["Material Output"].inputs[0])
+    for ob in parts:
+        ob.data.materials.clear()
+        ob.data.materials.append(flat)
+    for l in (key, fill, rim):
+        l.hide_render = True
+
+# ---------------------------------------------------------------- render setup
+scene.render.engine = 'CYCLES'
+scene.cycles.device = 'CPU'
+scene.cycles.samples = SAMPLES
+scene.cycles.use_denoising = True
+scene.cycles.max_bounces = 6
+scene.render.film_transparent = False
+scene.view_settings.view_transform = 'AgX' if 'AgX' in [i.name for i in scene.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Filmic'
+
+cam_data = bpy.data.cameras.new("cam")
+cam = bpy.data.objects.new("cam", cam_data)
+bpy.context.collection.objects.link(cam)
+scene.camera = cam
+
+VIEWS_DEF = {
+    # name: (type, location, target, lens, ortho_scale, res)
+    "ortho": ("ORTHO", (0.5, -10.0, 0.8), (0.5, 0.0, 0.8), 50, 4.2, (1400, 1000)),
+    "side": ("PERSP", (0.5, -8.6, 1.05), (0.5, 0.0, 0.95), 40, None, (1080, 1920)),
+    "quarter": ("PERSP", (-4.6, 6.4, 3.4), (-0.30, 0.0, 0.85), 40, None, (1080, 1920)),
+    "head": ("PERSP", (-2.4, 3.2, 1.9), (1.45, 0.0, 1.15), 60, None, (1080, 1080)),
+}
+
+os.makedirs(OUT, exist_ok=True)
+for v in VIEWS:
+    v = v.strip()
+    if v not in VIEWS_DEF:
+        continue
+    kind, loc, tgt, lens, oscale, res = VIEWS_DEF[v]
+    cam_data.type = 'ORTHO' if kind == "ORTHO" else 'PERSP'
+    if kind == "ORTHO":
+        cam_data.ortho_scale = oscale
+    else:
+        cam_data.lens = lens
+    cam.location = loc
+    look_at(cam, tgt)
+    scene.render.resolution_x, scene.render.resolution_y = res
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = 'PNG'
+    suffix = "_flat" if FLAT else ""
+    scene.render.filepath = os.path.join(OUT, f"{v}{suffix}.png")
+    bpy.ops.render.render(write_still=True)
+    print("RENDERED", scene.render.filepath)
+
+print("DONE")

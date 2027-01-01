@@ -158,7 +158,7 @@ def loft(rings, cap_start=True, cap_end=True, name="part", crease_idx=None, crea
         except ValueError:
             pass
     if crease_idx is not None:
-        cl = bm.edges.layers.crease.verify()
+        cl = bm.edges.layers.float.get("crease_edge") or bm.edges.layers.float.new("crease_edge")
         for i in range(len(rings) - 1):
             v1 = layers[i][crease_idx % M]
             v2 = layers[i + 1][crease_idx % M]

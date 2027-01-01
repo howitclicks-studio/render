@@ -33,7 +33,7 @@ jobs:
         run: ~/bl/blender --version | head -2
       - name: render
         run: |
-          mkdir -p out
+          mkdir -p out && rm -f out/*.png
           T0=$(date +%s)
           $HOME/bl/blender -b -P chameleon/build.py -- --out "$PWD/out" --samples "${{ inputs.samples }}" --views "${{ inputs.views }}" --flat "${{ inputs.flat }}"
           T1=$(date +%s)

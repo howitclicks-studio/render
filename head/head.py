@@ -43,18 +43,18 @@ M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.15)
 # ---- head cage: narrow tall loops along x, ridge along the top edge (the casque)
 # (x, half width, z top, z bottom, crest extra)
 SECT = [
-    (-0.33, 0.085, 1.36, 1.16, 0.00),   # rear tip of the casque blade
-    (-0.22, 0.100, 1.33, 1.00, 0.15),
-    (-0.12, 0.125, 1.28, 0.80, 0.35),
-    (-0.05, 0.160, 1.20, 0.64, 0.50),
-    (0.00, 0.190, 1.14, 0.58, 0.60),    # casque peak
-    (0.20, 0.220, 1.16, 0.53, 0.52),
-    (0.30, 0.235, 1.18, 0.52, 0.28),    # casque rising just behind the eye
-    (0.40, 0.240, 1.16, 0.47, 0.12),    # eye station
-    (0.58, 0.205, 1.14, 0.45, 0.02),
-    (0.74, 0.150, 1.10, 0.45, 0.00),
-    (0.88, 0.095, 1.03, 0.58, 0.00),
-    (0.97, 0.042, 0.99, 0.85, 0.00),
+    (-0.33, 0.100, 1.38, 1.16, 0.00),   # rear tip of the casque blade
+    (-0.22, 0.130, 1.38, 1.00, 0.15),
+    (-0.12, 0.180, 1.32, 0.80, 0.35),
+    (-0.05, 0.240, 1.20, 0.64, 0.50),
+    (0.00, 0.300, 1.14, 0.58, 0.60),    # casque peak
+    (0.20, 0.360, 1.20, 0.53, 0.52),
+    (0.30, 0.400, 1.22, 0.52, 0.28),    # casque rising just behind the eye
+    (0.40, 0.420, 1.16, 0.47, 0.12),    # eye station
+    (0.58, 0.360, 1.14, 0.45, 0.02),
+    (0.74, 0.260, 1.10, 0.45, 0.00),
+    (0.88, 0.160, 1.03, 0.58, 0.00),
+    (0.97, 0.090, 0.99, 0.85, 0.00),
 ]
 N = 16
 
@@ -123,7 +123,7 @@ ob.data.materials.append(M_BONE)
 # creases on the casque silhouette edges
 # mouth groove: the side vertices near mouth height get pushed in, which subsurf turns into a slit
 for v in me.vertices:
-    if 0.28 < v.co.x < 0.88 and abs(v.co.y) > 0.10 and 0.50 < v.co.z < 0.64:
+    if 0.28 < v.co.x < 0.88 and abs(v.co.y) > 0.14 and 0.50 < v.co.z < 0.64:
         v.co.y *= 0.96
         v.co.z += 0.004
 
@@ -150,14 +150,14 @@ def sphere(loc, scale, m):
     return o
 
 for s_ in (1, -1):
-    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.160, radius2=0.115, depth=0.16,
-                                    location=(0.44, s_ * 0.140, 0.97),
-                                    rotation=(math.radians(90 * s_), 0, 0))
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.190, radius2=0.130, depth=0.20,
+                                    location=(0.42, s_ * 0.200, 0.97),
+                                    rotation=(math.radians(90 * s_), 0, math.radians(-38 * s_)))
     t = bpy.context.object
     t.data.materials.append(M_BONE)
     for p in t.data.polygons:
         p.use_smooth = True
-    sphere((0.44, s_ * 0.290, 0.97), (0.100, 0.100, 0.100), M_EYE)
+    sphere((0.48, s_ * 0.290, 0.97), (0.110, 0.110, 0.110), M_EYE)
 
 # ---- mouth line: carved as a groove in the cage (see the vertex pass above), not as added geometry
 

@@ -43,18 +43,18 @@ M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.15)
 # ---- head cage: narrow tall loops along x, ridge along the top edge (the casque)
 # (x, half width, z top, z bottom, crest extra)
 SECT = [
-    (-0.33, 0.095, 1.36, 1.16, 0.00),   # rear tip of the casque blade
-    (-0.22, 0.115, 1.33, 1.00, 0.15),
-    (-0.12, 0.145, 1.28, 0.80, 0.35),
-    (-0.05, 0.190, 1.20, 0.64, 0.50),
-    (0.00, 0.230, 1.14, 0.58, 0.60),    # casque peak
-    (0.20, 0.275, 1.16, 0.53, 0.52),
-    (0.30, 0.295, 1.18, 0.52, 0.28),    # casque rising just behind the eye
-    (0.40, 0.300, 1.16, 0.47, 0.12),    # eye station
-    (0.58, 0.255, 1.14, 0.45, 0.02),
-    (0.74, 0.185, 1.10, 0.47, 0.00),
-    (0.88, 0.115, 1.05, 0.54, 0.00),
-    (0.99, 0.045, 1.06, 0.82, 0.00),
+    (-0.33, 0.085, 1.36, 1.16, 0.00),   # rear tip of the casque blade
+    (-0.22, 0.100, 1.33, 1.00, 0.15),
+    (-0.12, 0.125, 1.28, 0.80, 0.35),
+    (-0.05, 0.160, 1.20, 0.64, 0.50),
+    (0.00, 0.190, 1.14, 0.58, 0.60),    # casque peak
+    (0.20, 0.220, 1.16, 0.53, 0.52),
+    (0.30, 0.235, 1.18, 0.52, 0.28),    # casque rising just behind the eye
+    (0.40, 0.240, 1.16, 0.47, 0.12),    # eye station
+    (0.58, 0.205, 1.14, 0.45, 0.02),
+    (0.74, 0.150, 1.10, 0.47, 0.00),
+    (0.88, 0.095, 1.05, 0.54, 0.00),
+    (0.99, 0.040, 1.06, 0.82, 0.00),
 ]
 N = 16
 
@@ -70,8 +70,8 @@ def loop_pts(x, w, zt, zb, crest):
         px = math.copysign(abs(c) ** e, c) * w
         pz = math.copysign(abs(s_) ** e, s_) * h
         # pinch only the top third into a ridge, and keep it gentle
-        r = max(0.0, (pz / h - 0.50) / 0.50) if h else 0.0
-        px = px * (1.0 - r) + 0.016 * r          # the crest is a thin blade at every station
+        r = min(1.0, max(0.0, (pz / h - 0.75) / 0.25)) if h else 0.0
+        px = px * (1.0 - r) + 0.045 * r          # the crest is a thin plate, not a razor
         pz += crest * r * r
         pts.append((x, px, zc + pz))
     return pts
@@ -93,7 +93,7 @@ last = (len(SECT) - 1) * N
 faces.append(tuple(last + i for i in range(N)))
 
 # ---- lower jaw: extruded wedge under the front half
-jverts = [(0.10, 0.220, 0.56), (0.30, 0.250, 0.50), (0.62, 0.180, 0.50), (0.99, 0.100, 0.74), (0.99, 0.100, 0.92), (0.62, 0.180, 0.60), (0.30, 0.250, 0.62), (0.10, 0.220, 0.62)]
+jverts = [(0.10, 0.200, 0.56), (0.30, 0.220, 0.50), (0.62, 0.160, 0.50), (0.99, 0.090, 0.74), (0.99, 0.090, 0.92), (0.62, 0.160, 0.60), (0.30, 0.220, 0.62), (0.10, 0.200, 0.62)]
 jverts += [(x, -y, z) for (x, y, z) in jverts]
 off2 = len(verts)
 verts.extend(jverts)
@@ -148,13 +148,13 @@ def sphere(loc, scale, m):
 
 for s_ in (1, -1):
     bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.130, radius2=0.105, depth=0.16,
-                                    location=(0.44, s_ * 0.260, 0.97),
+                                    location=(0.44, s_ * 0.180, 0.97),
                                     rotation=(math.radians(90 * s_), 0, 0))
     t = bpy.context.object
     t.data.materials.append(M_BONE)
     for p in t.data.polygons:
         p.use_smooth = True
-    sphere((0.44, s_ * 0.345, 0.97), (0.085, 0.085, 0.085), M_EYE)
+    sphere((0.44, s_ * 0.300, 0.97), (0.085, 0.085, 0.085), M_EYE)
 
 # ---- mouth line: carved as a groove in the cage (see the vertex pass above), not as added geometry
 

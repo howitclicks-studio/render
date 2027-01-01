@@ -99,12 +99,12 @@ faces += [(off2 + 0, off2 + 1, off2 + 2, off2 + 3),          # bottom, +y side
           (off2 + 11, off2 + 10, off2 + 9, off2 + 8),        # bottom, -y side
           (off2 + 4, off2 + 5, off2 + 6, off2 + 7),          # top, +y side
           (off2 + 15, off2 + 14, off2 + 13, off2 + 12),      # top, -y side
-          (off2 + 0, off2 + 4, off2 + 5, off2 + 1),
-          (off2 + 1, off2 + 5, off2 + 6, off2 + 2),
-          (off2 + 2, off2 + 6, off2 + 7, off2 + 3),
-          (off2 + 8, off2 + 9, off2 + 13, off2 + 12),
-          (off2 + 9, off2 + 10, off2 + 14, off2 + 13),
-          (off2 + 10, off2 + 11, off2 + 15, off2 + 14),
+          (off2 + 0, off2 + 7, off2 + 6, off2 + 1),
+          (off2 + 1, off2 + 6, off2 + 5, off2 + 2),
+          (off2 + 2, off2 + 5, off2 + 4, off2 + 3),
+          (off2 + 8, off2 + 15, off2 + 14, off2 + 9),
+          (off2 + 9, off2 + 14, off2 + 13, off2 + 10),
+          (off2 + 10, off2 + 13, off2 + 12, off2 + 11),
           (off2 + 3, off2 + 4, off2 + 12, off2 + 11),         # front cap
           (off2 + 0, off2 + 7, off2 + 15, off2 + 8)]          # rear cap
 

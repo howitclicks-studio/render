@@ -175,6 +175,9 @@ else:
     cam.location = (4.6, 0.0, 0.95)
 d = target - cam.location
 cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+if VIEW == "top":
+    # straight down, head's snout pointing up in frame
+    cam.rotation_euler = (0.0, 0.0, math.radians(90))
 
 sc.render.filepath = OUT
 bpy.ops.render.render(write_still=True)

@@ -69,13 +69,13 @@ TRUNK = [
 HEAD = [
     (2.000, 0.075, 0.15, 0.00, 2.4, 2.2),
     (1.860, 0.190, 0.20, 0.04, 2.4, 2.2),
-    (1.620, 0.300, 0.18, 0.20, 2.4, 2.3),
-    (1.380, 0.350, 0.20, 0.26, 2.4, 2.3),
-    (1.240, 0.320, 0.42, 0.16, 2.3, 2.2),
+    (1.620, 0.300, 0.24, 0.20, 2.4, 2.3),
+    (1.380, 0.350, 0.34, 0.26, 2.4, 2.3),
+    (1.240, 0.320, 0.72, 0.16, 2.3, 2.2),
     (0.900, 0.272, 0.06, 0.00, 2.3, 2.3),
 ]
 
-EYE_X, EYE_Z, EYE_R = 1.455, 1.235, 0.165
+EYE_X, EYE_Z, EYE_R = 1.450, 1.230, 0.180
 HEAD_FROM, HEAD_TO = 0.90, 2.00
 BODY_FROM, BODY_TO = -1.02, 0.92
 
@@ -402,15 +402,15 @@ for s in (1, -1):
     cone_pts, cone_r = [], []
     for i in range(13):
         t = i / 12
-        cone_pts.append((EYE_X + 0.006 * t, s * (0.300 + 0.150 * t), EYE_Z + 0.004 * t))
-        cone_r.append(EYE_R * (1 - t) + 0.052 * t)
+        cone_pts.append((EYE_X + 0.006 * t, s * (0.295 + 0.180 * t), EYE_Z + 0.004 * t))
+        cone_r.append(EYE_R * (1 - t) + 0.050 * t)
     cone = tube_along(cone_pts, cone_r, 28, "eyecone")
     cone.data.materials.append(M_BONE)
     smooth(cone, 1)
     parts.append(cone)
 
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.052, segments=24, ring_count=16,
-                                         location=(EYE_X + 0.006, s * 0.436, EYE_Z + 0.004))
+                                         location=(EYE_X + 0.006, s * 0.468, EYE_Z + 0.004))
     ball = bpy.context.object
     ball.name = "eyeball"
     ball.data.materials.append(M_EYE)
@@ -419,7 +419,7 @@ for s in (1, -1):
     parts.append(ball)
 
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.016, segments=16, ring_count=10,
-                                         location=(EYE_X + 0.007, s * 0.478, EYE_Z + 0.005))
+                                         location=(EYE_X + 0.007, s * 0.510, EYE_Z + 0.005))
     pupil = bpy.context.object
     pupil.name = "pupil"
     pupil.data.materials.append(M_EYE)
@@ -495,13 +495,47 @@ bpy.ops.object.modifier_add(type='BEVEL')
 branch.modifiers["Bevel"].width = 0.02
 scene_objs = parts + [branch]
 
+# ---- environment ----
+M_LEAF = bpy.data.materials.new("leaf")
+M_LEAF.use_nodes = True
+_lb = M_LEAF.node_tree.nodes["Principled BSDF"]
+_lb.inputs["Base Color"].default_value = (0.055, 0.16, 0.045, 1)
+_lb.inputs["Roughness"].default_value = 0.85
+import random
+random.seed(7)
+env_objs = []
+for i in range(26):
+    depth = -3.2 - random.random() * 5.5
+    ang = random.uniform(-0.9, 0.9)
+    rad = 2.2 + random.random() * 3.0
+    px = 0.5 + math.cos(ang) * rad
+    pz = 0.9 + math.sin(ang) * rad * 0.9
+    sz = 0.7 + random.random() * 1.5
+    bpy.ops.mesh.primitive_plane_add(size=sz, location=(px, depth, pz))
+    pl = bpy.context.object
+    pl.name = "leafplane"
+    pl.rotation_euler = (random.uniform(-0.5, 0.5), random.uniform(0.6, 1.3), random.uniform(0, 3.14))
+    pl.data.materials.append(M_LEAF)
+    env_objs.append(pl)
+
+M_GROUND = bpy.data.materials.new("ground")
+M_GROUND.use_nodes = True
+_gb = M_GROUND.node_tree.nodes["Principled BSDF"]
+_gb.inputs["Base Color"].default_value = (0.035, 0.055, 0.025, 1)
+_gb.inputs["Roughness"].default_value = 0.95
+bpy.ops.mesh.primitive_plane_add(size=26, location=(0.5, 0, -1.35))
+ground = bpy.context.object
+ground.name = "ground"
+ground.data.materials.append(M_GROUND)
+env_objs.append(ground)
+
 # ---------------------------------------------------------------- lights / world
 world = bpy.data.worlds.new("W")
 scene.world = world
 world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
-bg.inputs[0].default_value = (0.55, 0.62, 0.68, 1.0) if not FLAT else (1, 1, 1, 1)
-bg.inputs[1].default_value = 0.55 if not FLAT else 1.0
+bg.inputs[0].default_value = (0.62, 0.66, 0.60, 1.0) if not FLAT else (1, 1, 1, 1)
+bg.inputs[1].default_value = 0.35 if not FLAT else 1.0
 
 
 def add_light(kind, loc, energy, size=2.0, color=(1, 1, 1)):
@@ -524,11 +558,11 @@ def look_at(ob, target):
     ob.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
 
 
-key = add_light("SUN", (-3.0, -4.0, 6.0), 3.2, color=(1.0, 0.97, 0.92))
+key = add_light("SUN", (-3.0, -4.0, 6.0), 5.0, color=(1.0, 0.92, 0.80))
 look_at(key, (0.4, 0, 0.8))
-fill = add_light("AREA", (3.0, -5.0, 2.0), 120, size=6)
+fill = add_light("AREA", (3.0, -5.0, 2.0), 90, size=6, color=(0.85, 0.92, 1.0))
 look_at(fill, (0.4, 0, 0.8))
-rim = add_light("AREA", (-2.0, 5.0, 3.5), 90, size=5)
+rim = add_light("AREA", (-2.0, 5.0, 3.5), 130, size=5, color=(1.0, 0.95, 0.85))
 look_at(rim, (0.4, 0, 0.8))
 
 if FLAT:
@@ -630,6 +664,10 @@ for v in VIEWS:
         cam_data.lens = lens
         objs = [head] if v == "head" else None
         ctr, dist = frame_camera(cam, direction, res, fill, lens, tgt, objs, roll)
+        if not FLAT:
+            cam_data.dof.use_dof = True
+            cam_data.dof.focus_distance = dist
+            cam_data.dof.aperture_fstop = 2.2
         print("CAM", v, "dist %.2f" % dist, "centre", tuple(round(c, 2) for c in ctr))
     scene.render.resolution_x, scene.render.resolution_y = res
     scene.render.resolution_percentage = 100

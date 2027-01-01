@@ -43,16 +43,14 @@ M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.15)
 # (x, half width, z top, z bottom, crest extra)
 SECT = [
     (-0.14, 0.070, 0.90, 0.64, 0.00),   # back of the skull: pinched
-    (0.00, 0.105, 1.02, 0.58, 0.30),
-    (0.07, 0.122, 1.06, 0.55, 0.39),
+    (0.00, 0.105, 1.02, 0.58, 0.16),
     (0.14, 0.140, 1.10, 0.53, 0.40),    # casque peak
     (0.30, 0.155, 1.16, 0.50, 0.13),    # saddle behind the eye
     (0.40, 0.158, 1.15, 0.50, 0.09),    # eye station: widest through the turrets
     (0.58, 0.145, 1.13, 0.52, 0.04),
     (0.74, 0.112, 1.10, 0.58, 0.01),
-    (0.90, 0.070, 1.07, 0.66, 0.00),
-    (1.03, 0.048, 1.04, 0.76, 0.00),
-    (1.11, 0.024, 1.01, 0.85, 0.00),
+    (0.88, 0.072, 1.07, 0.66, 0.00),
+    (0.99, 0.030, 1.03, 0.78, 0.00),
 ]
 N = 16
 
@@ -91,7 +89,7 @@ last = (len(SECT) - 1) * N
 faces.append(tuple(last + i for i in range(N)))
 
 # ---- lower jaw: extruded wedge under the front half
-jverts = [(0.26, 0.130, 0.38), (1.02, 0.058, 0.58), (1.02, 0.058, 0.80), (0.26, 0.130, 0.72)]
+jverts = [(0.26, 0.150, 0.36), (0.99, 0.072, 0.55), (0.99, 0.072, 0.80), (0.26, 0.150, 0.72)]
 jverts += [(x, -y, z) for (x, y, z) in jverts]
 off2 = len(verts)
 verts.extend(jverts)
@@ -133,14 +131,37 @@ def sphere(loc, scale, m):
     return o
 
 for s_ in (1, -1):
-    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.125, radius2=0.080, depth=0.22,
-                                    location=(0.40, s_ * 0.140, 0.93),
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.125, radius2=0.080, depth=0.19,
+                                    location=(0.44, s_ * 0.110, 0.97),
                                     rotation=(math.radians(90 * s_), 0, 0))
     t = bpy.context.object
     t.data.materials.append(M_BONE)
     for p in t.data.polygons:
         p.use_smooth = True
-    sphere((0.40, s_ * 0.262, 0.93), (0.072, 0.072, 0.072), M_EYE)
+    sphere((0.44, s_ * 0.240, 0.97), (0.070, 0.070, 0.070), M_EYE)
+
+# ---- mouth line: a thin dark band along the jaw seam
+M_MOUTH = mat("mouth", (0.055, 0.045, 0.035), 0.6)
+mouth_pts = [(0.30, 0.74), (0.52, 0.70), (0.72, 0.66), (0.88, 0.63), (1.00, 0.62)]
+for s_ in (1, -1):
+    for i in range(len(mouth_pts) - 1):
+        (x0, z0), (x1, z1) = mouth_pts[i], mouth_pts[i + 1]
+        mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
+        L = math.hypot(x1 - x0, z1 - z0)
+        ang = math.atan2(z1 - z0, x1 - x0)
+        yy = 0.148 - 0.088 * ((mx - 0.30) / 0.70)     # follow the narrowing jaw
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(mx, s_ * yy, mz),
+                                        rotation=(0, -ang, 0))
+        b = bpy.context.object
+        b.scale = (L * 1.05, 0.012, 0.016)
+        bpy.ops.object.transform_apply(scale=True)
+        b.data.materials.append(M_MOUTH)
+        for pl in b.data.polygons:
+            pl.use_smooth = True
+
+# ---- throat: a curved mass under the jaw
+th = sphere((0.52, 0.0, 0.46), (0.26, 0.115, 0.105), M_BONE)
+th.name = "throat"
 
 # ---- camera
 cam_d = bpy.data.cameras.new("C"); cam_d.lens = 85

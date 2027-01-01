@@ -442,19 +442,19 @@ def prim_taper(p0, p1, r0, r1, verts=20):
 head_parts.append(prim_sphere((1.36, 0.0, 1.14), (0.28, 0.175, 0.235)))      # skull
 head_parts.append(prim_sphere((1.16, 0.0, 1.30), (0.24, 0.150, 0.215)))      # crown behind the eye
 head_parts.append(prim_taper((1.34, 0.0, 1.06), (2.02, 0.0, 1.00), 0.175, 0.075))   # snout
-head_parts.append(prim_taper((1.32, 0.0, 0.80), (1.96, 0.0, 0.86), 0.155, 0.085))   # lower jaw
+head_parts.append(prim_taper((1.30, 0.0, 0.74), (2.00, 0.0, 0.80), 0.150, 0.080))   # lower jaw
 head_parts.append(prim_sphere((1.40, 0.0, 0.84), (0.24, 0.185, 0.155)))      # jaw mass / throat
 for s_ in (1, -1):
     head_parts.append(prim_sphere((1.47, s_ * 0.185, 0.98), (0.175, 0.135, 0.150)))   # cheek
     head_parts.append(prim_taper((1.44, s_ * 0.185, 1.21), (1.45, s_ * 0.345, 1.22),
-                                 0.135, 0.085, verts=24))                             # eye turret
+                                 0.120, 0.072, verts=24))                             # eye turret
 # casque: thin triangular blade leaning back, not a box
-_cas = [(1.02, 1.26), (1.46, 1.30), (1.10, 1.76)]
+_cas = [(0.98, 1.20), (1.50, 1.26), (1.16, 1.58)]
 _verts = []
 for (_x, _z) in _cas:
-    _verts.append((_x, -0.020, _z))
+    _verts.append((_x, -0.055, _z))
 for (_x, _z) in _cas:
-    _verts.append((_x, 0.020, _z))
+    _verts.append((_x, 0.055, _z))
 _faces = [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]
 _me = bpy.data.meshes.new("casque")
 _me.from_pydata(_verts, [], _faces)
@@ -462,8 +462,8 @@ _me.update()
 _cas_ob = bpy.data.objects.new("casque", _me)
 bpy.context.collection.objects.link(_cas_ob)
 head_parts.append(_cas_ob)
-head_parts.append(prim_taper((1.02, 0.0, 1.24), (1.34, 0.0, 1.44), 0.20, 0.13))   # casque root wedge
-head = union_remesh(head_parts, "head", voxel=0.020, smooth_iters=14, smooth_factor=0.62, subsurf=1)
+head_parts.append(prim_taper((1.00, 0.0, 1.18), (1.40, 0.0, 1.34), 0.235, 0.115))   # casque root wedge
+head = union_remesh(head_parts, "head", voxel=0.020, smooth_iters=5, smooth_factor=0.50, subsurf=1)
 head.data.materials.append(M_BONE)
 parts.append(head)
 

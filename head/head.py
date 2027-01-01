@@ -49,10 +49,10 @@ SECT = [
     (0.20, 0.140, 1.16, 0.53, 0.40),
     (0.30, 0.155, 1.18, 0.50, 0.22),    # casque rising just behind the eye
     (0.40, 0.158, 1.16, 0.46, 0.12),    # eye station
-    (0.58, 0.145, 1.08, 0.44, 0.02),
-    (0.74, 0.112, 1.02, 0.48, 0.00),
-    (0.88, 0.072, 1.07, 0.56, 0.00),
-    (0.99, 0.030, 1.03, 0.74, 0.00),
+    (0.58, 0.145, 1.11, 0.44, 0.02),
+    (0.74, 0.112, 1.06, 0.48, 0.00),
+    (0.88, 0.072, 1.00, 0.56, 0.00),
+    (0.99, 0.030, 0.92, 0.70, 0.00),
 ]
 N = 16
 
@@ -91,16 +91,22 @@ last = (len(SECT) - 1) * N
 faces.append(tuple(last + i for i in range(N)))
 
 # ---- lower jaw: extruded wedge under the front half
-jverts = [(0.22, 0.150, 0.16), (0.52, 0.120, 0.26), (0.99, 0.072, 0.44), (0.99, 0.072, 0.80), (0.52, 0.120, 0.56), (0.22, 0.150, 0.62)]
+jverts = [(0.10, 0.130, 0.30), (0.30, 0.148, 0.15), (0.62, 0.110, 0.30), (0.99, 0.070, 0.50), (0.99, 0.070, 0.78), (0.62, 0.110, 0.52), (0.30, 0.148, 0.58), (0.10, 0.130, 0.60)]
 jverts += [(x, -y, z) for (x, y, z) in jverts]
 off2 = len(verts)
 verts.extend(jverts)
-faces += [(off2 + 0, off2 + 1, off2 + 2, off2 + 3),
-          (off2 + 7, off2 + 6, off2 + 5, off2 + 4),
+faces += [(off2 + 0, off2 + 1, off2 + 2, off2 + 3),          # bottom, +y side
+          (off2 + 11, off2 + 10, off2 + 9, off2 + 8),        # bottom, -y side
+          (off2 + 4, off2 + 5, off2 + 6, off2 + 7),          # top, +y side
+          (off2 + 15, off2 + 14, off2 + 13, off2 + 12),      # top, -y side
           (off2 + 0, off2 + 4, off2 + 5, off2 + 1),
           (off2 + 1, off2 + 5, off2 + 6, off2 + 2),
           (off2 + 2, off2 + 6, off2 + 7, off2 + 3),
-          (off2 + 3, off2 + 7, off2 + 4, off2 + 0)]
+          (off2 + 8, off2 + 9, off2 + 13, off2 + 12),
+          (off2 + 9, off2 + 10, off2 + 14, off2 + 13),
+          (off2 + 10, off2 + 11, off2 + 15, off2 + 14),
+          (off2 + 3, off2 + 4, off2 + 12, off2 + 11),         # front cap
+          (off2 + 0, off2 + 7, off2 + 15, off2 + 8)]          # rear cap
 
 me = bpy.data.meshes.new("head")
 me.from_pydata(verts, [], faces)

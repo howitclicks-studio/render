@@ -232,26 +232,30 @@ M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.22, 0.50)
 
 parts = []
 
-# body
+# body: control cage (edge loops at every third trunk station) + subsurf
+CAGE_SCALE = 1.035
 rings = []
-N = 90
-for i in range(N + 1):
-    x = BODY_FROM + (BODY_TO - BODY_FROM) * i / N
-    rings.append(ring(trunk_at(x), 48))
+xs = [t[0] for t in TRUNK if BODY_FROM <= t[0] <= BODY_TO]
+for x in xs[::3] + [BODY_TO]:
+    st = trunk_at(x)
+    for k in ("top", "bottom", "w"):
+        st[k] = st[k] * CAGE_SCALE
+    rings.append(ring(st, 16))
 body = loft(rings, True, False, "body")
 body.data.materials.append(M_MUSCLE)
-smooth(body, 2)
+smooth(body, 3)
 parts.append(body)
 
-# head
+# head: control cage from the six stations, bridged, then subsurf
 rings = []
-N = 100
-for i in range(N + 1):
-    x = HEAD_FROM + (HEAD_TO - HEAD_FROM) * i / N
-    rings.append(ring(head_at(x), 48))
+for (hx, w, crest, jaw, nu, nd) in HEAD:
+    t = trunk_at(hx)
+    st = dict(x=hx, top=t["top"] * CAGE_SCALE, bottom=t["bottom"] * CAGE_SCALE,
+              w=w * CAGE_SCALE, crest=crest, jaw=jaw, nUp=nu, nDn=nd)
+    rings.append(ring(st, 16))
 head = loft(rings, False, True, "head")
 head.data.materials.append(M_BONE)
-smooth(head, 2)
+smooth(head, 3)
 parts.append(head)
 
 # eyes: turret cone + ball + pupil
@@ -467,8 +471,8 @@ def frame_camera(cam, direction, res, fill=0.86, lens=45.0, target=None, objs=No
 VIEWS_DEF = {
     # name: (ortho?, direction, lens, fill, target, res)
     "ortho": (True, (0, -1, 0), 50, 1.0, (0.5, 0.0, 0.8), (1400, 1000), 0.0),
-    "side": (False, (0.0, -1.0, 0.10), 50, 0.95, None, (1080, 1920), 0.0),
-    "quarter": (False, (0.62, 0.72, 0.32), 50, 0.95, None, (1080, 1920), -18.0),
+    "side": (False, (0.0, -1.0, 0.10), 50, 1.00, None, (1080, 1920), 0.0),
+    "quarter": (False, (0.62, 0.72, 0.30), 50, 1.02, None, (1080, 1920), -24.0),
     "head": (False, (0.60, 0.74, 0.30), 85, 0.95, None, (1080, 1080), 0.0),
 }
 

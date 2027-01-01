@@ -98,7 +98,7 @@ last = (len(SECT) - 1) * N
 faces.append(tuple(last + i for i in range(N)))
 
 # ---- lower jaw: extruded wedge under the front half
-jverts = [(0.10, 0.200, 0.56), (0.30, 0.220, 0.50), (0.62, 0.160, 0.50), (0.99, 0.030, 0.74), (0.99, 0.030, 0.80), (0.62, 0.160, 0.60), (0.30, 0.220, 0.62), (0.10, 0.200, 0.62)]
+jverts = [(0.10, 0.200, 0.56), (0.30, 0.220, 0.50), (0.62, 0.160, 0.50), (0.88, 0.060, 0.72), (0.88, 0.060, 0.80), (0.62, 0.160, 0.60), (0.30, 0.220, 0.62), (0.10, 0.200, 0.62)]
 jverts += [(x, -y, z) for (x, y, z) in jverts]
 off2 = len(verts)
 verts.extend(jverts)
@@ -126,7 +126,8 @@ ob.data.materials.append(M_BONE)
 # mouth groove: the side vertices near mouth height get pushed in, which subsurf turns into a slit
 for v in me.vertices:
     if 0.28 < v.co.x < 0.80 and abs(v.co.y) > 0.14 and 0.50 < v.co.z < 0.64:
-        pass  # TEST: groove off
+        v.co.y *= 0.985
+        v.co.z += 0.002
 
 bm = bmesh.new(); bm.from_mesh(me)
 cl = bm.edges.layers.float.new("crease_edge")

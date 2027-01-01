@@ -67,15 +67,15 @@ TRUNK = [
 
 # head stations: (x, half width, crest narrowing, jaw bulge, n up, n down)
 HEAD = [
-    (2.000, 0.062, 0.15, 0.00, 2.4, 2.2),
-    (1.860, 0.175, 0.20, 0.04, 2.4, 2.2),
-    (1.620, 0.268, 0.18, 0.20, 2.4, 2.3),
-    (1.380, 0.300, 0.20, 0.26, 2.4, 2.3),
-    (1.240, 0.285, 0.42, 0.16, 2.3, 2.2),
+    (2.000, 0.075, 0.15, 0.00, 2.4, 2.2),
+    (1.860, 0.190, 0.20, 0.04, 2.4, 2.2),
+    (1.620, 0.300, 0.18, 0.20, 2.4, 2.3),
+    (1.380, 0.350, 0.20, 0.26, 2.4, 2.3),
+    (1.240, 0.320, 0.42, 0.16, 2.3, 2.2),
     (0.900, 0.300, 0.06, 0.00, 2.3, 2.3),
 ]
 
-EYE_X, EYE_Z, EYE_R = 1.470, 1.235, 0.185
+EYE_X, EYE_Z, EYE_R = 1.455, 1.235, 0.165
 HEAD_FROM, HEAD_TO = 0.90, 2.00
 BODY_FROM, BODY_TO = -1.02, 0.92
 
@@ -106,7 +106,7 @@ def head_at(x):
                 nUp=nu, nDn=nd)
 
 
-def ring(st, M):
+def ring(st, M, eye=None):
     top, bottom, w = st["top"], st["bottom"], st["w"]
     cz = (top + bottom) / 2.0
     hu = top - cz
@@ -127,11 +127,13 @@ def ring(st, M):
         f_jaw = 1.0 + jaw * (dn ** 1.2) * (1.0 - dn ** 5)
         y = math.copysign(abs(c) ** p, c) * w * f_crest * f_jaw
         z = cz + math.copysign(abs(s) ** p, s) * (hu if s >= 0 else hd)
+        if eye:
+            y *= 1.0 + eye["amp"] * math.exp(-(((z - eye["z"]) / eye["sigma"]) ** 2))
         pts.append((st["x"], y, z))
     return pts
 
 
-def loft(rings, cap_start=True, cap_end=True, name="part"):
+def loft(rings, cap_start=True, cap_end=True, name="part", crease_idx=None, crease_weight=1.0):
     bm = bmesh.new()
     layers = []
     for r in rings:
@@ -155,6 +157,14 @@ def loft(rings, cap_start=True, cap_end=True, name="part"):
             bm.faces.new(layers[-1])
         except ValueError:
             pass
+    if crease_idx is not None:
+        cl = bm.edges.layers.crease.verify()
+        for i in range(len(rings) - 1):
+            v1 = layers[i][crease_idx % M]
+            v2 = layers[i + 1][crease_idx % M]
+            e = bm.edges.get((v1, v2))
+            if e is not None:
+                e[cl] = crease_weight
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
@@ -248,12 +258,14 @@ parts.append(body)
 
 # head: control cage from the six stations, bridged, then subsurf
 rings = []
+M_HEAD = 16
 for (hx, w, crest, jaw, nu, nd) in HEAD:
     t = trunk_at(hx)
     st = dict(x=hx, top=t["top"] * CAGE_SCALE, bottom=t["bottom"] * CAGE_SCALE,
               w=w * CAGE_SCALE, crest=crest, jaw=jaw, nUp=nu, nDn=nd)
-    rings.append(ring(st, 16))
-head = loft(rings, True, True, "head")
+    amp = 0.20 * math.exp(-(((hx - 1.45) / 0.34) ** 2))
+    rings.append(ring(st, M_HEAD, eye=dict(z=EYE_Z, sigma=0.30, amp=amp)))
+head = loft(rings, True, True, "head", crease_idx=M_HEAD // 4, crease_weight=1.0)
 head.data.materials.append(M_BONE)
 smooth(head, 3)
 parts.append(head)
@@ -263,15 +275,15 @@ for s in (1, -1):
     cone_pts, cone_r = [], []
     for i in range(13):
         t = i / 12
-        cone_pts.append((EYE_X + 0.006 * t, s * (0.235 + 0.165 * t), EYE_Z + 0.004 * t))
-        cone_r.append(EYE_R * (1 - t) + 0.055 * t)
+        cone_pts.append((EYE_X + 0.006 * t, s * (0.300 + 0.150 * t), EYE_Z + 0.004 * t))
+        cone_r.append(EYE_R * (1 - t) + 0.052 * t)
     cone = tube_along(cone_pts, cone_r, 28, "eyecone")
     cone.data.materials.append(M_BONE)
     smooth(cone, 1)
     parts.append(cone)
 
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.055, segments=24, ring_count=16,
-                                         location=(EYE_X + 0.006, s * 0.396, EYE_Z + 0.004))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.052, segments=24, ring_count=16,
+                                         location=(EYE_X + 0.006, s * 0.436, EYE_Z + 0.004))
     ball = bpy.context.object
     ball.name = "eyeball"
     ball.data.materials.append(M_EYE)
@@ -279,8 +291,8 @@ for s in (1, -1):
         p.use_smooth = True
     parts.append(ball)
 
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.017, segments=16, ring_count=10,
-                                         location=(EYE_X + 0.007, s * 0.440, EYE_Z + 0.005))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.016, segments=16, ring_count=10,
+                                         location=(EYE_X + 0.007, s * 0.478, EYE_Z + 0.005))
     pupil = bpy.context.object
     pupil.name = "pupil"
     pupil.data.materials.append(M_EYE)

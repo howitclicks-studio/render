@@ -126,8 +126,8 @@ ob.data.materials.append(M_BONE)
 # mouth groove: the side vertices near mouth height get pushed in, which subsurf turns into a slit
 for v in me.vertices:
     if 0.28 < v.co.x < 0.80 and abs(v.co.y) > 0.14 and 0.50 < v.co.z < 0.64:
-        v.co.y *= 0.96
-        v.co.z += 0.004
+        v.co.y *= 0.985
+        v.co.z += 0.002
 
 bm = bmesh.new(); bm.from_mesh(me)
 cl = bm.edges.layers.float.new("crease_edge")

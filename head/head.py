@@ -44,7 +44,7 @@ M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.15)
 SECT = [
     (-0.14, 0.070, 0.90, 0.64, 0.00),   # back of the skull: pinched
     (0.00, 0.105, 1.02, 0.58, 0.16),
-    (0.14, 0.140, 1.10, 0.53, 0.34),    # casque peak
+    (0.14, 0.140, 1.10, 0.53, 0.40),    # casque peak
     (0.30, 0.155, 1.16, 0.50, 0.13),    # saddle behind the eye
     (0.40, 0.158, 1.15, 0.50, 0.09),    # eye station: widest through the turrets
     (0.58, 0.145, 1.13, 0.52, 0.04),
@@ -66,8 +66,8 @@ def loop_pts(x, w, zt, zb, crest):
         px = math.copysign(abs(c) ** e, c) * w
         pz = math.copysign(abs(s_) ** e, s_) * h
         # pinch only the top third into a ridge, and keep it gentle
-        r = max(0.0, (pz / h - 0.72) / 0.28) if h else 0.0
-        px *= (1.0 - 0.85 * r)
+        r = max(0.0, (pz / h - 0.50) / 0.50) if h else 0.0
+        px = px * (1.0 - r) + 0.016 * r          # the crest is a thin blade at every station
         pz += crest * r * r
         pts.append((x, px, zc + pz))
     return pts
@@ -131,14 +131,14 @@ def sphere(loc, scale, m):
     return o
 
 for s_ in (1, -1):
-    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.120, radius2=0.092, depth=0.10,
-                                    location=(0.40, s_ * 0.175, 0.93),
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.125, radius2=0.080, depth=0.22,
+                                    location=(0.40, s_ * 0.140, 0.93),
                                     rotation=(math.radians(90 * s_), 0, 0))
     t = bpy.context.object
     t.data.materials.append(M_BONE)
     for p in t.data.polygons:
         p.use_smooth = True
-    sphere((0.40, s_ * 0.212, 0.93), (0.062, 0.062, 0.062), M_EYE)
+    sphere((0.40, s_ * 0.232, 0.93), (0.060, 0.060, 0.060), M_EYE)
 
 # ---- camera
 cam_d = bpy.data.cameras.new("C"); cam_d.lens = 85

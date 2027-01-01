@@ -72,7 +72,7 @@ HEAD = [
     (1.620, 0.300, 0.18, 0.20, 2.4, 2.3),
     (1.380, 0.350, 0.20, 0.26, 2.4, 2.3),
     (1.240, 0.320, 0.42, 0.16, 2.3, 2.2),
-    (0.900, 0.300, 0.06, 0.00, 2.3, 2.3),
+    (0.900, 0.272, 0.06, 0.00, 2.3, 2.3),
 ]
 
 EYE_X, EYE_Z, EYE_R = 1.455, 1.235, 0.165
@@ -235,10 +235,137 @@ def mat(name, color, rough=0.8, spec=0.35):
     return m
 
 
-M_MUSCLE = mat("muscle", (0.26, 0.030, 0.028), 0.88, 0.25)
-M_DEEP = mat("muscle_deep", (0.16, 0.020, 0.020), 0.90, 0.20)
-M_BONE = mat("bone", (0.86, 0.80, 0.66), 0.70, 0.35)
-M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.22, 0.50)
+def nodes_of(m):
+    return m.node_tree.nodes, m.node_tree.links
+
+
+def tex_node(m, kind, loc=(-600, 0), **kw):
+    n = m.node_tree.nodes.new(kind)
+    n.location = loc
+    for k, v in kw.items():
+        setattr(n, k, v)
+    return n
+
+
+def mapping(m, scale, loc=(-800, 0)):
+    tc = m.node_tree.nodes.new("ShaderNodeTexCoord")
+    tc.location = (loc[0] - 200, loc[1])
+    mp = m.node_tree.nodes.new("ShaderNodeMapping")
+    mp.location = loc
+    mp.inputs["Scale"].default_value = scale
+    m.node_tree.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    return mp
+
+
+def muscle_material():
+    m = bpy.data.materials.new("muscle")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    mp = mapping(m, (1.2, 7.0, 7.0), (-700, 100))
+    noise = tex_node(m, "ShaderNodeTexNoise", (-500, 200))
+    noise.inputs["Scale"].default_value = 9.0
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.62
+    noise.inputs["Distortion"].default_value = 0.6
+    m.node_tree.links.new(mp.outputs["Vector"], noise.inputs["Vector"])
+    ramp = tex_node(m, "ShaderNodeValToRGB", (-280, 220))
+    ramp.color_ramp.elements[0].position = 0.34
+    ramp.color_ramp.elements[0].color = (0.135, 0.016, 0.014, 1)
+    ramp.color_ramp.elements[1].position = 0.68
+    ramp.color_ramp.elements[1].color = (0.330, 0.052, 0.040, 1)
+    m.node_tree.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    m.node_tree.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    bump = tex_node(m, "ShaderNodeBump", (-280, -60))
+    bump.inputs["Strength"].default_value = 0.35
+    bump.inputs["Distance"].default_value = 0.02
+    m.node_tree.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    m.node_tree.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    b.inputs["Roughness"].default_value = 0.86
+    if "Specular IOR Level" in b.inputs:
+        b.inputs["Specular IOR Level"].default_value = 0.22
+    return m
+
+
+def bone_material():
+    m = bpy.data.materials.new("bone")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    mp = mapping(m, (3.0, 3.0, 3.0), (-700, 100))
+    noise = tex_node(m, "ShaderNodeTexNoise", (-500, 200))
+    noise.inputs["Scale"].default_value = 14.0
+    noise.inputs["Detail"].default_value = 6.0
+    m.node_tree.links.new(mp.outputs["Vector"], noise.inputs["Vector"])
+    ramp = tex_node(m, "ShaderNodeValToRGB", (-280, 220))
+    ramp.color_ramp.elements[0].position = 0.30
+    ramp.color_ramp.elements[0].color = (0.760, 0.700, 0.560, 1)
+    ramp.color_ramp.elements[1].position = 0.75
+    ramp.color_ramp.elements[1].color = (0.885, 0.845, 0.720, 1)
+    m.node_tree.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    m.node_tree.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    bump = tex_node(m, "ShaderNodeBump", (-280, -60))
+    bump.inputs["Strength"].default_value = 0.15
+    m.node_tree.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    m.node_tree.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    b.inputs["Roughness"].default_value = 0.64
+    return m
+
+
+def skin_material():
+    m = bpy.data.materials.new("skin")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    mp = mapping(m, (1.0, 1.0, 1.0), (-700, 100))
+    vor = tex_node(m, "ShaderNodeTexVoronoi", (-500, 200))
+    vor.feature = 'DISTANCE_TO_EDGE'
+    vor.inputs["Scale"].default_value = 90.0
+    m.node_tree.links.new(mp.outputs["Vector"], vor.inputs["Vector"])
+    ramp = tex_node(m, "ShaderNodeValToRGB", (-280, 220))
+    ramp.color_ramp.elements[0].position = 0.00
+    ramp.color_ramp.elements[0].color = (0.22, 0.10, 0.07, 1)
+    ramp.color_ramp.elements[1].position = 0.35
+    ramp.color_ramp.elements[1].color = (0.40, 0.20, 0.13, 1)
+    m.node_tree.links.new(vor.outputs["Distance"], ramp.inputs["Fac"])
+    m.node_tree.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    bump = tex_node(m, "ShaderNodeBump", (-280, -60))
+    bump.inputs["Strength"].default_value = 0.45
+    m.node_tree.links.new(vor.outputs["Distance"], bump.inputs["Height"])
+    m.node_tree.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    b.inputs["Roughness"].default_value = 0.88
+    return m
+
+
+def wood_material():
+    m = bpy.data.materials.new("wood")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    mp = mapping(m, (0.35, 1.0, 1.0), (-700, 100))
+    noise = tex_node(m, "ShaderNodeTexNoise", (-500, 200))
+    noise.inputs["Scale"].default_value = 22.0
+    noise.inputs["Detail"].default_value = 9.0
+    noise.inputs["Distortion"].default_value = 1.4
+    m.node_tree.links.new(mp.outputs["Vector"], noise.inputs["Vector"])
+    ramp = tex_node(m, "ShaderNodeValToRGB", (-280, 220))
+    ramp.color_ramp.elements[0].position = 0.30
+    ramp.color_ramp.elements[0].color = (0.075, 0.048, 0.030, 1)
+    ramp.color_ramp.elements[1].position = 0.72
+    ramp.color_ramp.elements[1].color = (0.190, 0.130, 0.082, 1)
+    m.node_tree.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    m.node_tree.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    bump = tex_node(m, "ShaderNodeBump", (-280, -60))
+    bump.inputs["Strength"].default_value = 0.6
+    m.node_tree.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    m.node_tree.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    b.inputs["Roughness"].default_value = 0.93
+    return m
+
+
+M_MUSCLE = muscle_material() if not FLAT else mat("muscle", (0.26, 0.03, 0.028), 0.88, 0.25)
+M_DEEP = muscle_material() if not FLAT else mat("muscle_deep", (0.16, 0.02, 0.02), 0.9, 0.2)
+if not FLAT:
+    M_DEEP.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.22, 0.035, 0.03, 1)
+M_BONE = bone_material() if not FLAT else mat("bone", (0.86, 0.80, 0.66), 0.70, 0.35)
+M_SKIN = skin_material() if not FLAT else mat("skin", (0.30, 0.14, 0.10), 0.88, 0.2)
+M_EYE = mat("eye", (0.015, 0.015, 0.015), 0.18, 0.55)
 
 parts = []
 
@@ -318,7 +445,7 @@ for (lx, sgn, knee_dir) in LEGS:
     pad = bpy.context.object
     pad.name = "pad"
     pad.scale = (1.15, 1.05, 0.95)
-    pad.data.materials.append(M_DEEP)
+    pad.data.materials.append(M_SKIN)
     for p in pad.data.polygons:
         p.use_smooth = True
     parts.append(pad)
@@ -333,7 +460,7 @@ for (lx, sgn, knee_dir) in LEGS:
         from mathutils import Vector
         pv = [Vector(p) for p in pts]
         toe = tube_along(pv, [0.070, 0.062, 0.052, 0.040], 14, "toe")
-        toe.data.materials.append(M_DEEP)
+        toe.data.materials.append(M_SKIN)
         smooth(toe, 1)
         parts.append(toe)
 
@@ -355,7 +482,7 @@ smooth(tail, 2)
 parts.append(tail)
 
 # branch the animal stands on (not part of the silhouette/framing)
-M_WOOD = mat("wood", (0.20, 0.13, 0.08), 0.92, 0.20)
+M_WOOD = wood_material() if not FLAT else mat("wood", (0.20, 0.13, 0.08), 0.92, 0.20)
 bpy.ops.mesh.primitive_cylinder_add(radius=0.20, depth=6.4, vertices=48,
                                     location=(0.55, 0.0, -0.58),
                                     rotation=(0, math.pi / 2, 0))

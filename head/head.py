@@ -108,6 +108,12 @@ sc.collection.objects.link(ob)
 ob.data.materials.append(M_BONE)
 
 # creases on the casque silhouette edges
+# mouth groove: the side vertices near mouth height get pushed in, which subsurf turns into a slit
+for v in me.vertices:
+    if 0.28 < v.co.x < 0.88 and abs(v.co.y) > 0.02 and 0.58 < v.co.z < 0.70:
+        v.co.y *= 0.90
+        v.co.z += 0.004
+
 bm = bmesh.new(); bm.from_mesh(me)
 cl = bm.edges.layers.float.new("crease_edge")
 for e in bm.edges:
@@ -140,33 +146,7 @@ for s_ in (1, -1):
         p.use_smooth = True
     sphere((0.44, s_ * 0.240, 0.97), (0.070, 0.070, 0.070), M_EYE)
 
-# ---- mouth line: a thin dark band along the jaw seam
-M_MOUTH = mat("mouth", (0.055, 0.045, 0.035), 0.6)
-mouth_pts = [(0.30, 0.72), (0.50, 0.68), (0.68, 0.64), (0.82, 0.61)]
-for s_ in (1, -1):
-    for i in range(len(mouth_pts) - 1):
-        (x0, z0), (x1, z1) = mouth_pts[i], mouth_pts[i + 1]
-        mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
-        L = math.hypot(x1 - x0, z1 - z0)
-        ang = math.atan2(z1 - z0, x1 - x0)
-        # width of the head at this x, interpolated from the cage sections
-        w_here = SECT[-1][1]
-        for k in range(len(SECT) - 1):
-            if SECT[k][0] <= mx <= SECT[k + 1][0]:
-                t = (mx - SECT[k][0]) / max(SECT[k + 1][0] - SECT[k][0], 1e-6)
-                w_here = SECT[k][1] * (1 - t) + SECT[k + 1][1] * t
-                break
-        yy = w_here * 0.80
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(mx, s_ * yy, mz),
-                                        rotation=(0, -ang, 0))
-        b = bpy.context.object
-        b.scale = (L * 1.08, 0.045, 0.018)
-        bpy.ops.object.transform_apply(scale=True)
-        b.data.materials.append(M_MOUTH)
-        for pl in b.data.polygons:
-            pl.use_smooth = True
-
-# ---- throat: a curved mass under the jaw
+# ---- mouth line: carved as a groove in the cage (see the vertex pass above), not as added geometry
 
 # ---- camera
 cam_d = bpy.data.cameras.new("C"); cam_d.lens = 85

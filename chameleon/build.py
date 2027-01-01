@@ -420,22 +420,50 @@ def union_remesh(objs, name, voxel=0.025, smooth_iters=6, smooth_factor=0.6, sub
     return ob
 
 
-# --- head masses
+# --- head masses: tapered shapes that overlap heavily, so the union reads as one skull
 head_parts = []
-head_parts.append(prim_sphere((1.34, 0.0, 1.16), (0.30, 0.175, 0.27)))      # skull
-head_parts.append(prim_sphere((1.12, 0.0, 1.34), (0.24, 0.145, 0.24)))      # crown behind the eye
-head_parts.append(prim_box((1.80, 0.0, 1.00), (0.46, 0.20, 0.19), (0, -0.10, 0)))   # snout wedge
-head_parts.append(prim_box((1.62, 0.0, 0.70), (0.56, 0.27, 0.16), (0, 0.05, 0)))    # lower jaw wedge
-head_parts.append(prim_sphere((1.44, 0.0, 0.80), (0.26, 0.21, 0.17)))       # chin / throat mass
+
+
+def prim_taper(p0, p1, r0, r1, verts=20):
+    """cone from p0 (radius r0) to p1 (radius r1), lying along the p0->p1 axis"""
+    a = Vector(p0)
+    b = Vector(p1)
+    v = b - a
+    L = v.length
+    bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r0, radius2=r1, depth=L,
+                                    location=(a + b) / 2.0)
+    o = bpy.context.object
+    o.rotation_mode = 'QUATERNION'
+    o.rotation_quaternion = v.to_track_quat('Z', 'Y')
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    return o
+
+
+head_parts.append(prim_sphere((1.36, 0.0, 1.14), (0.28, 0.175, 0.235)))      # skull
+head_parts.append(prim_sphere((1.16, 0.0, 1.30), (0.24, 0.150, 0.215)))      # crown behind the eye
+head_parts.append(prim_taper((1.34, 0.0, 1.06), (2.02, 0.0, 1.00), 0.175, 0.075))   # snout
+head_parts.append(prim_taper((1.32, 0.0, 0.80), (1.96, 0.0, 0.86), 0.155, 0.085))   # lower jaw
+head_parts.append(prim_sphere((1.40, 0.0, 0.84), (0.24, 0.185, 0.155)))      # jaw mass / throat
 for s_ in (1, -1):
-    head_parts.append(prim_sphere((1.46, s_ * 0.19, 0.98), (0.19, 0.14, 0.17)))   # cheek under the eye
-    head_parts.append(prim_cone((1.45, s_ * 0.30, 1.23), 0.165, 0.055, 0.20,
-                                rot=(math.radians(90 * s_), 0, 0), verts=28))      # eye turret cone
-# casque: thin blade tilted 30 degrees back
-casque = prim_box((1.16, 0.0, 1.62), (0.46, 0.045, 0.62), (0, math.radians(-30), 0))
-head_parts.append(casque)
-head_parts.append(prim_box((1.24, 0.0, 1.36), (0.34, 0.20, 0.24), (0, math.radians(-18), 0)))  # casque base
-head = union_remesh(head_parts, "head", voxel=0.022, smooth_iters=8, smooth_factor=0.55, subsurf=1)
+    head_parts.append(prim_sphere((1.47, s_ * 0.185, 0.98), (0.175, 0.135, 0.150)))   # cheek
+    head_parts.append(prim_taper((1.44, s_ * 0.185, 1.21), (1.45, s_ * 0.345, 1.22),
+                                 0.135, 0.085, verts=24))                             # eye turret
+# casque: thin triangular blade leaning back, not a box
+_cas = [(1.02, 1.26), (1.46, 1.30), (1.10, 1.76)]
+_verts = []
+for (_x, _z) in _cas:
+    _verts.append((_x, -0.020, _z))
+for (_x, _z) in _cas:
+    _verts.append((_x, 0.020, _z))
+_faces = [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]
+_me = bpy.data.meshes.new("casque")
+_me.from_pydata(_verts, [], _faces)
+_me.update()
+_cas_ob = bpy.data.objects.new("casque", _me)
+bpy.context.collection.objects.link(_cas_ob)
+head_parts.append(_cas_ob)
+head_parts.append(prim_taper((1.02, 0.0, 1.24), (1.34, 0.0, 1.44), 0.20, 0.13))   # casque root wedge
+head = union_remesh(head_parts, "head", voxel=0.020, smooth_iters=14, smooth_factor=0.62, subsurf=1)
 head.data.materials.append(M_BONE)
 parts.append(head)
 

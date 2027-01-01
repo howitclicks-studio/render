@@ -504,19 +504,22 @@ _lb.inputs["Roughness"].default_value = 0.85
 import random
 random.seed(11)
 env_objs = []
-for i in range(22):
-    az = random.uniform(-1.25, 1.25)
-    dist = 1.9 + random.random() * 2.6
-    cx = 0.5 + math.sin(az) * dist
-    cy = 0.2 + math.cos(az) * dist * 0.55
-    cz = 0.4 + random.uniform(-1.1, 2.4)
-    sz = 1.6 + random.random() * 2.6
-    bpy.ops.mesh.primitive_plane_add(size=sz, location=(cx, cy, cz))
-    pl = bpy.context.object
-    pl.name = "leafplane"
-    pl.rotation_euler = (random.uniform(-0.9, 0.9), random.uniform(-0.9, 0.9), random.uniform(0, 6.28))
-    pl.data.materials.append(M_LEAF)
-    env_objs.append(pl)
+# leaves sit on the far side of the subject from the cameras, so they never block the view
+for (bx, by, bz) in ((-0.62, -0.72, -0.30), (-0.9, -0.35, -0.25), (-0.35, -0.9, -0.2)):
+    for i in range(7):
+        d = 2.0 + random.random() * 3.4
+        jx = random.uniform(-2.4, 2.4)
+        jz = random.uniform(-1.6, 2.2)
+        cx = 0.5 + bx * d + jx
+        cy = 0.0 + by * d
+        cz = 0.9 + bz * d + jz
+        sz = 1.4 + random.random() * 2.4
+        bpy.ops.mesh.primitive_plane_add(size=sz, location=(cx, cy, cz))
+        pl = bpy.context.object
+        pl.name = "leafplane"
+        pl.rotation_euler = (random.uniform(-0.9, 0.9), random.uniform(-0.9, 0.9), random.uniform(0, 6.28))
+        pl.data.materials.append(M_LEAF)
+        env_objs.append(pl)
 
 # ---------------------------------------------------------------- lights / world
 world = bpy.data.worlds.new("W")

@@ -42,15 +42,15 @@ M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.15)
 # ---- head cage: narrow tall loops along x, ridge along the top edge (the casque)
 # (x, half width, z top, z bottom, crest extra)
 SECT = [
-    (-0.14, 0.100, 0.90, 0.62, 0.00),   # neck end
-    (0.00, 0.150, 1.02, 0.58, 0.24),
-    (0.14, 0.180, 1.10, 0.53, 0.42),    # casque peak, forward of the back edge
-    (0.30, 0.195, 1.16, 0.50, 0.20),    # saddle just behind the eye
-    (0.40, 0.190, 1.15, 0.50, 0.14),    # eye station
-    (0.58, 0.165, 1.13, 0.52, 0.06),
-    (0.74, 0.125, 1.10, 0.58, 0.02),
-    (0.88, 0.085, 1.07, 0.66, 0.00),
-    (0.99, 0.035, 1.03, 0.78, 0.00),
+    (-0.14, 0.070, 0.90, 0.64, 0.00),   # back of the skull: pinched
+    (0.00, 0.105, 1.02, 0.58, 0.16),
+    (0.14, 0.140, 1.10, 0.53, 0.26),    # casque peak
+    (0.30, 0.155, 1.16, 0.50, 0.13),    # saddle behind the eye
+    (0.40, 0.158, 1.15, 0.50, 0.09),    # eye station: widest through the turrets
+    (0.58, 0.145, 1.13, 0.52, 0.04),
+    (0.74, 0.112, 1.10, 0.58, 0.01),
+    (0.88, 0.072, 1.07, 0.66, 0.00),
+    (0.99, 0.030, 1.03, 0.78, 0.00),
 ]
 N = 16
 
@@ -130,14 +130,14 @@ def sphere(loc, scale, m):
     return o
 
 for s_ in (1, -1):
-    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.135, radius2=0.100, depth=0.16,
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.150, radius2=0.115, depth=0.17,
                                     location=(0.40, s_ * 0.215, 0.90),
                                     rotation=(math.radians(90 * s_), 0, 0))
     t = bpy.context.object
     t.data.materials.append(M_BONE)
     for p in t.data.polygons:
         p.use_smooth = True
-    sphere((0.40, s_ * 0.245, 0.90), (0.055, 0.055, 0.055), M_EYE)
+    sphere((0.40, s_ * 0.272, 0.90), (0.078, 0.078, 0.078), M_EYE)
 
 # ---- camera
 cam_d = bpy.data.cameras.new("C"); cam_d.lens = 85

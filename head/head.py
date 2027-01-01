@@ -70,8 +70,8 @@ def loop_pts(x, w, zt, zb, crest):
         px = math.copysign(abs(c) ** e, c) * w
         pz = math.copysign(abs(s_) ** e, s_) * h
         # pinch only the top third into a ridge, and keep it gentle
-        r = max(0.0, (pz / h - 0.50) / 0.50) if h else 0.0
-        px = px * (1.0 - r) + 0.030 * r          # the crest is a thin blade at every station
+        r = min(1.0, max(0.0, (pz / h - 0.80) / 0.20)) if h else 0.0
+        px = px * (1.0 - r) + 0.020 * r          # the crest is a thin blade at every station
         pz += crest * r * r
         pts.append((x, px, zc + pz))
     return pts

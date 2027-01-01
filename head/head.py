@@ -62,11 +62,12 @@ def loop_pts(x, w, zt, zb, crest):
     for i in range(N):
         a = 2.0 * math.pi * i / N
         c, s_ = math.cos(a), math.sin(a)
-        e = 0.62
+        e = 0.40                       # boxy section: near-vertical sides, rounded bottom
         px = math.copysign(abs(c) ** e, c) * w
         pz = math.copysign(abs(s_) ** e, s_) * h
-        r = max(0.0, (zc + pz - zc) / h) if h else 0.0   # 0 at mid height, 1 at the top
-        px *= (1.0 - 0.88 * r)                            # pinch the top into a ridge
+        # pinch only the top third into a ridge, and keep it gentle
+        r = max(0.0, (pz / h - 0.35) / 0.65) if h else 0.0
+        px *= (1.0 - 0.55 * r)
         pz += crest * r * r
         pts.append((x, px, zc + pz))
     return pts

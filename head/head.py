@@ -89,7 +89,7 @@ last = (len(SECT) - 1) * N
 faces.append(tuple(last + i for i in range(N)))
 
 # ---- lower jaw: extruded wedge under the front half
-jverts = [(0.30, 0.165, 0.40), (0.99, 0.070, 0.56), (0.99, 0.070, 0.80), (0.30, 0.165, 0.74)]
+jverts = [(0.26, 0.150, 0.36), (0.99, 0.072, 0.55), (0.99, 0.072, 0.80), (0.26, 0.150, 0.72)]
 jverts += [(x, -y, z) for (x, y, z) in jverts]
 off2 = len(verts)
 verts.extend(jverts)
@@ -138,7 +138,7 @@ for s_ in (1, -1):
     t.data.materials.append(M_BONE)
     for p in t.data.polygons:
         p.use_smooth = True
-    sphere((0.40, s_ * 0.232, 0.93), (0.060, 0.060, 0.060), M_EYE)
+    sphere((0.40, s_ * 0.262, 0.93), (0.072, 0.072, 0.072), M_EYE)
 
 # ---- camera
 cam_d = bpy.data.cameras.new("C"); cam_d.lens = 85

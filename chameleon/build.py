@@ -420,7 +420,7 @@ def world_bbox(objs):
     return lo, hi
 
 
-def frame_camera(cam, direction, res, fill=0.86, lens=45.0, target=None, objs=None):
+def frame_camera(cam, direction, res, fill=0.86, lens=45.0, target=None, objs=None, roll=0.0):
     from mathutils import Vector
     lo, hi = world_bbox(objs or parts)
     ctr = (lo + hi) / 2.0 if target is None else Vector(target)
@@ -444,15 +444,18 @@ def frame_camera(cam, direction, res, fill=0.86, lens=45.0, target=None, objs=No
     dist = max(maxh / (fill * tan_h), maxv / (fill * tan_v))
     cam.location = ctr + d * dist
     look_at(cam, ctr)
+    if roll:
+        cam.rotation_mode = 'XYZ'
+        cam.rotation_euler.rotate_axis('Z', math.radians(roll))
     return ctr, dist
 
 
 VIEWS_DEF = {
     # name: (ortho?, direction, lens, fill, target, res)
-    "ortho": (True, (0, -1, 0), 50, 1.0, (0.5, 0.0, 0.8), (1400, 1000)),
-    "side": (False, (0.0, -1.0, 0.06), 55, 0.80, None, (1080, 1920)),
-    "quarter": (False, (0.66, 0.70, 0.27), 50, 0.86, None, (1080, 1920)),
-    "head": (False, (0.60, 0.74, 0.30), 85, 0.92, (1.30, 0.0, 1.20), (1080, 1080)),
+    "ortho": (True, (0, -1, 0), 50, 1.0, (0.5, 0.0, 0.8), (1400, 1000), 0.0),
+    "side": (False, (0.0, -1.0, 0.10), 50, 0.95, None, (1080, 1920), 0.0),
+    "quarter": (False, (0.62, 0.72, 0.32), 50, 0.95, None, (1080, 1920), -18.0),
+    "head": (False, (0.60, 0.74, 0.30), 85, 0.95, None, (1080, 1080), 0.0),
 }
 
 os.makedirs(OUT, exist_ok=True)
@@ -460,7 +463,7 @@ for v in VIEWS:
     v = v.strip()
     if v not in VIEWS_DEF:
         continue
-    is_ortho, direction, lens, fill, tgt, res = VIEWS_DEF[v]
+    is_ortho, direction, lens, fill, tgt, res, roll = VIEWS_DEF[v]
     cam_data.type = 'ORTHO' if is_ortho else 'PERSP'
     if is_ortho:
         cam_data.ortho_scale = 4.2
@@ -468,7 +471,8 @@ for v in VIEWS:
         look_at(cam, (0.5, 0.0, 0.8))
     else:
         cam_data.lens = lens
-        ctr, dist = frame_camera(cam, direction, res, fill, lens, tgt)
+        objs = [head] if v == "head" else None
+        ctr, dist = frame_camera(cam, direction, res, fill, lens, tgt, objs, roll)
         print("CAM", v, "dist %.2f" % dist, "centre", tuple(round(c, 2) for c in ctr))
     scene.render.resolution_x, scene.render.resolution_y = res
     scene.render.resolution_percentage = 100

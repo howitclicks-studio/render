@@ -1,0 +1,45 @@
+name: head
+on:
+  workflow_dispatch:
+    inputs:
+      views: {description: "comma list: side,quarter,top,front", default: "side,quarter,top,front"}
+      samples: {default: "64"}
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: cache blender
+        id: cache-bl
+        uses: actions/cache@v4
+        with:
+          path: ~/bl
+          key: blender-4.2.9-linux-x64-v1
+      - name: install blender
+        if: steps.cache-bl.outputs.cache-hit != 'true'
+        run: |
+          ok=0
+          for i in 1 2 3 4; do
+            if curl -sL --retry 3 --retry-all-errors --max-time 300 -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz && tar -tf /tmp/b.tar.xz > /dev/null; then ok=1; break; fi
+            echo "attempt $i failed, retrying"; sleep 25
+          done
+          if [ "$ok" != "1" ]; then echo "mirror failed, trying apt"; sudo apt-get update -qq && sudo apt-get install -y -qq blender; mkdir -p ~/bl; ln -sf /usr/bin/blender ~/bl/blender; exit 0; fi
+          mkdir -p ~/bl && tar -xf /tmp/b.tar.xz -C ~/bl --strip-components=1
+      - name: blender version
+        run: ~/bl/blender --version | head -2
+      - name: render
+        run: |
+          mkdir -p out && rm -f out/*.png
+          IFS=',' read -ra V <<< "${{ inputs.views }}"
+          for v in "${V[@]}"; do
+            $HOME/bl/blender -b -noaudio -P head/head.py -- "$v" "$PWD/out/head_$v.png"
+          done
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heads
+          path: out/
+          retention-days: 7

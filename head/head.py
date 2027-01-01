@@ -72,7 +72,7 @@ def loop_pts(x, w, zt, zb, crest):
         # pinch only the top third into a ridge, and keep it gentle
         # width follows the height: wide cheeks and jaw, narrow ridge (so the casque stays a blade)
         u = (pz / h + 1.0) * 0.5 if h else 0.5
-        px *= 1.0 - 0.55 * min(1.0, max(0.0, (u - 0.30) / 0.70))
+        px *= 1.0 - 0.40 * min(1.0, max(0.0, (u - 0.30) / 0.70))
         r = max(0.0, (pz / h - 0.50) / 0.50) if h else 0.0
         px = px * (1.0 - r) + 0.020 * r          # the crest is a thin blade at every station
         pz += crest * r * r
@@ -123,7 +123,7 @@ ob.data.materials.append(M_BONE)
 # creases on the casque silhouette edges
 # mouth groove: the side vertices near mouth height get pushed in, which subsurf turns into a slit
 for v in me.vertices:
-    if 0.28 < v.co.x < 0.88 and abs(v.co.y) > 0.14 and 0.50 < v.co.z < 0.64:
+    if 0.28 < v.co.x < 0.80 and abs(v.co.y) > 0.14 and 0.50 < v.co.z < 0.64:
         v.co.y *= 0.96
         v.co.z += 0.004
 

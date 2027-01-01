@@ -43,15 +43,16 @@ M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.15)
 # ---- head cage: narrow tall loops along x, ridge along the top edge (the casque)
 # (x, half width, z top, z bottom, crest extra)
 SECT = [
-    (-0.14, 0.070, 0.90, 0.64, 0.00),   # back of the skull: pinched
-    (0.00, 0.105, 1.02, 0.58, 0.16),
-    (0.20, 0.140, 1.08, 0.53, 0.44),    # casque peak
-    (0.30, 0.155, 1.14, 0.50, 0.30),    # casque rising just behind the eye
-    (0.40, 0.158, 1.12, 0.50, 0.22),    # eye station
-    (0.58, 0.145, 1.06, 0.52, 0.02),
-    (0.74, 0.112, 1.02, 0.58, 0.00),
-    (0.88, 0.072, 1.07, 0.66, 0.00),
-    (0.99, 0.030, 1.03, 0.78, 0.00),
+    (-0.30, 0.060, 1.05, 0.62, 0.10),   # rear tip of the skull
+    (-0.14, 0.070, 1.12, 0.60, 0.45),   # rear crest rising
+    (0.00, 0.105, 1.15, 0.58, 0.60),    # casque peak
+    (0.20, 0.140, 1.16, 0.53, 0.40),
+    (0.30, 0.155, 1.18, 0.50, 0.22),    # casque rising just behind the eye
+    (0.40, 0.158, 1.16, 0.46, 0.12),    # eye station
+    (0.58, 0.145, 1.08, 0.44, 0.02),
+    (0.74, 0.112, 1.02, 0.48, 0.00),
+    (0.88, 0.072, 1.07, 0.56, 0.00),
+    (0.99, 0.030, 1.03, 0.74, 0.00),
 ]
 N = 16
 
@@ -90,7 +91,7 @@ last = (len(SECT) - 1) * N
 faces.append(tuple(last + i for i in range(N)))
 
 # ---- lower jaw: extruded wedge under the front half
-jverts = [(0.22, 0.150, 0.24), (0.52, 0.120, 0.34), (0.99, 0.072, 0.52), (0.99, 0.072, 0.78), (0.52, 0.120, 0.70), (0.22, 0.150, 0.68)]
+jverts = [(0.22, 0.150, 0.16), (0.52, 0.120, 0.26), (0.99, 0.072, 0.44), (0.99, 0.072, 0.80), (0.52, 0.120, 0.56), (0.22, 0.150, 0.62)]
 jverts += [(x, -y, z) for (x, y, z) in jverts]
 off2 = len(verts)
 verts.extend(jverts)
@@ -111,7 +112,7 @@ ob.data.materials.append(M_BONE)
 # creases on the casque silhouette edges
 # mouth groove: the side vertices near mouth height get pushed in, which subsurf turns into a slit
 for v in me.vertices:
-    if 0.28 < v.co.x < 0.88 and abs(v.co.y) > 0.02 and 0.58 < v.co.z < 0.70:
+    if 0.28 < v.co.x < 0.88 and abs(v.co.y) > 0.02 and 0.50 < v.co.z < 0.66:
         v.co.y *= 0.90
         v.co.z += 0.004
 
@@ -152,15 +153,15 @@ for s_ in (1, -1):
 # ---- camera
 cam_d = bpy.data.cameras.new("C"); cam_d.lens = 85
 cam = bpy.data.objects.new("C", cam_d); sc.collection.objects.link(cam); sc.camera = cam
-target = Vector((0.45, 0.0, 0.85))
+target = Vector((0.35, 0.0, 0.95))
 if VIEW == "side":
-    cam.location = (0.45, -3.2, 0.95)
+    cam.location = (0.35, -4.2, 0.95)
 elif VIEW == "quarter":
-    cam.location = (1.85, -2.6, 1.45)
+    cam.location = (1.75, -3.6, 1.45)
 elif VIEW == "top":
-    cam.location = (0.45, -0.35, 3.2)
+    cam.location = (0.35, -0.35, 4.0)
 else:
-    cam.location = (3.4, -0.6, 0.95)
+    cam.location = (4.2, -0.6, 0.95)
 d = target - cam.location
 cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
 

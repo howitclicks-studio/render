@@ -67,8 +67,8 @@ TRUNK = [
 
 # head stations: (x, half width, crest narrowing, jaw bulge, n up, n down)
 HEAD = [
-    (2.000, 0.024, 0.15, 0.00, 2.2, 2.0),
-    (1.860, 0.135, 0.22, 0.04, 2.3, 2.1),
+    (2.000, 0.062, 0.15, 0.00, 2.4, 2.2),
+    (1.860, 0.150, 0.22, 0.04, 2.4, 2.2),
     (1.620, 0.232, 0.26, 0.20, 2.3, 2.2),
     (1.380, 0.268, 0.34, 0.26, 2.2, 2.2),
     (1.240, 0.252, 0.55, 0.16, 2.1, 2.1),
@@ -289,8 +289,8 @@ LEGS = [(0.68, 1, -1), (0.68, -1, -1), (-0.45, 1, 1), (-0.45, -1, 1)]
 for (lx, sgn, knee_dir) in LEGS:
     w = trunk_at(lx)["w"]
     hip = (lx, sgn * w * 0.52, 0.50)
-    knee = (lx + knee_dir * 0.09, sgn * (w + 0.10), 0.27)
-    ankle = (lx + knee_dir * 0.01, sgn * (w + 0.06), -0.01)
+    knee = (lx + knee_dir * 0.10, sgn * (w + 0.11), 0.20)
+    ankle = (lx + knee_dir * 0.01, sgn * (w + 0.06), -0.17)
     parts.append(smooth(bone(hip, knee, 0.185, 0.112, 16, 18, "thigh"), 1))
     parts[-1].data.materials.append(M_DEEP)
     parts.append(smooth(bone(knee, ankle, 0.150, 0.092, 16, 18, "shin"), 1))
@@ -337,6 +337,20 @@ tail = tube_along(tail_pts, tail_r, 22, "tail")
 tail.data.materials.append(M_MUSCLE)
 smooth(tail, 2)
 parts.append(tail)
+
+# branch the animal stands on (not part of the silhouette/framing)
+M_WOOD = mat("wood", (0.20, 0.13, 0.08), 0.92, 0.20)
+bpy.ops.mesh.primitive_cylinder_add(radius=0.20, depth=6.4, vertices=48,
+                                    location=(0.55, 0.0, -0.58),
+                                    rotation=(0, math.pi / 2, 0))
+branch = bpy.context.object
+branch.name = "branch"
+branch.data.materials.append(M_WOOD)
+for pl in branch.data.polygons:
+    pl.use_smooth = True
+bpy.ops.object.modifier_add(type='BEVEL')
+branch.modifiers["Bevel"].width = 0.02
+scene_objs = parts + [branch]
 
 # ---------------------------------------------------------------- lights / world
 world = bpy.data.worlds.new("W")
@@ -385,7 +399,7 @@ if FLAT:
     em.inputs[0].default_value = (0, 0, 0, 1)
     em.inputs[1].default_value = 1.0
     nt.links.new(em.outputs[0], nt.nodes["Material Output"].inputs[0])
-    for ob in parts:
+    for ob in scene_objs:
         ob.data.materials.clear()
         ob.data.materials.append(flat)
     for l in (key, fill, rim):

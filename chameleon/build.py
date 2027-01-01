@@ -405,12 +405,54 @@ cam = bpy.data.objects.new("cam", cam_data)
 bpy.context.collection.objects.link(cam)
 scene.camera = cam
 
+def world_bbox(objs):
+    from mathutils import Vector
+    dg = bpy.context.evaluated_depsgraph_get()
+    lo = Vector((1e9, 1e9, 1e9)); hi = Vector((-1e9, -1e9, -1e9))
+    for ob in objs:
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        for v in me.vertices:
+            w = ev.matrix_world @ v.co
+            for i in range(3):
+                lo[i] = min(lo[i], w[i]); hi[i] = max(hi[i], w[i])
+        ev.to_mesh_clear()
+    return lo, hi
+
+
+def frame_camera(cam, direction, res, fill=0.86, lens=45.0, target=None, objs=None):
+    from mathutils import Vector
+    lo, hi = world_bbox(objs or parts)
+    ctr = (lo + hi) / 2.0 if target is None else Vector(target)
+    d = Vector(direction).normalized()
+    up = Vector((0, 0, 1))
+    right = d.cross(up)
+    if right.length < 1e-6:
+        right = Vector((1, 0, 0))
+    right.normalize()
+    upc = right.cross(d).normalized()
+    rx, ry = res
+    tan_v = 18.0 / lens
+    tan_h = 18.0 * (min(rx, ry) / max(rx, ry)) / lens
+    maxh = 1e-6; maxv = 1e-6
+    for cx in (lo.x, hi.x):
+        for cy in (lo.y, hi.y):
+            for cz in (lo.z, hi.z):
+                q = Vector((cx, cy, cz)) - ctr
+                maxh = max(maxh, abs(q.dot(right)))
+                maxv = max(maxv, abs(q.dot(upc)))
+    dist = max(maxh / (fill * tan_h), maxv / (fill * tan_v))
+    cam.location = ctr + d * dist
+    look_at(cam, ctr)
+    return ctr, dist
+
+
 VIEWS_DEF = {
-    # name: (type, location, target, lens, ortho_scale, res)
-    "ortho": ("ORTHO", (0.5, -10.0, 0.8), (0.5, 0.0, 0.8), 50, 4.2, (1400, 1000)),
-    "side": ("PERSP", (0.5, -8.6, 1.05), (0.5, 0.0, 0.95), 40, None, (1080, 1920)),
-    "quarter": ("PERSP", (-4.6, 6.4, 3.4), (-0.30, 0.0, 0.85), 40, None, (1080, 1920)),
-    "head": ("PERSP", (-2.4, 3.2, 1.9), (1.45, 0.0, 1.15), 60, None, (1080, 1080)),
+    # name: (ortho?, direction, lens, fill, target, res)
+    "ortho": (True, (0, -1, 0), 50, 1.0, (0.5, 0.0, 0.8), (1400, 1000)),
+    "side": (False, (0.0, -1.0, 0.06), 55, 0.80, None, (1080, 1920)),
+    "quarter": (False, (0.66, 0.70, 0.27), 50, 0.86, None, (1080, 1920)),
+    "head": (False, (0.60, 0.74, 0.30), 85, 0.92, (1.30, 0.0, 1.20), (1080, 1080)),
 }
 
 os.makedirs(OUT, exist_ok=True)
@@ -418,14 +460,16 @@ for v in VIEWS:
     v = v.strip()
     if v not in VIEWS_DEF:
         continue
-    kind, loc, tgt, lens, oscale, res = VIEWS_DEF[v]
-    cam_data.type = 'ORTHO' if kind == "ORTHO" else 'PERSP'
-    if kind == "ORTHO":
-        cam_data.ortho_scale = oscale
+    is_ortho, direction, lens, fill, tgt, res = VIEWS_DEF[v]
+    cam_data.type = 'ORTHO' if is_ortho else 'PERSP'
+    if is_ortho:
+        cam_data.ortho_scale = 4.2
+        cam.location = (0.5, -10.0, 0.8)
+        look_at(cam, (0.5, 0.0, 0.8))
     else:
         cam_data.lens = lens
-    cam.location = loc
-    look_at(cam, tgt)
+        ctr, dist = frame_camera(cam, direction, res, fill, lens, tgt)
+        print("CAM", v, "dist %.2f" % dist, "centre", tuple(round(c, 2) for c in ctr))
     scene.render.resolution_x, scene.render.resolution_y = res
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = 'PNG'

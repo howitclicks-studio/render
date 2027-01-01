@@ -149,18 +149,25 @@ for s_ in (1, -1):
         mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
         L = math.hypot(x1 - x0, z1 - z0)
         ang = math.atan2(z1 - z0, x1 - x0)
-        yy = 0.148 - 0.088 * ((mx - 0.30) / 0.70)     # follow the narrowing jaw
+        # width of the head at this x, interpolated from the cage sections
+        w_here = SECT[-1][1]
+        for k in range(len(SECT) - 1):
+            if SECT[k][0] <= mx <= SECT[k + 1][0]:
+                t = (mx - SECT[k][0]) / max(SECT[k + 1][0] - SECT[k][0], 1e-6)
+                w_here = SECT[k][1] * (1 - t) + SECT[k + 1][1] * t
+                break
+        yy = w_here * 0.93
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=(mx, s_ * yy, mz),
                                         rotation=(0, -ang, 0))
         b = bpy.context.object
-        b.scale = (L * 1.05, 0.012, 0.016)
+        b.scale = (L * 1.05, 0.030, 0.016)
         bpy.ops.object.transform_apply(scale=True)
         b.data.materials.append(M_MOUTH)
         for pl in b.data.polygons:
             pl.use_smooth = True
 
 # ---- throat: a curved mass under the jaw
-th = sphere((0.52, 0.0, 0.46), (0.26, 0.115, 0.105), M_BONE)
+th = sphere((0.50, 0.0, 0.52), (0.22, 0.095, 0.085), M_BONE)
 th.name = "throat"
 
 # ---- camera

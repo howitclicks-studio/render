@@ -55,6 +55,7 @@ SECT = [
     (0.74, 0.260, 1.10, 0.45, 0.00),
     (0.88, 0.160, 1.03, 0.58, 0.00),
     (0.97, 0.090, 0.99, 0.85, 0.00),
+    (0.99, 0.028, 0.945, 0.895, 0.00),
 ]
 N = 16
 
@@ -73,8 +74,8 @@ def loop_pts(x, w, zt, zb, crest):
         # width follows the height: wide cheeks and jaw, narrow ridge (so the casque stays a blade)
         u = (pz / h + 1.0) * 0.5 if h else 0.5
         px *= 1.0 - 0.45 * min(1.0, max(0.0, (u - 0.55) / 0.45))
-        r = max(0.0, (pz / h - 0.78) / 0.22) if h else 0.0
-        px = px * (1.0 - r) + 0.020 * r          # the crest is a thin blade at every station
+        r = max(0.0, (pz / h - 0.80) / 0.20) if h else 0.0
+        px = px * (1.0 - r) + 0.045 * r          # the crest is a thin blade at every station
         pz += crest * r * r
         pts.append((x, px, zc + pz))
     return pts

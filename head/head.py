@@ -43,9 +43,11 @@ M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.15)
 # ---- head cage: narrow tall loops along x, ridge along the top edge (the casque)
 # (x, half width, z top, z bottom, crest extra)
 SECT = [
-    (-0.30, 0.060, 1.05, 0.62, 0.10),   # rear tip of the skull
-    (-0.14, 0.070, 1.12, 0.60, 0.45),   # rear crest rising
-    (0.00, 0.105, 1.15, 0.58, 0.60),    # casque peak
+    (-0.44, 0.045, 1.56, 1.30, 0.00),   # rear tip: high on the casque blade
+    (-0.34, 0.055, 1.45, 1.00, 0.15),
+    (-0.20, 0.065, 1.30, 0.74, 0.35),
+    (-0.08, 0.080, 1.20, 0.62, 0.50),
+    (0.00, 0.105, 1.14, 0.58, 0.60),    # casque peak
     (0.20, 0.140, 1.16, 0.53, 0.40),
     (0.30, 0.155, 1.18, 0.50, 0.22),    # casque rising just behind the eye
     (0.40, 0.158, 1.16, 0.46, 0.12),    # eye station
@@ -91,7 +93,7 @@ last = (len(SECT) - 1) * N
 faces.append(tuple(last + i for i in range(N)))
 
 # ---- lower jaw: extruded wedge under the front half
-jverts = [(0.10, 0.130, 0.30), (0.30, 0.148, 0.15), (0.62, 0.110, 0.30), (0.99, 0.070, 0.50), (0.99, 0.070, 0.78), (0.62, 0.110, 0.52), (0.30, 0.148, 0.58), (0.10, 0.130, 0.60)]
+jverts = [(0.10, 0.130, 0.52), (0.30, 0.148, 0.46), (0.62, 0.110, 0.46), (0.99, 0.070, 0.60), (0.99, 0.070, 0.80), (0.62, 0.110, 0.62), (0.30, 0.148, 0.62), (0.10, 0.130, 0.62)]
 jverts += [(x, -y, z) for (x, y, z) in jverts]
 off2 = len(verts)
 verts.extend(jverts)

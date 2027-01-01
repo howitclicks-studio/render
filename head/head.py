@@ -134,7 +134,7 @@ cl = bm.edges.layers.float.new("crease_edge")
 for e in bm.edges:
     v0, v1 = e.verts[0].co, e.verts[1].co
     if abs(v0.y) < 0.035 and abs(v1.y) < 0.035 and v0.z > 1.0 and v1.z > 1.0:
-        e[cl] = 0.9
+        e[cl] = 0.45
 bm.to_mesh(me); bm.free()
 
 ss = ob.modifiers.new("ss", "SUBSURF"); ss.levels = 2; ss.render_levels = 2
@@ -152,14 +152,8 @@ def sphere(loc, scale, m):
     return o
 
 for s_ in (1, -1):
-    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.190, radius2=0.130, depth=0.20,
-                                    location=(0.42, s_ * 0.290, 0.97),
-                                    rotation=(math.radians(90 * s_), 0, math.radians(-38 * s_)))
-    t = bpy.context.object
-    t.data.materials.append(M_BONE)
-    for p in t.data.polygons:
-        p.use_smooth = True
-    sphere((0.48, s_ * 0.400, 0.97), (0.110, 0.110, 0.110), M_EYE)
+    sphere((0.44, s_ * 0.330, 0.98), (0.165, 0.175, 0.165), M_BONE)
+    sphere((0.46, s_ * 0.430, 0.98), (0.105, 0.105, 0.105), M_EYE)
 
 # ---- mouth line: carved as a groove in the cage (see the vertex pass above), not as added geometry
 

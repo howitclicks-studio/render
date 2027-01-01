@@ -72,7 +72,7 @@ def loop_pts(x, w, zt, zb, crest):
         # pinch only the top third into a ridge, and keep it gentle
         # width follows the height: wide cheeks and jaw, narrow ridge (so the casque stays a blade)
         u = (pz / h + 1.0) * 0.5 if h else 0.5
-        px *= 1.0 - 0.72 * min(1.0, max(0.0, (u - 0.30) / 0.70))
+        px *= 1.0 - 0.55 * min(1.0, max(0.0, (u - 0.30) / 0.70))
         r = max(0.0, (pz / h - 0.50) / 0.50) if h else 0.0
         px = px * (1.0 - r) + 0.020 * r          # the crest is a thin blade at every station
         pz += crest * r * r
@@ -131,7 +131,7 @@ bm = bmesh.new(); bm.from_mesh(me)
 cl = bm.edges.layers.float.new("crease_edge")
 for e in bm.edges:
     v0, v1 = e.verts[0].co, e.verts[1].co
-    if abs(v0.y) < 0.02 and abs(v1.y) < 0.02 and v0.z > 1.0 and v1.z > 1.0:
+    if abs(v0.y) < 0.035 and abs(v1.y) < 0.035 and v0.z > 1.0 and v1.z > 1.0:
         e[cl] = 0.9
 bm.to_mesh(me); bm.free()
 
@@ -150,14 +150,14 @@ def sphere(loc, scale, m):
     return o
 
 for s_ in (1, -1):
-    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.130, radius2=0.105, depth=0.16,
-                                    location=(0.44, s_ * 0.180, 0.97),
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.160, radius2=0.115, depth=0.16,
+                                    location=(0.44, s_ * 0.140, 0.97),
                                     rotation=(math.radians(90 * s_), 0, 0))
     t = bpy.context.object
     t.data.materials.append(M_BONE)
     for p in t.data.polygons:
         p.use_smooth = True
-    sphere((0.44, s_ * 0.300, 0.97), (0.085, 0.085, 0.085), M_EYE)
+    sphere((0.44, s_ * 0.290, 0.97), (0.100, 0.100, 0.100), M_EYE)
 
 # ---- mouth line: carved as a groove in the cage (see the vertex pass above), not as added geometry
 

@@ -48,7 +48,8 @@ SECT = [
     (0.52, 0.315, 1.17, 0.53),
     (0.70, 0.245, 1.13, 0.60),
     (0.86, 0.170, 1.09, 0.68),
-    (1.00, 0.100, 1.05, 0.76),
+    (0.97, 0.115, 1.06, 0.74),
+    (1.05, 0.045, 1.03, 0.83),
 ]
 N = 16  # points around a loop
 
@@ -85,9 +86,9 @@ last = (len(SECT) - 1) * N
 faces.append(tuple(last + i for i in range(N)))
 
 # ---- casque: extruded blade, joined as its own closed shape
-cverts = [(0.02, 0.0, 1.02), (0.46, 0.0, 1.14), (0.12, 0.0, 1.60)]
-cverts += [(x, 0.045, z) for (x, _, z) in cverts]
-cverts += [(x, -0.045, z) for (x, _, z) in cverts]
+cverts = [(0.00, 0.0, 0.88), (0.50, 0.0, 1.10), (0.10, 0.0, 1.58)]
+cverts += [(x, 0.075 if z < 1.2 else 0.030, z) for (x, _, z) in cverts]
+cverts += [(x, -(0.075 if z < 1.2 else 0.030), z) for (x, _, z) in cverts]
 off = len(verts)
 verts.extend(cverts)
 faces += [(off + 3, off + 4, off + 5), (off + 8, off + 7, off + 6),
@@ -95,7 +96,7 @@ faces += [(off + 3, off + 4, off + 5), (off + 8, off + 7, off + 6),
           (off + 1, off + 2, off + 5, off + 4)]
 
 # ---- lower jaw: extruded wedge under the front half
-jverts = [(0.42, 0.20, 0.50), (0.98, 0.075, 0.66), (0.98, 0.075, 0.80), (0.42, 0.20, 0.72)]
+jverts = [(0.38, 0.215, 0.46), (1.02, 0.080, 0.62), (1.02, 0.080, 0.80), (0.38, 0.215, 0.74)]
 jverts += [(x, -y, z) for (x, y, z) in jverts]
 off2 = len(verts)
 verts.extend(jverts)
@@ -138,13 +139,13 @@ def sphere(loc, scale, m):
 
 for s_ in (1, -1):
     bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.135, radius2=0.105, depth=0.14,
-                                    location=(0.34, s_ * 0.33, 0.86),
+                                    location=(0.34, s_ * 0.33, 0.90),
                                     rotation=(math.radians(90 * s_), 0, 0))
     t = bpy.context.object
     t.data.materials.append(M_BONE)
     for p in t.data.polygons:
         p.use_smooth = True
-    sphere((0.34, s_ * 0.365, 0.86), (0.085, 0.085, 0.085), M_EYE)
+    sphere((0.34, s_ * 0.362, 0.90), (0.068, 0.068, 0.068), M_EYE)
 
 # ---- camera
 cam_d = bpy.data.cameras.new("C"); cam_d.lens = 85

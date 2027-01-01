@@ -165,8 +165,9 @@ def loft(rings, cap_start=True, cap_end=True, name="part"):
 
 
 def tube_along(points, radii, radial=20, name="tube"):
-    """points: list of Vector, radii: list of float"""
+    """points: list of Vector or 3-tuples, radii: list of float"""
     from mathutils import Vector
+    points = [Vector(p) for p in points]
     rings = []
     for i, (p, r) in enumerate(zip(points, radii)):
         if i == 0:

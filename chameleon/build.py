@@ -369,40 +369,112 @@ M_EYE = mat("eye", (0.015, 0.015, 0.015), 0.18, 0.55)
 
 parts = []
 
-# body: control cage (edge loops at every third trunk station) + subsurf
-CAGE_SCALE = 1.035
-rings = []
-xs = [t[0] for t in TRUNK if BODY_FROM <= t[0] <= BODY_TO]
-for x in xs[::3] + [BODY_TO]:
-    st = trunk_at(x)
-    for k in ("top", "bottom", "w"):
-        st[k] = st[k] * CAGE_SCALE
-    rings.append(ring(st, 16))
-body = loft(rings, True, False, "body")
+# ---------------- head and body: union of simple masses, voxel remesh, smooth ----------------
+from mathutils import Vector
+
+
+def prim_sphere(loc, scale, segs=24):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=segs, ring_count=segs // 2 + 2, location=loc)
+    o = bpy.context.object
+    o.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return o
+
+
+def prim_box(loc, scale, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc, rotation=rot)
+    o = bpy.context.object
+    o.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return o
+
+
+def prim_cone(loc, r1, r2, depth, rot=(0, 0, 0), verts=24):
+    bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r1, radius2=r2, depth=depth, location=loc, rotation=rot)
+    return bpy.context.object
+
+
+def union_remesh(objs, name, voxel=0.025, smooth_iters=6, smooth_factor=0.6, subsurf=1):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.join()
+    ob = bpy.context.object
+    ob.name = name
+    m = ob.modifiers.new("remesh", "REMESH")
+    m.mode = 'VOXEL'
+    m.voxel_size = voxel
+    m.use_smooth_shade = True
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    sm = ob.modifiers.new("smooth", "SMOOTH")
+    sm.factor = smooth_factor
+    sm.iterations = smooth_iters
+    bpy.ops.object.modifier_apply(modifier=sm.name)
+    if subsurf:
+        ss = ob.modifiers.new("subsurf", "SUBSURF")
+        ss.levels = subsurf
+        ss.render_levels = subsurf
+    for pl in ob.data.polygons:
+        pl.use_smooth = True
+    return ob
+
+
+# --- head masses
+head_parts = []
+head_parts.append(prim_sphere((1.34, 0.0, 1.16), (0.30, 0.175, 0.27)))      # skull
+head_parts.append(prim_sphere((1.12, 0.0, 1.34), (0.24, 0.145, 0.24)))      # crown behind the eye
+head_parts.append(prim_box((1.80, 0.0, 1.00), (0.46, 0.20, 0.19), (0, -0.10, 0)))   # snout wedge
+head_parts.append(prim_box((1.62, 0.0, 0.70), (0.56, 0.27, 0.16), (0, 0.05, 0)))    # lower jaw wedge
+head_parts.append(prim_sphere((1.44, 0.0, 0.80), (0.26, 0.21, 0.17)))       # chin / throat mass
+for s_ in (1, -1):
+    head_parts.append(prim_sphere((1.46, s_ * 0.19, 0.98), (0.19, 0.14, 0.17)))   # cheek under the eye
+    head_parts.append(prim_cone((1.45, s_ * 0.30, 1.23), 0.165, 0.055, 0.20,
+                                rot=(math.radians(90 * s_), 0, 0), verts=28))      # eye turret cone
+# casque: thin blade tilted 30 degrees back
+casque = prim_box((1.16, 0.0, 1.62), (0.46, 0.045, 0.62), (0, math.radians(-30), 0))
+head_parts.append(casque)
+head_parts.append(prim_box((1.24, 0.0, 1.36), (0.34, 0.20, 0.24), (0, math.radians(-18), 0)))  # casque base
+head = union_remesh(head_parts, "head", voxel=0.022, smooth_iters=8, smooth_factor=0.55, subsurf=1)
+head.data.materials.append(M_BONE)
+parts.append(head)
+
+# --- body masses
+body_parts = []
+body_parts.append(prim_sphere((0.18, 0.0, 0.92), (0.60, 0.375, 0.40)))     # torso
+body_parts.append(prim_sphere((0.34, 0.0, 1.16), (0.46, 0.325, 0.44)))     # back hump
+body_parts.append(prim_sphere((0.06, 0.0, 0.56), (0.56, 0.345, 0.36)))     # belly
+body_parts.append(prim_sphere((-0.52, 0.0, 0.86), (0.42, 0.335, 0.37)))    # hips
+body_parts.append(prim_sphere((0.72, 0.0, 1.02), (0.30, 0.29, 0.32)))      # chest / neck base
+body = union_remesh(body_parts, "body", voxel=0.028, smooth_iters=6, smooth_factor=0.55, subsurf=1)
 body.data.materials.append(M_MUSCLE)
-smooth(body, 3)
 parts.append(body)
 
-# head: control cage from the six stations, bridged, then subsurf
-rings = []
-M_HEAD = 16
-for (hx, w, crest, jaw, nu, nd) in HEAD:
-    t = trunk_at(hx)
-    st = dict(x=hx, top=t["top"] * CAGE_SCALE, bottom=t["bottom"] * CAGE_SCALE,
-              w=w * CAGE_SCALE, crest=crest, jaw=jaw, nUp=nu, nDn=nd)
-    amp = 0.20 * math.exp(-(((hx - 1.45) / 0.34) ** 2))
-    rings.append(ring(st, M_HEAD, eye=dict(z=EYE_Z, sigma=0.30, amp=amp)))
-head = loft(rings, True, True, "head", crease_idx=M_HEAD // 4, crease_weight=1.0)
-head.data.materials.append(M_BONE)
-smooth(head, 3)
-parts.append(head)
+# --- muscle straps: procedural displacement carving grooves along the body
+if not FLAT:
+    tex = bpy.data.textures.new("strap", type='VORONOI')
+    tex.noise_scale = 0.30
+    tex.distance_metric = 'DISTANCE'
+    empty = bpy.data.objects.new("texmap", None)
+    bpy.context.collection.objects.link(empty)
+    empty.scale = (1.0, 7.0, 7.0)
+    dsp = body.modifiers.new("straps", "DISPLACE")
+    dsp.texture = tex
+    dsp.texture_coords = 'OBJECT'
+    dsp.texture_coords_object = empty
+    dsp.strength = -0.055
+    dsp.mid_level = 0.42
+    sub = body.modifiers.new("subd", "SUBSURF")
+    sub.levels = 1
+    sub.render_levels = 1
+    body.modifiers.move(len(body.modifiers) - 1, 0)
 
 # eyes: turret cone + ball + pupil
 for s in (1, -1):
     cone_pts, cone_r = [], []
     for i in range(13):
         t = i / 12
-        cone_pts.append((EYE_X + 0.006 * t, s * (0.295 + 0.180 * t), EYE_Z + 0.004 * t))
+        cone_pts.append((EYE_X + 0.006 * t, s * (0.330 + 0.150 * t), EYE_Z + 0.004 * t))
         cone_r.append(EYE_R * (1 - t) + 0.050 * t)
     cone = tube_along(cone_pts, cone_r, 28, "eyecone")
     cone.data.materials.append(M_BONE)
@@ -410,7 +482,7 @@ for s in (1, -1):
     parts.append(cone)
 
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.052, segments=24, ring_count=16,
-                                         location=(EYE_X + 0.006, s * 0.468, EYE_Z + 0.004))
+                                         location=(EYE_X + 0.006, s * 0.470, EYE_Z + 0.004))
     ball = bpy.context.object
     ball.name = "eyeball"
     ball.data.materials.append(M_EYE)
@@ -419,7 +491,7 @@ for s in (1, -1):
     parts.append(ball)
 
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.016, segments=16, ring_count=10,
-                                         location=(EYE_X + 0.007, s * 0.510, EYE_Z + 0.005))
+                                         location=(EYE_X + 0.007, s * 0.512, EYE_Z + 0.005))
     pupil = bpy.context.object
     pupil.name = "pupil"
     pupil.data.materials.append(M_EYE)
@@ -495,31 +567,84 @@ bpy.ops.object.modifier_add(type='BEVEL')
 branch.modifiers["Bevel"].width = 0.02
 scene_objs = parts + [branch]
 
-# ---- environment ----
-M_LEAF = bpy.data.materials.new("leaf")
-M_LEAF.use_nodes = True
-_lb = M_LEAF.node_tree.nodes["Principled BSDF"]
-_lb.inputs["Base Color"].default_value = (0.055, 0.16, 0.045, 1)
-_lb.inputs["Roughness"].default_value = 0.85
+# ---- environment: real leaf meshes in depth layers, closed background ----
 import random
 random.seed(11)
+
+
+def leaf_mesh(length=1.0, width=0.42, fold=0.10, droop=0.22, segs=9):
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=segs, y_subdivisions=segs, size=1.0)
+    ob = bpy.context.object
+    for v in ob.data.vertices:
+        u = v.co.x + 0.5
+        prof = math.sin(math.pi * min(max(u, 0.0), 1.0)) ** 0.75
+        v.co.y = v.co.y * 2.0 * prof * width
+        v.co.x = (u - 0.5) * length
+        v.co.z = fold * abs(v.co.y) - droop * (u ** 2.2) * length
+    sol = ob.modifiers.new("sol", "SOLIDIFY")
+    sol.thickness = 0.008
+    for pl in ob.data.polygons:
+        pl.use_smooth = True
+    return ob
+
+
+def leaf_material(name, col, rough=0.55):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (col[0], col[1], col[2], 1)
+    b.inputs["Roughness"].default_value = rough
+    if "Subsurface Weight" in b.inputs:
+        b.inputs["Subsurface Weight"].default_value = 0.12
+        b.inputs["Subsurface Radius"].default_value = (0.12, 0.22, 0.08)
+    return m
+
+
+M_LEAF_FAR = leaf_material("leaf_far", (0.34, 0.42, 0.24), 0.7)
+M_LEAF_MID = leaf_material("leaf_mid", (0.075, 0.20, 0.055), 0.55)
+M_LEAF_NEAR = leaf_material("leaf_near", (0.030, 0.085, 0.028), 0.5)
+
+base_leaf = leaf_mesh()
 env_objs = []
-# leaves sit on the far side of the subject from the cameras, so they never block the view
-for (bx, by, bz) in ((-0.62, -0.72, -0.30), (-0.9, -0.35, -0.25), (-0.35, -0.9, -0.2)):
-    for i in range(7):
-        d = 2.0 + random.random() * 3.4
-        jx = random.uniform(-2.4, 2.4)
-        jz = random.uniform(-1.6, 2.2)
-        cx = 0.5 + bx * d + jx
-        cy = 0.0 + by * d
-        cz = 0.9 + bz * d + jz
-        sz = 1.4 + random.random() * 2.4
-        bpy.ops.mesh.primitive_plane_add(size=sz, location=(cx, cy, cz))
-        pl = bpy.context.object
-        pl.name = "leafplane"
-        pl.rotation_euler = (random.uniform(-0.9, 0.9), random.uniform(-0.9, 0.9), random.uniform(0, 6.28))
-        pl.data.materials.append(M_LEAF)
-        env_objs.append(pl)
+
+
+def scatter(mat, count, dist, size_rng, ang_rng, z_rng, spread=1.0):
+    for i in range(count):
+        o = base_leaf.copy()
+        o.data = base_leaf.data
+        o.name = "leaf"
+        bpy.context.collection.objects.link(o)
+        th = random.uniform(ang_rng[0], ang_rng[1])
+        d = random.uniform(dist[0], dist[1])
+        o.location = (0.3 + math.cos(th) * d * spread + random.uniform(-1.2, 1.2),
+                      math.sin(th) * d,
+                      0.9 + random.uniform(z_rng[0], z_rng[1]))
+        o.rotation_euler = (random.uniform(-1.3, 1.3), random.uniform(-1.3, 1.3), random.uniform(0, 6.283))
+        sc = random.uniform(size_rng[0], size_rng[1])
+        o.scale = (sc, sc, sc)
+        o.data.materials.clear()
+        o.data.materials.append(mat)
+        env_objs.append(o)
+
+
+# far pale wall (fills the frame, kills the blown-out sky)
+scatter(M_LEAF_FAR, 90, (7.0, 13.0), (2.6, 4.6), (math.pi * 0.42, math.pi * 1.58), (-3.0, 6.0), spread=1.6)
+# mid saturated layer
+scatter(M_LEAF_MID, 70, (3.6, 6.5), (1.3, 2.4), (math.pi * 0.38, math.pi * 1.62), (-2.2, 4.2), spread=1.35)
+# near dark frame at the edges (out of focus)
+scatter(M_LEAF_NEAR, 26, (2.0, 3.2), (1.5, 2.6), (math.pi * 0.30, math.pi * 1.70), (-2.4, 3.4), spread=1.9)
+
+# ground: closes the black void under the branch
+bpy.ops.mesh.primitive_plane_add(size=60, location=(0.0, 0.0, -2.4))
+ground = bpy.context.object
+ground.name = "ground"
+M_GROUND = bpy.data.materials.new("ground")
+M_GROUND.use_nodes = True
+_gb = M_GROUND.node_tree.nodes["Principled BSDF"]
+_gb.inputs["Base Color"].default_value = (0.045, 0.085, 0.035, 1)
+_gb.inputs["Roughness"].default_value = 0.95
+ground.data.materials.append(M_GROUND)
+env_objs.append(ground)
 
 # ---------------------------------------------------------------- lights / world
 world = bpy.data.worlds.new("W")
@@ -530,14 +655,9 @@ if FLAT:
     bg.inputs[0].default_value = (1, 1, 1, 1)
     bg.inputs[1].default_value = 1.0
 else:
-    sky = world.node_tree.nodes.new("ShaderNodeTexSky")
-    sky.sky_type = 'NISHITA'
-    sky.sun_elevation = math.radians(38)
-    sky.sun_rotation = math.radians(200)
-    sky.sun_intensity = 0.6
-    sky.altitude = 200
-    world.node_tree.links.new(sky.outputs["Color"], bg.inputs["Color"])
-    bg.inputs[1].default_value = 0.9
+    bg.inputs["Color"].default_value = (0.46, 0.55, 0.42, 1)
+    bg.inputs["Strength"].default_value = 1.35
+
 
 
 def add_light(kind, loc, energy, size=2.0, color=(1, 1, 1)):

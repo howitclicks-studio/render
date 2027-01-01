@@ -89,7 +89,7 @@ last = (len(SECT) - 1) * N
 faces.append(tuple(last + i for i in range(N)))
 
 # ---- lower jaw: extruded wedge under the front half
-jverts = [(0.26, 0.150, 0.36), (0.99, 0.072, 0.55), (0.99, 0.072, 0.80), (0.26, 0.150, 0.72)]
+jverts = [(0.22, 0.150, 0.30), (0.52, 0.120, 0.40), (0.99, 0.072, 0.56), (0.99, 0.072, 0.80), (0.52, 0.120, 0.74), (0.22, 0.150, 0.72)]
 jverts += [(x, -y, z) for (x, y, z) in jverts]
 off2 = len(verts)
 verts.extend(jverts)
@@ -142,7 +142,7 @@ for s_ in (1, -1):
 
 # ---- mouth line: a thin dark band along the jaw seam
 M_MOUTH = mat("mouth", (0.055, 0.045, 0.035), 0.6)
-mouth_pts = [(0.30, 0.74), (0.52, 0.70), (0.72, 0.66), (0.88, 0.63), (1.00, 0.62)]
+mouth_pts = [(0.30, 0.72), (0.50, 0.68), (0.68, 0.64), (0.82, 0.61)]
 for s_ in (1, -1):
     for i in range(len(mouth_pts) - 1):
         (x0, z0), (x1, z1) = mouth_pts[i], mouth_pts[i + 1]
@@ -156,19 +156,17 @@ for s_ in (1, -1):
                 t = (mx - SECT[k][0]) / max(SECT[k + 1][0] - SECT[k][0], 1e-6)
                 w_here = SECT[k][1] * (1 - t) + SECT[k + 1][1] * t
                 break
-        yy = w_here * 0.93
+        yy = w_here * 0.80
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=(mx, s_ * yy, mz),
                                         rotation=(0, -ang, 0))
         b = bpy.context.object
-        b.scale = (L * 1.05, 0.030, 0.016)
+        b.scale = (L * 1.08, 0.045, 0.018)
         bpy.ops.object.transform_apply(scale=True)
         b.data.materials.append(M_MOUTH)
         for pl in b.data.polygons:
             pl.use_smooth = True
 
 # ---- throat: a curved mass under the jaw
-th = sphere((0.50, 0.0, 0.52), (0.22, 0.095, 0.085), M_BONE)
-th.name = "throat"
 
 # ---- camera
 cam_d = bpy.data.cameras.new("C"); cam_d.lens = 85

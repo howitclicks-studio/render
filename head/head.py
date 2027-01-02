@@ -43,8 +43,8 @@ M_EYE = mat("eye", (0.02, 0.02, 0.02), 0.15)
 # ---- head cage: narrow tall loops along x, ridge along the top edge (the casque)
 # (x, half width, z top, z bottom, crest extra)
 SECT = [
-    (-0.33, 0.100, 1.12, 1.16, 0.00),   # rear tip of the casque blade
-    (-0.22, 0.130, 1.24, 0.92, 0.15),
+    (-0.33, 0.100, 1.38, 1.16, 0.00),   # rear tip of the casque blade
+    (-0.22, 0.130, 1.34, 0.92, 0.15),
     (-0.12, 0.180, 1.26, 0.74, 0.35),
     (-0.05, 0.240, 1.20, 0.64, 0.50),
     (0.00, 0.300, 1.14, 0.58, 0.60),    # casque peak

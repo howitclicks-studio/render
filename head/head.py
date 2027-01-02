@@ -75,8 +75,8 @@ def loop_pts(x, w, zt, zb, crest):
         # width follows the height: wide cheeks and jaw, narrow ridge (so the casque stays a blade)
         u = (pz / h + 1.0) * 0.5 if h else 0.5
         px *= 1.0 - 0.45 * min(1.0, max(0.0, (u - 0.55) / 0.45))
-        r = max(0.0, (pz / h - 0.40) / 0.60) if h else 0.0
-        px = px * (1.0 - r) + (0.42 * w) * r          # the crest is a thin blade at every station
+        r = max(0.0, (pz / h - 0.78) / 0.22) if h else 0.0
+        px = px * (1.0 - r) + 0.020 * r          # the crest is a thin blade at every station
         pz += crest * r * r
         pts.append((x, px, zc + pz))
     return pts
@@ -134,7 +134,7 @@ cl = bm.edges.layers.float.new("crease_edge")
 for e in bm.edges:
     v0, v1 = e.verts[0].co, e.verts[1].co
     if abs(v0.y) < 0.035 and abs(v1.y) < 0.035 and v0.z > 1.0 and v1.z > 1.0:
-        e[cl] = 0.72
+        e[cl] = 0.45
 bm.to_mesh(me); bm.free()
 
 ss = ob.modifiers.new("ss", "SUBSURF"); ss.levels = 2; ss.render_levels = 2

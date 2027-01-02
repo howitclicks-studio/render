@@ -76,7 +76,9 @@ def loop_pts(x, w, zt, zb, crest):
         u = (pz / h + 1.0) * 0.5 if h else 0.5
         px *= 1.0 - 0.45 * min(1.0, max(0.0, (u - 0.55) / 0.45))
         r = max(0.0, (pz / h - 0.78) / 0.22) if h else 0.0
-        px = px * (1.0 - r) + 0.020 * r          # the crest is a thin blade at every station
+        cw = min(0.15, max(0.090, 0.38 * w))     # crest band: a flat top, not a knife edge
+        if r > 0.0:
+            px = math.copysign(max(abs(px) * (1.0 - 0.45 * r), cw * r), px)
         pz += crest * r * r
         pts.append((x, px, zc + pz))
     return pts

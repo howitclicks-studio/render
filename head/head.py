@@ -68,13 +68,13 @@ def loop_pts(x, w, zt, zb, crest):
     for i in range(N):
         a = 2.0 * math.pi * i / N
         c, s_ = math.cos(a), math.sin(a)
-        e = 0.40                       # boxy section: near-vertical sides, rounded bottom
+        e = 0.52                       # boxy section: near-vertical sides, rounded bottom
         px = math.copysign(abs(c) ** e, c) * w
         pz = math.copysign(abs(s_) ** e, s_) * h
         # pinch only the top third into a ridge, and keep it gentle
         # width follows the height: wide cheeks and jaw, narrow ridge (so the casque stays a blade)
         u = (pz / h + 1.0) * 0.5 if h else 0.5
-        px *= 1.0 - 0.45 * min(1.0, max(0.0, (u - 0.55) / 0.45))
+        px *= 1.0 - 0.32 * min(1.0, max(0.0, (u - 0.55) / 0.45))
         r = max(0.0, (pz / h - 0.78) / 0.22) if h else 0.0
         px = px * (1.0 - r) + 0.020 * r          # the crest is a thin blade at every station
         pz += crest * r * r
